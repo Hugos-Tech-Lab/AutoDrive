@@ -108,7 +108,6 @@ impl TheBeginnerCarConnectionHandle {
             let (shutdown_tx, mut shutdown_rx) = watch::channel(false);
 
             let writer_task = tokio::spawn({
-                let number_plate = metadata.number_plate.clone();
                 async move {
                     loop {
                         tokio::select! {
@@ -127,7 +126,7 @@ impl TheBeginnerCarConnectionHandle {
                                             }
                                         };
                                         if let Err(e) = stream_write.write_all(&bytes).await {
-                                            warn!("Error writing to {number_plate}: {e}");
+                                            warn!("Error writing to {}: {e}", metadata.number_plate);
                                             break;
                                         }
                                     }

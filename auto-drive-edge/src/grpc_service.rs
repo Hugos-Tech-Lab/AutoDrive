@@ -1,7 +1,6 @@
 use std::pin::Pin;
 
 use futures_util::{Stream, StreamExt};
-use log::warn;
 use tokio_stream::wrappers::ReceiverStream;
 use tonic::{Request, Response, Status};
 
@@ -19,17 +18,20 @@ use auto_drive_edge_protocol::{
     auto_script_permission_level::AutoScriptPermissionLevel,
 };
 
-use crate::{auto_scripts::AutoScripts, vehicle::the_beginner_car::TheBeginnerCar};
+use crate::{auto_script_director::AutoScriptDirector, vehicle::the_beginner_car::TheBeginnerCar};
 
 pub struct GrpcService {
-    auto_scripts: AutoScripts,
+    auto_script_director: AutoScriptDirector,
     the_beginner_cars: Vec<TheBeginnerCar>,
 }
 
 impl GrpcService {
-    pub fn new(auto_scripts: AutoScripts, the_beginner_cars: Vec<TheBeginnerCar>) -> Self {
+    pub fn new(
+        auto_script_director: AutoScriptDirector,
+        the_beginner_cars: Vec<TheBeginnerCar>,
+    ) -> Self {
         Self {
-            auto_scripts,
+            auto_script_director,
             the_beginner_cars,
         }
     }
@@ -60,9 +62,9 @@ impl AutoDriveEdgeService for GrpcService {
         &self,
         _request: Request<WatchAutoScriptsRequest>,
     ) -> Result<Response<Self::WatchAutoScriptsStream>, Status> {
-        let stream = self.auto_scripts.stream();
-        let scripts = stream.map(|auto_scripts| {
-            let scripts: Vec<AutoScriptMetadata> = auto_scripts
+        let stream = self.auto_script_director.stream();
+        let scripts = stream.map(|auto_script_director| {
+            let scripts: Vec<AutoScriptMetadata> = auto_script_director
                 .iter()
                 .map(|auto_script| auto_script.metadata.clone().into())
                 .collect();
@@ -79,12 +81,15 @@ impl AutoDriveEdgeService for GrpcService {
     ) -> Result<Response<EnqueueAutoScriptResponse>, Status> {
         let request = request.into_inner();
 
-        let run_uuid = self.auto_scripts.enqueue_auto_script(
-            request.owner_name,
-            request.owner_comment,
-            request.data,
-            AutoScriptPermissionLevel::Standard,
-        );
+        let run_uuid = self
+            .auto_script_director
+            .enqueue_auto_script(
+                request.owner_name,
+                request.owner_comment,
+                request.data,
+                AutoScriptPermissionLevel::Standard,
+            )
+            .await;
         Ok(Response::new(EnqueueAutoScriptResponse { run_uuid }))
     }
 
@@ -94,16 +99,20 @@ impl AutoDriveEdgeService for GrpcService {
     ) -> Result<Response<RunAutoScriptResponse>, Status> {
         let request = request.into_inner();
 
-        let vehicle = self
-            .the_beginner_cars
-            .iter()
-            .find(|vehicle| vehicle.number_plate() == request.number_plate);
+        self.auto_script_director
+            .start_auto_script(request.run_uuid)
+            .await;
 
-        let vehicle = vehicle.unwrap();
+        // let vehicle = self
+        //     .the_beginner_cars
+        //     .iter()
+        //     .find(|vehicle| vehicle.number_plate() == request.number_plate);
 
-        if let Err(_) = vehicle.start_auto_script(request.run_uuid).await {
-            warn!("error! TODO: improve this error ");
-        };
+        // let vehicle = vehicle.unwrap();
+
+        // if let Err(_) = vehicle.start_auto_script(request.run_uuid).await {
+        //     warn!("error! TODO: improve this error ");
+        // };
 
         Ok(Response::new(RunAutoScriptResponse {}))
     }
@@ -113,7 +122,7 @@ impl AutoDriveEdgeService for GrpcService {
         request: Request<CancelAutoScriptRequest>,
     ) -> Result<Response<CancelAutoScriptResponse>, Status> {
         let request = request.into_inner();
-        self.auto_scripts.cancel(request.run_uuid).await;
+        self.auto_script_director.cancel(request.run_uuid).await;
         Ok(Response::new(CancelAutoScriptResponse {}))
     }
 
@@ -126,7 +135,7 @@ impl AutoDriveEdgeService for GrpcService {
     ) -> Result<Response<Self::WatchAutoScriptLogsStream>, Status> {
         let request = request.into_inner();
         let auto_script = self
-            .auto_scripts
+            .auto_script_director
             .auto_script(request.run_uuid.clone())
             .await;
         let Some(auto_script) = auto_script else {

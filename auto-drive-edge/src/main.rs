@@ -11,7 +11,7 @@ use std::error::Error;
 
 pub mod auto_drive_edge_server;
 pub mod auto_script;
-pub mod auto_scripts;
+pub mod auto_script_director;
 pub mod grpc_service;
 pub mod logs;
 pub mod vehicle;
@@ -57,7 +57,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let auto_drive_edge_server = AutoDriveEdgeServer::new(hardware_config);
 
     let grpc_service = GrpcService::new(
-        auto_drive_edge_server.auto_scripts,
+        auto_drive_edge_server.auto_script_director,
         auto_drive_edge_server.vehicles.clone(),
     );
 

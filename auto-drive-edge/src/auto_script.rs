@@ -44,7 +44,7 @@ impl AutoScript {
                 run_number,
                 uploaded_script_hash,
                 vehicle_number_plate: None,
-                lifecycle: AutoScriptLifecycle::Idle,
+                lifecycle: AutoScriptLifecycle::NeverStarted,
                 script_queue_time: Utc::now(),
                 script_start_time: None,
                 time_trials_start_time: None,

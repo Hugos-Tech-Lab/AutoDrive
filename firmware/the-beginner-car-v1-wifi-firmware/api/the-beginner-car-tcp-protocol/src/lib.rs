@@ -41,6 +41,7 @@ pub enum TheBeginnerCarIncomingMessages {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum TheBeginnerCarOutgoingMessages {
     Log {
+        run_uuid: String,
         log: LogMessage,
     },
     AutoScriptReceivedByCoreMcu {
@@ -50,7 +51,7 @@ pub enum TheBeginnerCarOutgoingMessages {
         run_uuid: String,
         script_start_time_utc_ms: u64,
     },
-    AutoScriptReceivedRunnerMcu {
+    AutoScriptReceivedByRunnerMcu {
         run_uuid: String,
     },
     AutoScriptStartedCallingMainOnRunnerMcu {

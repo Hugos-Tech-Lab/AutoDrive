@@ -286,9 +286,21 @@ impl AutoScriptDirector {
         WatchStream::new(self.scripts.subscribe().clone())
     }
 
-    pub async fn start_auto_script(&self, run_uuid: String) -> Result<(), ()> {
+    pub async fn start_auto_script(
+        &self,
+        number_plate: String,
+        run_uuid: String,
+    ) -> Result<(), ()> {
         let mut auto_script_to_start: Option<AutoScript> = None;
-        let vehicle = self.vehicles.first().unwrap();
+        let vehicle = self
+            .vehicles
+            .iter()
+            .find(|vehicle| vehicle.number_plate() == number_plate);
+
+        let Some(vehicle) = vehicle else {
+            warn!("vehicle with number plate {number_plate} not found"); // TODO return message to client  and remove warning
+            return Err(());
+        };
 
         let modified = self.scripts.send_if_modified(|auto_scripts| {
             let active_auto_script = auto_scripts.iter().find(|auto_script| {
@@ -331,7 +343,7 @@ impl AutoScriptDirector {
         };
 
         let sent = vehicle
-            .send(TheBeginnerCarIncomingMessages::RunAutoScript {
+            .send(TheBeginnerCarIncomingMessages::StartAutoScript {
                 script: the_beginner_car_tcp_protocol::AutoScript {
                     run_uuid: run_uuid.clone(),
                     preprocessed_file_hash: auto_script_to_start.metadata.uploaded_script_hash,
@@ -443,7 +455,7 @@ impl AutoScriptDirector {
 
 //         if let Some(script) = script {
 //             the_beginner_car
-//                 .send(TheBeginnerCarIncomingMessages::RunAutoScript { script })
+//                 .send(TheBeginnerCarIncomingMessages::StartAutoScript { script })
 //                 .await;
 //         }
 

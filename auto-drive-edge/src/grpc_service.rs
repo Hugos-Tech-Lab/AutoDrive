@@ -9,7 +9,7 @@ use auto_drive_edge_protocol::{
         AutoScriptMetadata, CancelAutoScriptRequest, CancelAutoScriptResponse,
         EnqueueAutoScriptRequest, EnqueueAutoScriptResponse, GetVehiclesRequest,
         GetVehiclesResponse, NotifyHardwareCoordinatesRequest, NotifyHardwareCoordinatesResponse,
-        RunAutoScriptRequest, RunAutoScriptResponse, WatchAutoScriptLogsRequest,
+        StartAutoScriptRequest, StartAutoScriptResponse, WatchAutoScriptLogsRequest,
         WatchAutoScriptLogsResponse, WatchAutoScriptsRequest, WatchAutoScriptsResponse,
         WatchHardwarePoseRequest, WatchHardwarePoseResponse, WatchHardwareStatusRequest,
         WatchHardwareStatusResponse, WatchVehicleLogsRequest, WatchVehicleLogsResponse,
@@ -93,28 +93,18 @@ impl AutoDriveEdgeService for GrpcService {
         Ok(Response::new(EnqueueAutoScriptResponse { run_uuid }))
     }
 
-    async fn run_auto_script(
+    async fn start_auto_script(
         &self,
-        request: Request<RunAutoScriptRequest>,
-    ) -> Result<Response<RunAutoScriptResponse>, Status> {
+        request: Request<StartAutoScriptRequest>,
+    ) -> Result<Response<StartAutoScriptResponse>, Status> {
         let request = request.into_inner();
 
-        self.auto_script_director
-            .start_auto_script(request.run_uuid)
-            .await;
+        let _ = self
+            .auto_script_director
+            .start_auto_script(request.number_plate, request.run_uuid)
+            .await; // TODO: use this error
 
-        // let vehicle = self
-        //     .the_beginner_cars
-        //     .iter()
-        //     .find(|vehicle| vehicle.number_plate() == request.number_plate);
-
-        // let vehicle = vehicle.unwrap();
-
-        // if let Err(_) = vehicle.start_auto_script(request.run_uuid).await {
-        //     warn!("error! TODO: improve this error ");
-        // };
-
-        Ok(Response::new(RunAutoScriptResponse {}))
+        Ok(Response::new(StartAutoScriptResponse {}))
     }
 
     async fn cancel_auto_script(

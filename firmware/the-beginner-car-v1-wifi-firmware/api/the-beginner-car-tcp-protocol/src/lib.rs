@@ -33,7 +33,7 @@ pub enum TheBeginnerCarIncomingMessages {
     CancelAutoScript {
         run_uuid: String,
     },
-    RunAutoScript {
+    StartAutoScript {
         script: AutoScript,
     },
 }

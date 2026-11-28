@@ -5,7 +5,7 @@ use common_firmware::{logger::init_logging, spi_slave::SpiSlaveHardware};
 #[cfg(all(esp_idf_app_compile_time_date, not(esp_idf_app_reproducible_build)))]
 use esp_idf_svc::hal::peripherals::Peripherals;
 use esp_idf_svc::hal::{delay::FreeRtos, task::thread::ThreadSpawnConfiguration};
-use the_beginner_car_spi_protocol::AutoScriptState;
+use the_beginner_car_spi_protocol::AutoScriptRunnerState;
 
 use crate::{
     auto_script::{AutoScript, atomic_auto_script_state::AtomicAutoScriptState},
@@ -110,7 +110,9 @@ pub fn main() -> anyhow::Result<()> {
     // let latest_position: Arc<Mutex<Option<Position>>> = Arc::new(Mutex::new(None));
     let logs: Arc<Mutex<Vec<LogMessage>>> = Arc::new(Mutex::new(vec![]));
 
-    let auto_script_state = Arc::new(AtomicAutoScriptState::new(AutoScriptState::Idle));
+    let auto_script_state = Arc::new(AtomicAutoScriptState::new(
+        AutoScriptRunnerState::NeverReceived,
+    ));
 
     let auto_script = Arc::new(AutoScript::new(
         the_beginner_car.clone(),

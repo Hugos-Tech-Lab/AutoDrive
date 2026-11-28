@@ -52,13 +52,17 @@ impl AutoScriptDriver {
                             .send(RequestToHardware::GetAutoScriptState)
                             .unwrap();
                         match receive {
-                            ResponseFromHardware::AutoScriptRunnerState { state } => {
+                            ResponseFromHardware::AutoScriptRunnerState { run_uuid, state } => {
                                 let mut current_auto_script_lock =
                                     current_auto_script.lock().unwrap();
                                 let Some(current_auto_script) = current_auto_script_lock.as_mut()
                                 else {
                                     continue;
                                 };
+
+                                if current_auto_script.auto_script.run_uuid != run_uuid {
+                                    continue;
+                                }
 
                                 current_auto_script.runner_state = state;
                                 dbg!(&current_auto_script.runner_state);
@@ -116,6 +120,7 @@ impl AutoScriptDriver {
 
                 let run_auto_script_response =
                     runtime_mcu_connection.send(RequestToHardware::RunAutoScript {
+                        run_uuid: auto_script.run_uuid.clone(),
                         data: auto_script.script.clone().into(),
                     });
 

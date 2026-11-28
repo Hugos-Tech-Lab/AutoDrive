@@ -203,11 +203,11 @@ impl SpiSlave {
         Ok(())
     }
 
-    pub fn listen<TReq, TRes, F>(&mut self, handler: F)
+    pub fn listen<TReq, TRes, F>(&mut self, mut handler: F)
     where
         TReq: DeserializeOwned,
         TRes: Serialize,
-        F: Fn(TReq) -> TRes,
+        F: FnMut(TReq) -> TRes,
     {
         let mut connection_maybe_lost = false;
 

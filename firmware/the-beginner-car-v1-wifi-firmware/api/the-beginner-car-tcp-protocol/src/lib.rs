@@ -30,18 +30,17 @@ pub enum TheBeginnerCarIncomingMessages {
         rotation_radians: f32,
         timestamp_unix_epoch_ms: u64,
     },
+    StartAutoScript {
+        auto_script: AutoScript,
+    },
     CancelAutoScript {
         run_uuid: String,
-    },
-    StartAutoScript {
-        script: AutoScript,
     },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum TheBeginnerCarOutgoingMessages {
     Log {
-        run_uuid: String,
         log: LogMessage,
     },
     AutoScriptReceivedByCoreMcu {

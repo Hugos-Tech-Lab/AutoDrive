@@ -39,16 +39,17 @@ pub struct IrSensorArray {
     pub back_left: u32,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[repr(u32)]
-pub enum AutoScriptState {
-    Idle,
+pub enum AutoScriptRunnerState {
+    NeverReceived,
     ReceivedByWasmMcu,
     CreatingWasmModule,
     InstantiatingWasmModule,
     PreparingToRunWasmMain,
     FindingWasmMain,
     RunningWasmMain,
+    Exited,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -71,8 +72,7 @@ pub enum ResponseFromHardware {
     Ok,
     Status { light_on: bool, motor_speed: i32 },
     Logs { logs: Vec<LogMessage> },
-    AutoScriptState { state: AutoScriptState },
-    AutoScriptStarted { id: i32 },
+    AutoScriptRunnerState { state: AutoScriptRunnerState },
     CalibrationReadings {},
     Position { position: Option<Position> },
     Uptime { ms: u32 },

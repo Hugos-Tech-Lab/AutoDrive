@@ -159,29 +159,29 @@ where
     }
 }
 
-async fn wait_for_hardware_response(
-    receiver: mpsc::Receiver<Result<ResponseFromHardware, anyhow::Error>>,
-    timeout: Duration,
-) -> anyhow::Result<ResponseFromHardware> {
-    let deadline = Instant::now() + timeout;
+// async fn wait_for_hardware_response(
+//     receiver: mpsc::Receiver<Result<ResponseFromHardware, anyhow::Error>>,
+//     timeout: Duration,
+// ) -> anyhow::Result<ResponseFromHardware> {
+//     let deadline = Instant::now() + timeout;
 
-    loop {
-        match receiver.try_recv() {
-            Ok(Ok(response)) => return Ok(response),
-            Ok(Err(err)) => return Err(err).context("hardware request failed"),
-            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
-                bail!("hardware response channel disconnected");
-            }
-            Err(std::sync::mpsc::TryRecvError::Empty) => {}
-        }
+//     loop {
+//         match receiver.try_recv() {
+//             Ok(Ok(response)) => return Ok(response),
+//             Ok(Err(err)) => return Err(err).context("hardware request failed"),
+//             Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+//                 bail!("hardware response channel disconnected");
+//             }
+//             Err(std::sync::mpsc::TryRecvError::Empty) => {}
+//         }
 
-        if Instant::now() >= deadline {
-            bail!("timed out waiting for hardware response");
-        }
+//         if Instant::now() >= deadline {
+//             bail!("timed out waiting for hardware response");
+//         }
 
-        Timer::after(Duration::from_millis(10)).await;
-    }
-}
+//         Timer::after(Duration::from_millis(10)).await;
+//     }
+// }
 
 pub async fn accept(
     spawner: LocalSpawner,

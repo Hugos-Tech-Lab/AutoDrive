@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use auto_drive_edge_protocol::{
-    auto_script_lifecycle::AutoScriptLifecycle,
+    auto_script_lifecycle::{ActiveStage, AutoScriptLifecycle},
     auto_script_simplified_lifecycle::AutoScriptSimplifiedLifecycle,
 };
 use chrono::{DateTime, Utc};
@@ -230,16 +230,20 @@ pub async fn handle_message_from_vehicle(
                 scripts.notify_log(run_uuid, log).await;
             };
         }
-        TheBeginnerCarOutgoingMessages::AutoScriptReceivedByWifiMcu { run_uuid } => {
+        TheBeginnerCarOutgoingMessages::AutoScriptReceivedByCoreMcu { run_uuid } => {
             scripts.set_auto_script_state(
                 run_uuid,
-                AutoScriptLifecycle::ReceivedByWifiMcu,
+                AutoScriptLifecycle::Active(ActiveStage::ReceivedByCoreMcu),
                 number_plate,
             );
-            vehicle_lifecycle.send_replace(AutoScriptLifecycle::ReceivedByWifiMcu);
+            vehicle_lifecycle
+                .send_replace(AutoScriptLifecycle::Active(ActiveStage::ReceivedByCoreMcu));
         }
 
-        TheBeginnerCarOutgoingMessages::AutoScriptSendingToWasmMcu { run_uuid } => {
+        TheBeginnerCarOutgoingMessages::AutoScriptSendingToRunnerMcu {
+            run_uuid,
+            script_start_time_utc_ms,
+        } => {
             scripts.set_auto_script_state(
                 run_uuid,
                 AutoScriptLifecycle::SendingToWasmMcu,

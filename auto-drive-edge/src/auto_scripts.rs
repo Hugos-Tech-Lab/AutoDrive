@@ -2,9 +2,8 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use auto_drive_common_types::LogMessage;
 use auto_drive_edge_protocol::{
-    auto_script_lifecycle::AutoScriptLifecycle,
+    auto_script_lifecycle::{ActiveStage, AutoScriptLifecycle, StopReason},
     auto_script_permission_level::AutoScriptPermissionLevel,
-    auto_script_simplified_lifecycle::AutoScriptSimplifiedLifecycle,
 };
 use chrono::{DateTime, Utc};
 use futures_util::Stream;
@@ -55,8 +54,15 @@ impl AutoScripts {
                 return false;
             };
 
-            auto_script.metadata.lifecycle = AutoScriptLifecycle::Cancelling;
+            if matches!(
+                auto_script.metadata.lifecycle,
+                AutoScriptLifecycle::Stopped(_)
+            ) {
+                warn!("already stopped");
+                return false;
+            }
 
+            auto_script.metadata.lifecycle = AutoScriptLifecycle::Active(ActiveStage::Cancelling);
             vehicle = auto_script.vehicle.clone();
             true
         });
@@ -93,10 +99,12 @@ impl AutoScripts {
         // TODO: add vehicle ID
         self.scripts.send_modify(|auto_scripts| {
             for auto_script in auto_scripts {
-                if auto_script.metadata.lifecycle.simplified()
-                    == AutoScriptSimplifiedLifecycle::Driving
-                {
-                    auto_script.metadata.lifecycle = AutoScriptLifecycle::StoppedByDisconnect;
+                if matches!(
+                    auto_script.metadata.lifecycle,
+                    AutoScriptLifecycle::Active(_)
+                ) {
+                    auto_script.metadata.lifecycle =
+                        AutoScriptLifecycle::Stopped(StopReason::Disconnect);
                 }
             }
         });
@@ -117,7 +125,8 @@ impl AutoScripts {
                 warn!("auto script not found");
                 return;
             };
-            auto_script.metadata.lifecycle = AutoScriptLifecycle::StartedCallingMain;
+            auto_script.metadata.lifecycle =
+                AutoScriptLifecycle::Active(ActiveStage::StartedCallingMain);
             auto_script.metadata.script_start_time = script_start_time;
             auto_script.metadata.vehicle_number_plate = Some(number_plate);
         });

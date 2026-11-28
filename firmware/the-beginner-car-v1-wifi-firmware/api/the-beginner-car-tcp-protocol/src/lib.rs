@@ -43,18 +43,18 @@ pub enum TheBeginnerCarOutgoingMessages {
     Log {
         log: LogMessage,
     },
-    AutoScriptReceivedByWifiMcu {
+    AutoScriptReceivedByCoreMcu {
         run_uuid: String,
     },
-    AutoScriptSendingToWasmMcu {
-        run_uuid: String,
-    },
-    AutoScriptReceivedWasmMcu {
-        run_uuid: String,
-    },
-    AutoScriptStartedCallingMain {
+    AutoScriptSendingToRunnerMcu {
         run_uuid: String,
         script_start_time_utc_ms: u64,
+    },
+    AutoScriptReceivedRunnerMcu {
+        run_uuid: String,
+    },
+    AutoScriptStartedCallingMainOnRunnerMcu {
+        run_uuid: String,
     },
     AutoScriptWasmState {
         state: AutoScriptState,

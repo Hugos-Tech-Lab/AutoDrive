@@ -4,10 +4,10 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS, PartialEq)]
 #[ts(export)]
 pub enum ActiveStage {
-    SendingToWifiMcu,
-    ReceivedByWifiMcu,
-    SendingToWasmMcu,
-    ReceivedByWasmMcu,
+    SendingToCoreMcu,
+    ReceivedByCoreMcu,
+    SendingToRunnerMcu,
+    ReceivedByRunnerMcu,
     StartedCallingMain,
     Cancelling,
 }
@@ -38,17 +38,17 @@ impl From<AutoScriptLifecycle> for v1::AutoScriptLifecycle {
             AutoScriptLifecycle::Active(active_stage) => {
                 State::Active(v1::auto_script_lifecycle::Active {
                     stage: match active_stage {
-                        ActiveStage::SendingToWifiMcu => {
-                            v1::auto_script_lifecycle::active::Stage::SendingToWifiMcu.into()
+                        ActiveStage::SendingToCoreMcu => {
+                            v1::auto_script_lifecycle::active::Stage::SendingToCoreMcu.into()
                         }
-                        ActiveStage::ReceivedByWifiMcu => {
-                            v1::auto_script_lifecycle::active::Stage::ReceivedByWifiMcu.into()
+                        ActiveStage::ReceivedByCoreMcu => {
+                            v1::auto_script_lifecycle::active::Stage::ReceivedByCoreMcu.into()
                         }
-                        ActiveStage::SendingToWasmMcu => {
-                            v1::auto_script_lifecycle::active::Stage::SendingToWasmMcu.into()
+                        ActiveStage::SendingToRunnerMcu => {
+                            v1::auto_script_lifecycle::active::Stage::SendingToRunnerMcu.into()
                         }
-                        ActiveStage::ReceivedByWasmMcu => {
-                            v1::auto_script_lifecycle::active::Stage::ReceivedByWasmMcu.into()
+                        ActiveStage::ReceivedByRunnerMcu => {
+                            v1::auto_script_lifecycle::active::Stage::ReceivedByRunnerMcu.into()
                         }
                         ActiveStage::StartedCallingMain => {
                             v1::auto_script_lifecycle::active::Stage::StartedCallingMain.into()
@@ -96,17 +96,17 @@ impl TryFrom<v1::AutoScriptLifecycle> for AutoScriptLifecycle {
                     .map_err(|_| ())?;
                 let active_stage = match stage {
                     v1::auto_script_lifecycle::active::Stage::Unspecified => return Err(()),
-                    v1::auto_script_lifecycle::active::Stage::SendingToWifiMcu => {
-                        ActiveStage::SendingToWifiMcu
+                    v1::auto_script_lifecycle::active::Stage::SendingToCoreMcu => {
+                        ActiveStage::SendingToCoreMcu
                     }
-                    v1::auto_script_lifecycle::active::Stage::ReceivedByWifiMcu => {
-                        ActiveStage::ReceivedByWifiMcu
+                    v1::auto_script_lifecycle::active::Stage::ReceivedByCoreMcu => {
+                        ActiveStage::ReceivedByCoreMcu
                     }
-                    v1::auto_script_lifecycle::active::Stage::SendingToWasmMcu => {
-                        ActiveStage::SendingToWasmMcu
+                    v1::auto_script_lifecycle::active::Stage::SendingToRunnerMcu => {
+                        ActiveStage::SendingToRunnerMcu
                     }
-                    v1::auto_script_lifecycle::active::Stage::ReceivedByWasmMcu => {
-                        ActiveStage::ReceivedByWasmMcu
+                    v1::auto_script_lifecycle::active::Stage::ReceivedByRunnerMcu => {
+                        ActiveStage::ReceivedByRunnerMcu
                     }
                     v1::auto_script_lifecycle::active::Stage::StartedCallingMain => {
                         ActiveStage::StartedCallingMain

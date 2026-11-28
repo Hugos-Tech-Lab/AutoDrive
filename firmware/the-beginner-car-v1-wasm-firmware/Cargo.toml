@@ -11,7 +11,7 @@ harness = false
 [dependencies]
 common-firmware = { path = "../common-firmware" }
 auto-drive-common-types = { path = "api/auto-drive-common-types" }
-the-beginner-car-wasm-sdk = { path = "api/the-beginner-car-wasm-sdk" }
+the-beginner-car-wasm-protocol = { path = "api/the-beginner-car-wasm-protocol" }
 the-beginner-car-spi-protocol = { path = "api/the-beginner-car-spi-protocol" }
 wamr-rust-sdk = { git = "https://github.com/hugosvirak/wamr-rust-sdk/", tag = "v0.0.2", default-features = false, features = [
     "esp-idf",

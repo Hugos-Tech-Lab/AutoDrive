@@ -7,7 +7,7 @@ name = "auto-drive-sdk"
 version = "0.0.2"
 dependencies = [
  "auto-drive-sdk-macros",
- "the-beginner-car-wasm-sdk",
+ "the-beginner-car-wasm-protocol",
 ]
 
 [[package]]
@@ -1017,7 +1017,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "the-beginner-car-wasm-sdk"
+name = "the-beginner-car-wasm-protocol"
 version = "0.0.2"
 dependencies = [
  "proc-macro2",

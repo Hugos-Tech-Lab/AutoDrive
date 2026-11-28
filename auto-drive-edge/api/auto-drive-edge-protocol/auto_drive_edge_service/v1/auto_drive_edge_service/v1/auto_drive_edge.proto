@@ -102,7 +102,6 @@ message AutoScriptMetadata {
   string run_uuid = 11;
   AutoScriptPermissionLevel permission_level = 12;
   AutoScriptLifecycle lifecycle = 13;
-  AutoScriptSimplifiedLifecycle simplified_lifecycle = 14;
 }
 
 enum AutoScriptPermissionLevel {
@@ -111,26 +110,40 @@ enum AutoScriptPermissionLevel {
   AUTO_SCRIPT_PERMISSION_LEVEL_ELEVATED = 2;
 }
 
-enum AutoScriptLifecycle {
-  AUTO_SCRIPT_LIFECYCLE_UNSPECIFIED = 0;
-  AUTO_SCRIPT_LIFECYCLE_IDLE = 1;
-  AUTO_SCRIPT_LIFECYCLE_SENDING_TO_WIFI_MCU = 2;
-  AUTO_SCRIPT_LIFECYCLE_RECEIVED_BY_WIFI_MCU = 3;
-  AUTO_SCRIPT_LIFECYCLE_SENDING_TO_WASM_MCU = 4;
-  AUTO_SCRIPT_LIFECYCLE_RECEIVED_BY_WASM_MCU = 5;
-  AUTO_SCRIPT_LIFECYCLE_STARTED_CALLING_MAIN = 6;
-  AUTO_SCRIPT_LIFECYCLE_CANCELLING = 7;
-  AUTO_SCRIPT_LIFECYCLE_STOPPED_BY_SCRIPT_END = 8;
-  AUTO_SCRIPT_LIFECYCLE_STOPPED_BY_SAFETY = 9;
-  AUTO_SCRIPT_LIFECYCLE_STOPPED_BY_HTTP_CANCEL = 10;
-  AUTO_SCRIPT_LIFECYCLE_STOPPED_BY_DISCONNECT = 11;
-}
+message AutoScriptLifecycle {
+  message NeverStarted {}
 
-enum AutoScriptSimplifiedLifecycle {
-  AUTO_SCRIPT_SIMPLIFIED_LIFECYCLE_UNSPECIFIED = 0;
-  AUTO_SCRIPT_SIMPLIFIED_LIFECYCLE_IN_THE_QUEUE = 1;
-  AUTO_SCRIPT_SIMPLIFIED_LIFECYCLE_DRIVING = 2;
-  AUTO_SCRIPT_SIMPLIFIED_LIFECYCLE_STOPPED = 3;
+  message Active {
+    enum Stage {
+      STAGE_UNSPECIFIED = 0;
+      STAGE_SENDING_TO_WIFI_MCU = 1;
+      STAGE_RECEIVED_BY_WIFI_MCU = 2;
+      STAGE_SENDING_TO_WASM_MCU = 3;
+      STAGE_RECEIVED_BY_WASM_MCU = 4;
+      STAGE_STARTED_CALLING_MAIN = 5;
+      STAGE_CANCELLING = 6;
+    }
+
+    Stage stage = 1;
+  }
+
+  message Stopped {
+    enum Reason {
+      REASON_UNSPECIFIED = 0;
+      REASON_SCRIPT_END = 1;
+      REASON_SAFETY = 2;
+      REASON_HTTP_CANCEL = 3;
+      REASON_DISCONNECT = 4;
+    }
+
+    Reason reason = 1;
+  }
+
+  oneof state {
+    NeverStarted never_started = 1;
+    Active active = 2;
+    Stopped stopped = 3;
+  }
 }
 
 message WatchAutoScriptLogsRequest {

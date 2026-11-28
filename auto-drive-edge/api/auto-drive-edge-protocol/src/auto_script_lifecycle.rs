@@ -1,66 +1,85 @@
+use crate::auto_drive_edge_service::v1::{self, auto_script_lifecycle::State};
 use serde::{Deserialize, Serialize};
-
-use crate::{
-    auto_drive_edge_service::v1, auto_script_simplified_lifecycle::AutoScriptSimplifiedLifecycle,
-};
 
 #[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS, PartialEq)]
 #[ts(export)]
-pub enum AutoScriptLifecycle {
-    Idle,
+pub enum ActiveStage {
     SendingToWifiMcu,
     ReceivedByWifiMcu,
     SendingToWasmMcu,
     ReceivedByWasmMcu,
     StartedCallingMain,
     Cancelling,
-    StoppedByScriptEnd,
-    StoppedBySafety,
-    StoppedByHttpCancel,
-    StoppedByDisconnect,
 }
 
-impl AutoScriptLifecycle {
-    pub fn simplified(&self) -> AutoScriptSimplifiedLifecycle {
-        match self {
-            // IN THE QUEUE
-            AutoScriptLifecycle::Idle => AutoScriptSimplifiedLifecycle::InTheQueue,
-            // DRIVING
-            AutoScriptLifecycle::SendingToWifiMcu
-            | AutoScriptLifecycle::ReceivedByWifiMcu
-            | AutoScriptLifecycle::SendingToWasmMcu
-            | AutoScriptLifecycle::ReceivedByWasmMcu
-            | AutoScriptLifecycle::StartedCallingMain
-            | AutoScriptLifecycle::Cancelling => AutoScriptSimplifiedLifecycle::Driving,
-            // STOPPED
-            AutoScriptLifecycle::StoppedByScriptEnd
-            | AutoScriptLifecycle::StoppedBySafety
-            | AutoScriptLifecycle::StoppedByHttpCancel
-            | AutoScriptLifecycle::StoppedByDisconnect => AutoScriptSimplifiedLifecycle::Stopped,
-            // END
-        }
-    }
+#[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS, PartialEq)]
+#[ts(export)]
+pub enum StopReason {
+    ScriptEnd,
+    SafetyWatcher,
+    HttpCancel,
+    Disconnect,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS, PartialEq)]
+#[ts(export)]
+pub enum AutoScriptLifecycle {
+    NeverStarted,
+    Active(ActiveStage),
+    Stopped(StopReason),
 }
 
 impl From<AutoScriptLifecycle> for v1::AutoScriptLifecycle {
     fn from(value: AutoScriptLifecycle) -> Self {
-        match value {
-            AutoScriptLifecycle::Idle => v1::AutoScriptLifecycle::Idle,
-            AutoScriptLifecycle::SendingToWifiMcu => v1::AutoScriptLifecycle::SendingToWifiMcu,
-            AutoScriptLifecycle::ReceivedByWifiMcu => v1::AutoScriptLifecycle::ReceivedByWifiMcu,
-            AutoScriptLifecycle::SendingToWasmMcu => v1::AutoScriptLifecycle::SendingToWasmMcu,
-            AutoScriptLifecycle::ReceivedByWasmMcu => v1::AutoScriptLifecycle::ReceivedByWasmMcu,
-            AutoScriptLifecycle::StartedCallingMain => v1::AutoScriptLifecycle::StartedCallingMain,
-            AutoScriptLifecycle::Cancelling => v1::AutoScriptLifecycle::Cancelling,
-            AutoScriptLifecycle::StoppedByScriptEnd => v1::AutoScriptLifecycle::StoppedByScriptEnd,
-            AutoScriptLifecycle::StoppedBySafety => v1::AutoScriptLifecycle::StoppedBySafety,
-            AutoScriptLifecycle::StoppedByHttpCancel => {
-                v1::AutoScriptLifecycle::StoppedByHttpCancel
+        let state: v1::auto_script_lifecycle::State = match value {
+            AutoScriptLifecycle::NeverStarted => {
+                State::NeverStarted(v1::auto_script_lifecycle::NeverStarted {})
             }
-            AutoScriptLifecycle::StoppedByDisconnect => {
-                v1::AutoScriptLifecycle::StoppedByDisconnect
+            AutoScriptLifecycle::Active(active_stage) => {
+                State::Active(v1::auto_script_lifecycle::Active {
+                    stage: match active_stage {
+                        ActiveStage::SendingToWifiMcu => {
+                            v1::auto_script_lifecycle::active::Stage::SendingToWifiMcu.into()
+                        }
+                        ActiveStage::ReceivedByWifiMcu => {
+                            v1::auto_script_lifecycle::active::Stage::ReceivedByWifiMcu.into()
+                        }
+                        ActiveStage::SendingToWasmMcu => {
+                            v1::auto_script_lifecycle::active::Stage::SendingToWasmMcu.into()
+                        }
+                        ActiveStage::ReceivedByWasmMcu => {
+                            v1::auto_script_lifecycle::active::Stage::ReceivedByWasmMcu.into()
+                        }
+                        ActiveStage::StartedCallingMain => {
+                            v1::auto_script_lifecycle::active::Stage::StartedCallingMain.into()
+                        }
+                        ActiveStage::Cancelling => {
+                            v1::auto_script_lifecycle::active::Stage::Cancelling.into()
+                        }
+                    },
+                })
             }
-        }
+            AutoScriptLifecycle::Stopped(stop_reason) => {
+                State::Stopped(v1::auto_script_lifecycle::Stopped {
+                    reason: match stop_reason {
+                        StopReason::ScriptEnd => {
+                            v1::auto_script_lifecycle::stopped::Reason::ScriptEnd.into()
+                        }
+                        StopReason::SafetyWatcher => {
+                            v1::auto_script_lifecycle::stopped::Reason::Safety.into()
+                        }
+                        StopReason::HttpCancel => {
+                            v1::auto_script_lifecycle::stopped::Reason::HttpCancel.into()
+                        }
+                        StopReason::Disconnect => {
+                            v1::auto_script_lifecycle::stopped::Reason::Disconnect.into()
+                        }
+                    },
+                })
+            }
+        };
+
+        Self { state: Some(state) }
     }
 }
 
@@ -68,30 +87,49 @@ impl TryFrom<v1::AutoScriptLifecycle> for AutoScriptLifecycle {
     type Error = ();
 
     fn try_from(value: v1::AutoScriptLifecycle) -> Result<Self, Self::Error> {
-        match value {
-            v1::AutoScriptLifecycle::Unspecified => Err(()),
-            v1::AutoScriptLifecycle::Idle => Ok(AutoScriptLifecycle::Idle),
-            v1::AutoScriptLifecycle::SendingToWifiMcu => Ok(AutoScriptLifecycle::SendingToWifiMcu),
-            v1::AutoScriptLifecycle::ReceivedByWifiMcu => {
-                Ok(AutoScriptLifecycle::ReceivedByWifiMcu)
+        let state = value.state.ok_or(())?;
+
+        match state {
+            State::NeverStarted(_) => Ok(AutoScriptLifecycle::NeverStarted),
+            State::Active(active) => {
+                let stage = v1::auto_script_lifecycle::active::Stage::try_from(active.stage)
+                    .map_err(|_| ())?;
+                let active_stage = match stage {
+                    v1::auto_script_lifecycle::active::Stage::Unspecified => return Err(()),
+                    v1::auto_script_lifecycle::active::Stage::SendingToWifiMcu => {
+                        ActiveStage::SendingToWifiMcu
+                    }
+                    v1::auto_script_lifecycle::active::Stage::ReceivedByWifiMcu => {
+                        ActiveStage::ReceivedByWifiMcu
+                    }
+                    v1::auto_script_lifecycle::active::Stage::SendingToWasmMcu => {
+                        ActiveStage::SendingToWasmMcu
+                    }
+                    v1::auto_script_lifecycle::active::Stage::ReceivedByWasmMcu => {
+                        ActiveStage::ReceivedByWasmMcu
+                    }
+                    v1::auto_script_lifecycle::active::Stage::StartedCallingMain => {
+                        ActiveStage::StartedCallingMain
+                    }
+                    v1::auto_script_lifecycle::active::Stage::Cancelling => ActiveStage::Cancelling,
+                };
+                Ok(AutoScriptLifecycle::Active(active_stage))
             }
-            v1::AutoScriptLifecycle::SendingToWasmMcu => Ok(AutoScriptLifecycle::SendingToWasmMcu),
-            v1::AutoScriptLifecycle::ReceivedByWasmMcu => {
-                Ok(AutoScriptLifecycle::ReceivedByWasmMcu)
-            }
-            v1::AutoScriptLifecycle::StartedCallingMain => {
-                Ok(AutoScriptLifecycle::StartedCallingMain)
-            }
-            v1::AutoScriptLifecycle::Cancelling => Ok(AutoScriptLifecycle::Cancelling),
-            v1::AutoScriptLifecycle::StoppedByScriptEnd => {
-                Ok(AutoScriptLifecycle::StoppedByScriptEnd)
-            }
-            v1::AutoScriptLifecycle::StoppedBySafety => Ok(AutoScriptLifecycle::StoppedBySafety),
-            v1::AutoScriptLifecycle::StoppedByHttpCancel => {
-                Ok(AutoScriptLifecycle::StoppedByHttpCancel)
-            }
-            v1::AutoScriptLifecycle::StoppedByDisconnect => {
-                Ok(AutoScriptLifecycle::StoppedByDisconnect)
+            State::Stopped(stopped) => {
+                let reason = v1::auto_script_lifecycle::stopped::Reason::try_from(stopped.reason)
+                    .map_err(|_| ())?;
+                let stop_reason = match reason {
+                    v1::auto_script_lifecycle::stopped::Reason::Unspecified => return Err(()),
+                    v1::auto_script_lifecycle::stopped::Reason::ScriptEnd => StopReason::ScriptEnd,
+                    v1::auto_script_lifecycle::stopped::Reason::Safety => StopReason::SafetyWatcher,
+                    v1::auto_script_lifecycle::stopped::Reason::HttpCancel => {
+                        StopReason::HttpCancel
+                    }
+                    v1::auto_script_lifecycle::stopped::Reason::Disconnect => {
+                        StopReason::Disconnect
+                    }
+                };
+                Ok(AutoScriptLifecycle::Stopped(stop_reason))
             }
         }
     }

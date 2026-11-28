@@ -41,10 +41,6 @@ impl From<AutoScriptMetadata> for v1::AutoScriptMetadata {
             run_uuid: value.run_uuid,
             permission_level: v1::AutoScriptPermissionLevel::from(value.permission_level).into(),
             lifecycle: v1::AutoScriptLifecycle::from(value.lifecycle.clone()).into(),
-            simplified_lifecycle: v1::AutoScriptSimplifiedLifecycle::from(
-                value.lifecycle.simplified(),
-            )
-            .into(),
         }
     }
 }
@@ -63,7 +59,8 @@ impl TryFrom<v1::AutoScriptMetadata> for AutoScriptMetadata {
             opt.map(parse_dt).transpose()
         };
 
-        let lifecycle = v1::AutoScriptLifecycle::try_from(value.lifecycle).map_err(|_| ())?;
+        let lifecycle = value.lifecycle.ok_or(())?;
+        let lifecycle = v1::AutoScriptLifecycle::try_from(lifecycle).map_err(|_| ())?;
         let lifecycle = AutoScriptLifecycle::try_from(lifecycle)?;
 
         let permission_level =

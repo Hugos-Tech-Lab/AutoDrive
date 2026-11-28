@@ -26,8 +26,36 @@ static NEXT_RUN_NUMBER: AtomicU32 = AtomicU32::new(0);
 #[derive(Clone)]
 pub struct AutoScriptDirector {
     pub scripts: watch::Sender<Vec<AutoScript>>,
-    vehicle_tasks: Arc<JoinSet<()>>,
+    _vehicle_tasks: Arc<JoinSet<()>>,
     vehicles: Vec<TheBeginnerCar>,
+}
+
+trait ModifyAutoScript {
+    fn modify_auto_script<F>(&self, run_uuid: String, f: F)
+    where
+        F: FnOnce(&mut AutoScript);
+}
+
+impl ModifyAutoScript for watch::Sender<Vec<AutoScript>> {
+    fn modify_auto_script<F>(&self, run_uuid: String, f: F)
+    where
+        F: FnOnce(&mut AutoScript),
+    {
+        self.send_if_modified(|auto_scripts| {
+            let auto_script = auto_scripts
+                .iter_mut()
+                .find(|auto_script| auto_script.metadata.run_uuid == run_uuid);
+
+            let Some(auto_script) = auto_script else {
+                warn!("auto script not found");
+                return false;
+            };
+
+            f(auto_script);
+
+            true
+        });
+    }
 }
 
 impl AutoScriptDirector {
@@ -38,83 +66,138 @@ impl AutoScriptDirector {
         for car in vehicles.clone() {
             let mut rx = car.subscribe();
             let mut connection = car.connection();
-            let scripts = scripts.clone();
 
-            vehicle_tasks.spawn(async move {
-                loop {
-                    match rx.recv().await {
-                        Ok(message) => {
-                            Self::on_vehicle_message(car.clone(), message, scripts.clone());
-                        }
-                        Err(broadcast::error::RecvError::Lagged(skipped)) => {
-                            eprintln!("Vehicle listener lagged, skipped {} messages", skipped);
-                        }
-                        Err(broadcast::error::RecvError::Closed) => {
-                            break;
+            vehicle_tasks.spawn({
+                let scripts = scripts.clone();
+                async move {
+                    loop {
+                        match rx.recv().await {
+                            Ok(message) => {
+                                Self::on_vehicle_message(car.clone(), message, scripts.clone())
+                                    .await;
+                            }
+                            Err(broadcast::error::RecvError::Lagged(skipped)) => {
+                                eprintln!("Vehicle listener lagged, skipped {} messages", skipped);
+                            }
+                            Err(broadcast::error::RecvError::Closed) => {
+                                break;
+                            }
                         }
                     }
                 }
             });
 
-            vehicle_tasks.spawn(async move {
-                while connection.changed().await.is_ok() {
-                    let is_connected = *connection.borrow();
-                    dbg!(is_connected); // TODO: update scripts based on this 
-                    // if !is_connected {
-                    // scripts.notify_vehicle_disconnected();
-                    // }
-                }
+            vehicle_tasks.spawn({
+                let scripts = scripts.clone();
+                async move {
+                    while connection.changed().await.is_ok() {
+                        let is_connected = *connection.borrow();
+                        if !is_connected {
+                            scripts.send_modify(|auto_scripts| {
+                                for auto_script in auto_scripts {
+                                    if matches!(
+                                        auto_script.metadata.lifecycle,
+                                        AutoScriptLifecycle::Active(_)
+                                    ) {
+                                        auto_script.metadata.lifecycle =
+                                            AutoScriptLifecycle::Stopped(StopReason::Disconnect);
+                                    }
+                                }
+                            });
+                        }
+                    }
 
-                info!("Stopped handling vehicle connection");
+                    info!("Stopped handling vehicle connection");
+                }
             });
         }
 
         Self {
             scripts,
-            vehicle_tasks: Arc::new(vehicle_tasks),
+            _vehicle_tasks: Arc::new(vehicle_tasks),
             vehicles,
         }
     }
 
-    pub fn on_vehicle_message(
-        vehicle: TheBeginnerCar,
+    pub async fn on_vehicle_message(
+        _vehicle: TheBeginnerCar,
         message: TheBeginnerCarOutgoingMessages,
         scripts: watch::Sender<Vec<AutoScript>>,
     ) {
         match message {
             TheBeginnerCarOutgoingMessages::Log { run_uuid, log } => {
-                let scripts = scripts.borrow();
-                let script = scripts
-                    .iter()
-                    .find(|script| script.metadata.run_uuid == run_uuid.clone());
-                let Some(script) = script else {
-                    warn!("script not found");
-                    return;
-                };
-                script.payload.logs.push(log);
+                let logs;
+                {
+                    let scripts = scripts.borrow();
+                    let script = scripts
+                        .iter()
+                        .find(|script| script.metadata.run_uuid == run_uuid.clone());
+                    let Some(script) = script else {
+                        warn!("script not found");
+                        return;
+                    };
+
+                    logs = script.payload.logs.clone();
+                }
+                logs.push(log).await;
             }
-            TheBeginnerCarOutgoingMessages::AutoScriptReceivedByCoreMcu { run_uuid } => todo!(),
+            TheBeginnerCarOutgoingMessages::AutoScriptReceivedByCoreMcu { run_uuid } => scripts
+                .modify_auto_script(run_uuid.clone(), |auto_script| {
+                    auto_script.metadata.lifecycle =
+                        AutoScriptLifecycle::Active(ActiveStage::ReceivedByCoreMcu);
+                }),
             TheBeginnerCarOutgoingMessages::AutoScriptSendingToRunnerMcu {
                 run_uuid,
                 script_start_time_utc_ms,
-            } => todo!(),
-            TheBeginnerCarOutgoingMessages::AutoScriptReceivedByRunnerMcu { run_uuid } => todo!(),
+            } => scripts.modify_auto_script(run_uuid.clone(), |auto_script| {
+                let script_start_time_utc =
+                    DateTime::<Utc>::from_timestamp_millis(script_start_time_utc_ms as i64);
+                if script_start_time_utc.is_none() {
+                    warn!("Script start time is none ({script_start_time_utc_ms})")
+                }
+
+                auto_script.metadata.script_start_time = script_start_time_utc;
+                auto_script.metadata.lifecycle =
+                    AutoScriptLifecycle::Active(ActiveStage::SendingToRunnerMcu);
+            }),
+            TheBeginnerCarOutgoingMessages::AutoScriptReceivedByRunnerMcu { run_uuid } => scripts
+                .modify_auto_script(run_uuid.clone(), |auto_script| {
+                    auto_script.metadata.lifecycle =
+                        AutoScriptLifecycle::Active(ActiveStage::ReceivedByRunnerMcu);
+                }),
             TheBeginnerCarOutgoingMessages::AutoScriptStartedCallingMainOnRunnerMcu {
                 run_uuid,
-            } => todo!(),
-            TheBeginnerCarOutgoingMessages::AutoScriptWasmState { state } => todo!(),
+            } => scripts.modify_auto_script(run_uuid.clone(), |auto_script| {
+                auto_script.metadata.lifecycle =
+                    AutoScriptLifecycle::Active(ActiveStage::StartedCallingMain);
+            }),
+            TheBeginnerCarOutgoingMessages::AutoScriptWasmState { state: _ } => {}
             TheBeginnerCarOutgoingMessages::AutoScriptStopped {
                 run_uuid,
                 script_stop_time_utc_ms,
                 time_trials_dnf,
-            } => todo!(),
+            } => scripts.modify_auto_script(run_uuid.clone(), |auto_script| {
+                auto_script.metadata.lifecycle =
+                    AutoScriptLifecycle::Stopped(StopReason::ScriptEnd);
+                let script_stop_time =
+                    DateTime::<Utc>::from_timestamp_millis(script_stop_time_utc_ms as i64);
+                if script_stop_time.is_none() {
+                    warn!("Script start time is none ({script_stop_time_utc_ms})")
+                }
+
+                auto_script.metadata.script_stop_time = script_stop_time;
+            }),
             TheBeginnerCarOutgoingMessages::AutoScriptTimeTrialsStarted {
                 vehicle_start_time_utc_ms,
-            } => todo!(),
+            } => {}
             TheBeginnerCarOutgoingMessages::AutoScriptTimeTrialsFinished {
                 vehicle_finish_time_utc_ms,
-            } => todo!(),
-            TheBeginnerCarOutgoingMessages::AutoScriptRejected { run_uuid } => todo!(),
+            } => {}
+            TheBeginnerCarOutgoingMessages::AutoScriptRejected { run_uuid } => scripts
+                .modify_auto_script(run_uuid.clone(), |auto_script| {
+                    auto_script.metadata.lifecycle =
+                        AutoScriptLifecycle::Stopped(StopReason::ScriptEnd);
+                }),
             _ => {}
         }
     }
@@ -131,35 +214,29 @@ impl AutoScriptDirector {
 
     pub async fn cancel(&self, run_uuid: String) {
         let mut vehicle = None;
-        self.scripts.send_if_modified(|auto_scripts| {
-            let auto_script = auto_scripts
-                .iter_mut()
-                .find(|auto_script| auto_script.metadata.run_uuid == run_uuid);
+        self.scripts
+            .modify_auto_script(run_uuid.clone(), |auto_script| {
+                if matches!(
+                    auto_script.metadata.lifecycle,
+                    AutoScriptLifecycle::Stopped(_)
+                ) {
+                    warn!("already stopped");
+                    return;
+                }
 
-            let Some(auto_script) = auto_script else {
-                warn!("auto script not found");
-                return false;
-            };
-
-            if matches!(
-                auto_script.metadata.lifecycle,
-                AutoScriptLifecycle::Stopped(_)
-            ) {
-                warn!("already stopped");
-                return false;
-            }
-
-            auto_script.metadata.lifecycle = AutoScriptLifecycle::Active(ActiveStage::Cancelling);
-            vehicle = auto_script.vehicle.clone();
-            true
-        });
+                auto_script.metadata.lifecycle =
+                    AutoScriptLifecycle::Active(ActiveStage::Cancelling);
+                vehicle = auto_script.vehicle.clone();
+            });
 
         let Some(vehicle) = vehicle else {
             warn!("tried to cancel but vehicle missing");
             return;
         };
 
-        vehicle.cancel_auto_script(run_uuid).await;
+        let _sent = vehicle
+            .send(TheBeginnerCarIncomingMessages::CancelAutoScript { run_uuid })
+            .await;
     }
 
     pub fn notify_vehicle_disconnected(&self) {
@@ -174,48 +251,6 @@ impl AutoScriptDirector {
                         AutoScriptLifecycle::Stopped(StopReason::Disconnect);
                 }
             }
-        });
-    }
-
-    pub fn notify_auto_script_started(
-        &self,
-        run_uuid: String,
-        number_plate: String,
-        script_start_time: Option<DateTime<Utc>>,
-    ) {
-        self.scripts.send_modify(|auto_scripts| {
-            let auto_script = auto_scripts
-                .iter_mut()
-                .find(|auto_script| auto_script.metadata.run_uuid == run_uuid);
-
-            let Some(auto_script) = auto_script else {
-                warn!("auto script not found");
-                return;
-            };
-            auto_script.metadata.lifecycle =
-                AutoScriptLifecycle::Active(ActiveStage::StartedCallingMain);
-            auto_script.metadata.script_start_time = script_start_time;
-            auto_script.metadata.vehicle_number_plate = Some(number_plate);
-        });
-    }
-
-    pub fn set_auto_script_state(
-        &self,
-        run_uuid: String,
-        lifecycle: AutoScriptLifecycle,
-        number_plate: String,
-    ) {
-        self.scripts.send_modify(|auto_scripts| {
-            let auto_script = auto_scripts
-                .iter_mut()
-                .find(|auto_script| auto_script.metadata.run_uuid == run_uuid);
-
-            let Some(auto_script) = auto_script else {
-                warn!("auto script not found");
-                return;
-            };
-            auto_script.metadata.lifecycle = lifecycle;
-            auto_script.metadata.vehicle_number_plate = Some(number_plate);
         });
     }
 

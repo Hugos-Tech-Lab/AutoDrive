@@ -3,7 +3,6 @@ use std::sync::Arc;
 use auto_drive_edge_protocol::auto_script_lifecycle::{
     ActiveStage, AutoScriptLifecycle, StopReason,
 };
-use chrono::{DateTime, Utc};
 use hardware_config::TheBeginnerCarMetadata;
 use log::{info, warn};
 use the_beginner_car_tcp_protocol::{
@@ -82,13 +81,6 @@ impl TheBeginnerCar {
     pub async fn send(&self, message: TheBeginnerCarIncomingMessages) -> bool {
         self.connection.send(message).await
     }
-
-    pub async fn cancel_auto_script(&self, run_uuid: String) {
-        let sent = self
-            .connection
-            .send(TheBeginnerCarIncomingMessages::CancelAutoScript { run_uuid })
-            .await;
-    }
 }
 
 pub async fn handle_vehicle_connection(mut connection: TheBeginnerCarConnectionHandle) {
@@ -145,8 +137,8 @@ pub async fn handle_message_from_vehicle(
                 .send_replace(AutoScriptLifecycle::Active(ActiveStage::ReceivedByCoreMcu));
         }
         TheBeginnerCarOutgoingMessages::AutoScriptSendingToRunnerMcu {
-            run_uuid,
-            script_start_time_utc_ms,
+            run_uuid: _,
+            script_start_time_utc_ms: _,
         } => {
             vehicle_lifecycle
                 .send_replace(AutoScriptLifecycle::Active(ActiveStage::SendingToRunnerMcu));
@@ -157,13 +149,6 @@ pub async fn handle_message_from_vehicle(
             ));
         }
         TheBeginnerCarOutgoingMessages::AutoScriptStartedCallingMainOnRunnerMcu { run_uuid } => {
-            // let script_start_time_utc =
-            //     DateTime::<Utc>::from_timestamp_millis(script_start_time_utc_ms as i64);
-            // if script_start_time_utc.is_none() {
-            //     warn!(
-            //         "Script start time is none when creating from u64 ({script_start_time_utc_ms})"
-            //     )
-            // }
             // scripts.notify_auto_script_started(run_uuid, number_plate, script_start_time_utc);
             vehicle_lifecycle
                 .send_replace(AutoScriptLifecycle::Active(ActiveStage::StartedCallingMain));

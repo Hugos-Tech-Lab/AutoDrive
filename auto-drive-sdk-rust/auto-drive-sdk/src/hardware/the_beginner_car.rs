@@ -1,4 +1,4 @@
-use the_beginner_car_wasm_sdk::guest::{self};
+use the_beginner_car_wasm_protocol::guest::{self};
 
 use crate::{
     hardware::the_beginner_car::{wheel_left::WheelLeft, wheel_right::WheelRight},

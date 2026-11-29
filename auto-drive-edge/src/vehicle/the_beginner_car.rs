@@ -129,7 +129,7 @@ pub async fn handle_message_from_vehicle(
     vehicle_logs: Logs,
 ) {
     match message {
-        TheBeginnerCarOutgoingMessages::Log { log, run_uuid } => {
+        TheBeginnerCarOutgoingMessages::Log { log } => {
             vehicle_logs.push(log.clone()).await;
         }
         TheBeginnerCarOutgoingMessages::AutoScriptReceivedByCoreMcu { run_uuid } => {

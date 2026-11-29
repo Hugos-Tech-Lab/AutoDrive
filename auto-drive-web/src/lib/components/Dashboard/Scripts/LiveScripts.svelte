@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { endpointRoot } from "../../../../endpoint";
   import { type AutoScriptMetadata } from "../../../../../../auto-drive-edge/api/auto-drive-edge-protocol/ts/AutoScriptMetadata";
+  import type { AutoScriptLifecycle } from "../../../../../../auto-drive-edge/api/auto-drive-edge-protocol/ts/AutoScriptLifecycle";
 
   // Define your fleet's number plates here (or fetch them from an endpoint)
   const AVAILABLE_CARS = ["TBC 001"];
@@ -73,17 +74,20 @@
         };
 
         for (const script of parsed.auto_scripts) {
-          if (script.lifecycle === "Idle") {
+          if (script.lifecycle === "NeverStarted") {
             grouped.queued.push(script);
           } else if (
-            script.lifecycle === "StoppedByDisconnect" ||
-            script.lifecycle === "StoppedByHttpCancel" ||
-            script.lifecycle === "StoppedBySafety" ||
-            script.lifecycle === "StoppedByScriptEnd"
+            typeof script.lifecycle === "object" &&
+            "Active" in script.lifecycle
           ) {
-            grouped.stopped.push(script);
-          } else {
+            const stoppedReason = script.lifecycle.Active;
             grouped.driving.push(script);
+          } else if (
+            typeof script.lifecycle === "object" &&
+            "Stopped" in script.lifecycle
+          ) {
+            const stage = script.lifecycle.Stopped;
+            grouped.stopped.push(script);
           }
         }
 
@@ -118,9 +122,27 @@
     };
   });
 
+  function lifecycle_to_string(lifecycle: AutoScriptLifecycle): string {
+    if (lifecycle === "NeverStarted") {
+      return "Never started";
+    }
+
+    if ("Active" in lifecycle) {
+      return `Active (${lifecycle.Active})`;
+    }
+
+    if ("Stopped" in lifecycle) {
+      return `Stopped (${lifecycle.Stopped})`;
+    }
+
+    // Optional: ensures compile-time error if a new variant is added later
+    const _exhaustive: never = lifecycle;
+    return _exhaustive;
+  }
+
   // Helper to parse the server's time string (e.g. "5s" or "5") and add the local offset
   function displayTime(
-    serverTimeStr: string | undefined,
+    serverTimeStr: string | undefined | null,
     offset: number,
   ): string {
     if (!serverTimeStr) return `${offset}s`;
@@ -242,7 +264,7 @@
                   >{(entry.vehicle_number_plate || "").substring(0, 10)}</td
                 >
                 <td class="py-3 px-4 font-mono text-xs text-gray-500"
-                  >{(entry.lifecycle || "").substring(0, 10)}</td
+                  >{lifecycle_to_string(entry.lifecycle) || ""}</td
                 >
                 <td class="py-3 px-4">
                   <div class="flex items-center justify-center gap-2">
@@ -402,7 +424,10 @@
                   >{(entry.vehicle_number_plate || "").substring(0, 10)}</td
                 >
                 <td class="py-3 px-4 font-mono text-xs text-gray-500"
-                  >{(entry.lifecycle || "").substring(0, 10)}</td
+                  >{(lifecycle_to_string(entry.lifecycle) || "").substring(
+                    0,
+                    10,
+                  )}</td
                 >
               </tr>
             {/each}

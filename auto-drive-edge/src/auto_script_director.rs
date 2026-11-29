@@ -125,13 +125,16 @@ impl AutoScriptDirector {
         scripts: watch::Sender<Vec<AutoScript>>,
     ) {
         match message {
-            TheBeginnerCarOutgoingMessages::Log { run_uuid, log } => {
+            TheBeginnerCarOutgoingMessages::Log { log } => {
+                let Some(run_uuid) = log.run_uuid.clone() else {
+                    return;
+                };
                 let logs;
                 {
                     let scripts = scripts.borrow();
                     let script = scripts
                         .iter()
-                        .find(|script| script.metadata.run_uuid == run_uuid.clone());
+                        .find(|script| script.metadata.run_uuid == run_uuid);
                     let Some(script) = script else {
                         warn!("script not found");
                         return;
@@ -362,6 +365,7 @@ impl AutoScriptDirector {
             auto_script.metadata.lifecycle =
                 AutoScriptLifecycle::Active(ActiveStage::SendingToCoreMcu);
             auto_script.vehicle = Some(vehicle.clone());
+            dbg!("auto_script.vehicle".to_string());
             auto_script_to_start = Some(auto_script.clone());
             true
         });
@@ -379,7 +383,7 @@ impl AutoScriptDirector {
 
         let sent = vehicle
             .send(TheBeginnerCarIncomingMessages::StartAutoScript {
-                script: the_beginner_car_tcp_protocol::AutoScript {
+                auto_script: the_beginner_car_tcp_protocol::AutoScript {
                     run_uuid: run_uuid.clone(),
                     preprocessed_file_hash: auto_script_to_start.metadata.uploaded_script_hash,
                     run_number: auto_script_to_start.metadata.run_number,

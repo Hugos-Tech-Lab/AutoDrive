@@ -558,25 +558,20 @@ msgstr ""
 #~ msgid "<0/> Auto Scripts"
 #~ msgstr ""
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-msgid "Idle"
-msgstr ""
+#~ msgid "Idle"
+#~ msgstr ""
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-msgid "StoppedByDisconnect"
-msgstr ""
+#~ msgid "StoppedByDisconnect"
+#~ msgstr ""
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-msgid "StoppedByHttpCancel"
-msgstr ""
+#~ msgid "StoppedByHttpCancel"
+#~ msgstr ""
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-msgid "StoppedBySafety"
-msgstr ""
+#~ msgid "StoppedBySafety"
+#~ msgstr ""
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-msgid "StoppedByScriptEnd"
-msgstr ""
+#~ msgid "StoppedByScriptEnd"
+#~ msgstr ""
 
 #: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
 msgid "Failed to start script on car"
@@ -612,4 +607,33 @@ msgstr ""
 #: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
 msgid "Lifecycle"
+msgstr ""
+
+#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+msgid "NeverStarted"
+msgstr ""
+
+#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+msgid "Active"
+msgstr ""
+
+#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+msgid "Stopped"
+msgstr ""
+
+#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+msgid "Never started"
+msgstr ""
+
+#. 0: lifecycle.Active
+#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+msgid "Active ({0})"
+msgstr ""
+
+#. 0: lifecycle.Stopped
+#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+msgid "Stopped ({0})"
 msgstr ""

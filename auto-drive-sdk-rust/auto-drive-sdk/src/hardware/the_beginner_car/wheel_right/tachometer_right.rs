@@ -1,4 +1,4 @@
-use the_beginner_car_wasm_sdk::guest;
+use the_beginner_car_wasm_protocol::guest;
 
 pub struct TachometerRight {
     //

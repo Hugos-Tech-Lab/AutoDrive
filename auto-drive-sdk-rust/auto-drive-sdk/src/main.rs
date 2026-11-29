@@ -30,7 +30,7 @@ fn main(the_beginner_car: TheBeginnerCar) {
     the_beginner_car.wheel_right.motor.set_pwm(60);
     the_beginner_car.wheel_left.motor.set_pwm(60);
     print(format_args!("hi: {}", 2).as_str().unwrap());
-    delay(60_000);
+    delay(1_000);
 
     // print(&format!("hi").to_string());
     // the_beginner_car.wheel_left.motor.set_pwm(125);

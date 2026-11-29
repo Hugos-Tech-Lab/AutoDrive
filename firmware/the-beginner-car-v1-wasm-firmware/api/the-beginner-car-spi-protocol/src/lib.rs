@@ -39,16 +39,17 @@ pub struct IrSensorArray {
     pub back_left: u32,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[repr(u32)]
-pub enum AutoScriptState {
-    Idle,
+pub enum AutoScriptRunnerState {
+    NeverReceived,
     ReceivedByWasmMcu,
     CreatingWasmModule,
     InstantiatingWasmModule,
     PreparingToRunWasmMain,
     FindingWasmMain,
     RunningWasmMain,
+    Exited,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -61,7 +62,7 @@ pub enum RequestToHardware {
     NotifyPositionFromCamera { position: Position },
     NotifyBatteryReadings { voltage: f32 },
     NotifyIrSensorReadings { readings: IrSensorArray },
-    RunAutoScript { data: Vec<u8> },
+    RunAutoScript { run_uuid: String, data: Vec<u8> },
     StopAutoScript,
     Uptime,
 }
@@ -69,11 +70,22 @@ pub enum RequestToHardware {
 #[derive(Debug, Serialize, Deserialize)]
 pub enum ResponseFromHardware {
     Ok,
-    Status { light_on: bool, motor_speed: i32 },
-    Logs { logs: Vec<LogMessage> },
-    AutoScriptState { state: AutoScriptState },
-    AutoScriptStarted { id: i32 },
+    Status {
+        light_on: bool,
+        motor_speed: i32,
+    },
+    Logs {
+        logs: Vec<LogMessage>,
+    },
+    AutoScriptRunnerState {
+        run_uuid: String,
+        state: AutoScriptRunnerState,
+    },
     CalibrationReadings {},
-    Position { position: Option<Position> },
-    Uptime { ms: u32 },
+    Position {
+        position: Option<Position>,
+    },
+    Uptime {
+        ms: u32,
+    },
 }

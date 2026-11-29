@@ -21,7 +21,7 @@ use crate::{
 use anyhow::{Result, bail};
 use esp_idf_svc::hal::delay::FreeRtos;
 use log::{info, warn};
-use the_beginner_car_spi_protocol::AutoScriptState;
+use the_beginner_car_spi_protocol::AutoScriptRunnerState;
 use wamr_rust_sdk::sys::{WASMModuleInstanceCommon, wasm_runtime_terminate};
 pub mod atomic_auto_script_state;
 pub mod cancellation_token;
@@ -98,7 +98,7 @@ impl AutoScript {
                             {
                                 let mut running_guard = running.lock().unwrap();
                                 *running_guard = false;
-                                auto_script_state.store(AutoScriptState::Idle);
+                                auto_script_state.store(AutoScriptRunnerState::NeverReceived);
                             }
 
                             on_stopped_running();
@@ -137,6 +137,8 @@ impl AutoScript {
         if *running_guard {
             bail!("already running");
         }
+        self.auto_script_state
+            .store(AutoScriptRunnerState::NeverReceived);
 
         self.ct.reset();
 
@@ -148,7 +150,7 @@ impl AutoScript {
 
         *running_guard = true;
         self.auto_script_state
-            .store(AutoScriptState::ReceivedByWasmMcu);
+            .store(AutoScriptRunnerState::ReceivedByWasmMcu);
 
         Ok(())
     }

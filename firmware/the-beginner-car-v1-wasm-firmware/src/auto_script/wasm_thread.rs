@@ -19,7 +19,7 @@ use crate::{
 use anyhow::{Result, anyhow};
 use esp_idf_sys::xTaskGetTickCount;
 use log::{error, info};
-use the_beginner_car_spi_protocol::AutoScriptState;
+use the_beginner_car_spi_protocol::AutoScriptRunnerState;
 use the_beginner_car_wasm_sdk::host::host_functions;
 use wamr_rust_sdk::{
     function::Function, instance::Instance, module::Module, runtime::Runtime,
@@ -113,14 +113,15 @@ impl WasmThread {
         sender: SyncSender<Result<()>>,
         ct: CancellationToken,
     ) -> Result<()> {
-        self.state.store(AutoScriptState::CreatingWasmModule);
+        self.state.store(AutoScriptRunnerState::CreatingWasmModule);
 
         let _guard = OnDrop(|| (self.on_stopped_running)());
 
         let module = Module::from_vec(self.runtime.clone(), data, "env")
             .map_err(|e| anyhow::anyhow!("failed to create module: {e:?}"))?;
 
-        self.state.store(AutoScriptState::InstantiatingWasmModule);
+        self.state
+            .store(AutoScriptRunnerState::InstantiatingWasmModule);
 
         let instance = Rc::new(
             Instance::new(module.into(), 1024 * 16)
@@ -128,7 +129,8 @@ impl WasmThread {
                 .unwrap(), // TODO: Remove this unwrap.
         );
 
-        self.state.store(AutoScriptState::PreparingToRunWasmMain);
+        self.state
+            .store(AutoScriptRunnerState::PreparingToRunWasmMain);
 
         self.active_wasm_instance
             .store(instance.get_inner_instance() as usize, Ordering::Relaxed);
@@ -149,14 +151,14 @@ impl WasmThread {
             )
         }; //  TODO: disable WAMR_BUILD_LIB_PTHREAD
 
-        self.state.store(AutoScriptState::FindingWasmMain);
+        self.state.store(AutoScriptRunnerState::FindingWasmMain);
 
         let main_function = Function::find_export_func(instance.clone(), "main").unwrap();
 
         // TODO: here send response running
 
         sender.send(anyhow::Ok(())).unwrap();
-        self.state.store(AutoScriptState::RunningWasmMain);
+        self.state.store(AutoScriptRunnerState::RunningWasmMain);
         let res = main_function.call(&vec![]);
         log::info!("{:?}", res);
         self.active_wasm_instance.store(0, Ordering::Relaxed);
@@ -169,6 +171,8 @@ impl WasmThread {
         {
             wasm_data.hardware.stop_all();
         }
+
+        self.state.store(AutoScriptRunnerState::Exited);
 
         log::info!("done");
         Ok(())

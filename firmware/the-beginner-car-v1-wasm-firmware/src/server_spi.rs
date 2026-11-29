@@ -37,6 +37,7 @@ impl ServerSpi {
     ) -> anyhow::Result<Self> {
         let handle = spawn_thread(c"server_spi_incoming_messages", 5, 12_000, move || {
             let mut spi = SpiSlave::new(hardware).unwrap();
+            let mut run_uuid: String = "".to_string();
             spi.listen(|request: RequestToHardware| -> ResponseFromHardware {
                 Self::handle_request(
                     request,
@@ -44,6 +45,7 @@ impl ServerSpi {
                     &auto_script,
                     &logs,
                     auto_script_state.clone(),
+                    &mut run_uuid,
                 )
             });
         })?;
@@ -57,6 +59,7 @@ impl ServerSpi {
         auto_script: &Arc<AutoScript>,
         logs: &Arc<Mutex<Vec<LogMessage>>>,
         auto_script_state: Arc<AtomicAutoScriptState>,
+        current_run_uuid: &mut String,
     ) -> ResponseFromHardware {
         match request {
             RequestToHardware::LightOn => println!("LightOn"),
@@ -78,7 +81,8 @@ impl ServerSpi {
             RequestToHardware::NotifyIrSensorReadings { readings } => {
                 //
             }
-            RequestToHardware::RunAutoScript { data } => {
+            RequestToHardware::RunAutoScript { run_uuid, data } => {
+                *current_run_uuid = run_uuid;
                 info!("run auto script");
                 match auto_script.run(data) {
                     Ok(_) => {}
@@ -100,7 +104,8 @@ impl ServerSpi {
                 return ResponseFromHardware::Uptime { ms: uptime_in_ms() };
             }
             RequestToHardware::GetAutoScriptState => {
-                return ResponseFromHardware::AutoScriptState {
+                return ResponseFromHardware::AutoScriptRunnerState {
+                    run_uuid: current_run_uuid.to_string(),
                     state: auto_script_state.load(),
                 };
             }

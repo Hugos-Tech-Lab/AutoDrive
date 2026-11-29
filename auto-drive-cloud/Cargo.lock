@@ -98,6 +98,7 @@ name = "auto-drive-cloud"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "auto-drive-cloud-cli-protocol",
  "auto-drive-common-types",
  "auto-drive-edge-protocol",
  "bytes",
@@ -116,6 +117,10 @@ dependencies = [
  "ts-rs",
  "warp",
 ]
+
+[[package]]
+name = "auto-drive-cloud-cli-protocol"
+version = "0.1.0"
 
 [[package]]
 name = "auto-drive-common-types"

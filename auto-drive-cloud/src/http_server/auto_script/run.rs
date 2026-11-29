@@ -1,4 +1,4 @@
-use auto_drive_edge_protocol::auto_drive_edge_service::v1::RunAutoScriptRequest;
+use auto_drive_edge_protocol::auto_drive_edge_service::v1::StartAutoScriptRequest;
 use serde::{Deserialize, Serialize};
 use warp::{Filter, http::StatusCode};
 
@@ -30,12 +30,12 @@ pub fn auto_script_run(
                 let mut edge_client = edge_client.clone();
 
                 async move {
-                    let request = RunAutoScriptRequest {
+                    let request = StartAutoScriptRequest {
                         run_uuid: payload.run_uuid,
                         number_plate: payload.number_plate,
                     };
 
-                    match edge_client.run_auto_script(request).await {
+                    match edge_client.start_auto_script(request).await {
                         Ok(response) => {
                             let reply = warp::reply::json(&ApiResponse {
                                 success: true,

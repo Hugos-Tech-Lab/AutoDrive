@@ -8,25 +8,29 @@
 flowchart LR
     p0["set-recommended-speed-limits 0.0.2"]
     p1["reposition 0.0.2"]
-    p2["auto-drive-cloud 0.1.0"]
-    p3["auto-drive-edge 0.1.0"]
-    p4["tbc-core-firmware 0.1.0"]
-    p5["tbc-runner-firmware 0.1.0"]
-    p6["auto-drive-sdk 0.0.2"]
-    p7["auto-drive-edge-protocol 0.1.0"]
-    p8["the-beginner-car-tcp-protocol 0.1.0"]
-    p9["the-beginner-car-spi-protocol 0.1.0"]
-    p10["the-beginner-car-wasm-protocol 0.0.2"]
-    p0 --> p6
-    p1 --> p6
-    p2 --> p7
-    p3 --> p7
+    p2["auto-drive-cli 0.1.0"]
+    p3["auto-drive-cloud 0.1.0"]
+    p4["auto-drive-edge 0.1.0"]
+    p5["tbc-core-firmware 0.1.0"]
+    p6["tbc-runner-firmware 0.1.0"]
+    p7["auto-drive-sdk 0.0.2"]
+    p8["auto-drive-cloud-cli-protocol 0.1.0"]
+    p9["auto-drive-edge-protocol 0.1.0"]
+    p10["the-beginner-car-tcp-protocol 0.1.0"]
+    p11["the-beginner-car-spi-protocol 0.1.0"]
+    p12["the-beginner-car-wasm-protocol 0.0.2"]
+    p0 --> p7
+    p1 --> p7
+    p2 --> p8
     p3 --> p8
-    p4 --> p8
+    p3 --> p9
     p4 --> p9
-    p5 --> p9
+    p4 --> p10
     p5 --> p10
-    p6 --> p10
+    p5 --> p11
+    p6 --> p11
+    p6 --> p12
+    p7 --> p12
 ```
 
 ## all
@@ -40,41 +44,45 @@ flowchart LR
     p4["auto-drive-edge 0.1.0"]
     p5["auto-drive-cloud 0.1.0"]
     p6["auto-drive-sdk 0.0.2"]
-    p7["common-firmware 0.1.0"]
-    p8["the-beginner-car-spi-protocol 0.1.0"]
-    p9["the-beginner-car-tcp-protocol 0.1.0"]
-    p10["auto-drive-edge-protocol 0.1.0"]
-    p11["the-beginner-car-wasm-protocol 0.0.2"]
-    p12["auto-drive-sdk-macros 0.0.2"]
-    p13["auto-drive-sdk-runner 0.0.2"]
-    p14["auto-drive-weather-station-v0-firmware 0.1.0"]
-    p15["auto-drive-common-types 0.1.0"]
-    p16["auto-drive-interfaces 0.1.0"]
-    p17["hardware-config 0.1.0"]
-    p18["stress-tests 0.1.0"]
+    p7["auto-drive-cli 0.1.0"]
+    p8["common-firmware 0.1.0"]
+    p9["the-beginner-car-spi-protocol 0.1.0"]
+    p10["the-beginner-car-tcp-protocol 0.1.0"]
+    p11["auto-drive-edge-protocol 0.1.0"]
+    p12["auto-drive-interfaces 0.1.0"]
+    p13["the-beginner-car-wasm-protocol 0.0.2"]
+    p14["auto-drive-sdk-macros 0.0.2"]
+    p15["auto-drive-weather-station-v0-firmware 0.1.0"]
+    p16["auto-drive-cloud-cli-protocol 0.1.0"]
+    p17["auto-drive-common-types 0.1.0"]
+    p18["hardware-config 0.1.0"]
+    p19["auto-drive-sdk-runner 0.0.2"]
+    p20["stress-tests 0.1.0"]
     p0 --> p6
     p1 --> p6
-    p2 --> p7
     p2 --> p8
-    p2 --> p11
-    p2 --> p15
-    p3 --> p7
+    p2 --> p9
+    p2 --> p13
+    p2 --> p17
     p3 --> p8
     p3 --> p9
-    p3 --> p15
-    p3 --> p16
+    p3 --> p10
+    p3 --> p12
     p3 --> p17
-    p4 --> p9
+    p3 --> p18
     p4 --> p10
-    p4 --> p15
+    p4 --> p11
     p4 --> p17
-    p5 --> p10
-    p5 --> p15
-    p6 --> p11
-    p6 --> p12
-    p7 --> p15
-    p8 --> p15
-    p9 --> p15
-    p10 --> p15
+    p4 --> p18
+    p5 --> p11
+    p5 --> p16
+    p5 --> p17
+    p6 --> p13
+    p6 --> p14
+    p7 --> p16
+    p8 --> p17
+    p9 --> p17
+    p10 --> p17
+    p11 --> p17
     n0["autodrive.hugostechlab.com 0.0.1"]
 ```

@@ -4,3 +4,4 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+auto-drive-cloud-cli-protocol = { path = "../auto-drive-cloud/api/auto-drive-cloud-cli-protocol" }

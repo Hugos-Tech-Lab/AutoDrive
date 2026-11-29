@@ -98,7 +98,7 @@ name = "auto-drive-cloud"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "auto-drive-cloud-cli-protocol",
+ "auto-drive-cloud-grpc-protocol",
  "auto-drive-cloud-rest-protocol",
  "auto-drive-common-types",
  "auto-drive-edge-protocol",
@@ -120,7 +120,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "auto-drive-cloud-cli-protocol"
+name = "auto-drive-cloud-grpc-protocol"
 version = "0.1.0"
 
 [[package]]

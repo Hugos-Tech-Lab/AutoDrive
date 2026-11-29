@@ -9,7 +9,7 @@ development = []
 production = []
 
 [dependencies]
-auto-drive-cloud-cli-protocol = { path = "api/auto-drive-cloud-cli-protocol" }
+auto-drive-cloud-grpc-protocol = { path = "api/auto-drive-cloud-grpc-protocol" }
 auto-drive-cloud-rest-protocol = { path = "api/auto-drive-cloud-rest-protocol" }
 auto-drive-edge-protocol = { path = "../auto-drive-edge/api/auto-drive-edge-protocol" }
 auto-drive-common-types = { path = "../firmware/the-beginner-car-v1-wasm-firmware/api/auto-drive-common-types" }

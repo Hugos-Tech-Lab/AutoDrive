@@ -8,4 +8,4 @@ name = "autod"
 path = "src/main.rs"
 
 [dependencies]
-auto-drive-cloud-cli-protocol = { path = "../auto-drive-cloud/api/auto-drive-cloud-cli-protocol" }
+auto-drive-cloud-grpc-protocol = { path = "../auto-drive-cloud/api/auto-drive-cloud-grpc-protocol" }

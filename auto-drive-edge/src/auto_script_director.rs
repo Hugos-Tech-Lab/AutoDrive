@@ -238,7 +238,6 @@ impl AutoScriptDirector {
                 }
             });
 
-
         if let Some(vehicle) = vehicle {
             let _sent = vehicle
                 .send(TheBeginnerCarIncomingMessages::CancelAutoScript { run_uuid })

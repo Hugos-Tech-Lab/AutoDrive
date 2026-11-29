@@ -233,7 +233,7 @@ impl AutoScriptDirector {
             });
 
         let Some(vehicle) = vehicle else {
-            warn!("tried to cancel but vehicle missing");
+            warn!("tried to cancel but already stopped");
             return;
         };
 

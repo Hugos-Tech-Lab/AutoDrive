@@ -3,5 +3,9 @@ name = "auto-drive-cli"
 version = "0.1.0"
 edition = "2024"
 
+[[bin]]
+name = "autod"
+path = "src/main.rs"
+
 [dependencies]
 auto-drive-cloud-cli-protocol = { path = "../auto-drive-cloud/api/auto-drive-cloud-cli-protocol" }

@@ -10,6 +10,7 @@ use crate::{
 pub mod auth;
 pub mod auto_drive_edge_service;
 pub mod edge_client;
+pub mod grpc_server;
 pub mod http_server;
 pub mod ignore_incomplete_message;
 

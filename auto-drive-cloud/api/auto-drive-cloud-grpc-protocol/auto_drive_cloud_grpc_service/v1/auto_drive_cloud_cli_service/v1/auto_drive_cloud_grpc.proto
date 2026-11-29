@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package auto_drive_cloud_grpc_service.v1;
+
+service AutoDriveCloudGrpcService {
+  rpc Deploy(DeployRequest) returns (DeployResponse);
+}
+
+message DeployRequest {}
+
+message DeployResponse {}

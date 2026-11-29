@@ -99,6 +99,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "auto-drive-cloud-cli-protocol",
+ "auto-drive-cloud-rest-protocol",
  "auto-drive-common-types",
  "auto-drive-edge-protocol",
  "bytes",
@@ -120,6 +121,10 @@ dependencies = [
 
 [[package]]
 name = "auto-drive-cloud-cli-protocol"
+version = "0.1.0"
+
+[[package]]
+name = "auto-drive-cloud-rest-protocol"
 version = "0.1.0"
 
 [[package]]

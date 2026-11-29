@@ -1,0 +1,2 @@
+[hidden-dependencies]
+auto-drive-web = ["auto-drive-cloud-rest-protocol"]

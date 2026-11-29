@@ -227,19 +227,23 @@ impl AutoScriptDirector {
                     return;
                 }
 
-                auto_script.metadata.lifecycle =
-                    AutoScriptLifecycle::Active(ActiveStage::Cancelling);
                 vehicle = auto_script.vehicle.clone();
+
+                if vehicle.is_some() {
+                    auto_script.metadata.lifecycle =
+                        AutoScriptLifecycle::Active(ActiveStage::Cancelling);
+                } else {
+                    auto_script.metadata.lifecycle =
+                        AutoScriptLifecycle::Stopped(StopReason::HttpCancel);
+                }
             });
 
-        let Some(vehicle) = vehicle else {
-            warn!("tried to cancel but already stopped");
-            return;
-        };
 
-        let _sent = vehicle
-            .send(TheBeginnerCarIncomingMessages::CancelAutoScript { run_uuid })
-            .await;
+        if let Some(vehicle) = vehicle {
+            let _sent = vehicle
+                .send(TheBeginnerCarIncomingMessages::CancelAutoScript { run_uuid })
+                .await;
+        };
     }
 
     pub fn notify_vehicle_disconnected(&self) {

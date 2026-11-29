@@ -125,7 +125,9 @@ where
         let message: TheBeginnerCarIncomingMessages =
             postcard::from_bytes(&bytes).context("decoding incoming message")?;
 
-        incoming_messages_sender.send_async(message).await;
+        // info!(message);
+
+        incoming_messages_sender.send_async(message).await.unwrap();
     }
 }
 

@@ -98,7 +98,7 @@ impl AutoScript {
                             {
                                 let mut running_guard = running.lock().unwrap();
                                 *running_guard = false;
-                                auto_script_state.store(AutoScriptRunnerState::NeverReceived);
+                                auto_script_state.store(AutoScriptRunnerState::Exited);
                             }
 
                             on_stopped_running();

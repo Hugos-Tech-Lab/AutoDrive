@@ -4,15 +4,19 @@ use anyhow::bail;
 use auto_drive_edge_protocol::{
     auto_drive_edge_service::v1::{
         CancelAutoScriptRequest, EnqueueAutoScriptRequest, WatchAutoScriptsRequest,
-        auto_drive_edge_service_client::AutoDriveEdgeServiceClient,
+        WatchAutoScriptsResponse, auto_drive_edge_service_client::AutoDriveEdgeServiceClient,
     },
     auto_script_metadata::AutoScriptMetadata,
 };
 use futures_util::Stream;
 use log::{info, warn};
-use tokio::{sync::watch, task::JoinHandle, time::timeout};
+use tokio::{
+    sync::watch,
+    task::JoinHandle,
+    time::{sleep, timeout},
+};
 use tokio_stream::wrappers::WatchStream;
-use tonic::transport::Channel;
+use tonic::{Status, Streaming, transport::Channel};
 
 use crate::edge_client::{auto_script::AutoScript, grpc_connect::grpc_connect};
 
@@ -142,36 +146,51 @@ async fn watch_auto_scripts(
     client: AutoDriveEdgeServiceClient<Channel>,
     tracked_auto_scripts: watch::Sender<Vec<AutoScript>>,
 ) {
-    let mut stream = grpc_connect(
-        client.clone(),
-        WatchAutoScriptsRequest {},
-        AutoDriveEdgeServiceClient::watch_auto_scripts,
-    )
-    .await;
-
     loop {
-        let response = stream.message().await;
-        let response = match response {
-            Ok(Some(response)) => response,
-            Err(err) => {
-                warn!("error from the edge: {}", err);
-                continue;
-            }
-            Ok(None) => break,
-        };
+        if tracked_auto_scripts.is_closed() {
+            info!("no longer watching auto scripts (receiver dropped)");
+            return;
+        }
 
+        let stream = grpc_connect(
+            client.clone(),
+            WatchAutoScriptsRequest {},
+            AutoDriveEdgeServiceClient::watch_auto_scripts,
+        )
+        .await;
+
+        match process_auto_scripts_stream(stream, &client, &tracked_auto_scripts).await {
+            Ok(()) => warn!("auto scripts stream ended by edge; reconnecting..."),
+            Err(err) => warn!("error from the edge: {err}; reconnecting..."),
+        }
+
+        sleep(Duration::from_secs(1)).await;
+    }
+}
+
+async fn process_auto_scripts_stream(
+    mut stream: Streaming<WatchAutoScriptsResponse>,
+    client: &AutoDriveEdgeServiceClient<Channel>,
+    tracked_auto_scripts: &watch::Sender<Vec<AutoScript>>,
+) -> Result<(), Status> {
+    while let Some(response) = stream.message().await? {
         tracked_auto_scripts.send_modify(|tracked_auto_scripts| {
             let updated_tracked_auto_scripts = response
                 .scripts
                 .into_iter()
+                .filter_map(|incoming| match AutoScriptMetadata::try_from(incoming) {
+                    Ok(meta) => Some(meta),
+                    Err(_) => {
+                        warn!("Invalid AutoScriptMetadata from edge");
+                        None
+                    }
+                })
                 .map(|incoming_script_metadata| {
-                    let incoming_script_metadata =
-                        AutoScriptMetadata::try_from(incoming_script_metadata).unwrap(); // TODO: remove unwrap
                     if let Some(pos) = tracked_auto_scripts.iter().position(|existing| {
                         existing.metadata.run_uuid == incoming_script_metadata.run_uuid
                     }) {
                         let mut script = tracked_auto_scripts.swap_remove(pos);
-                        script.metadata = incoming_script_metadata.clone();
+                        script.metadata = incoming_script_metadata;
                         script
                     } else {
                         AutoScript::new(client.clone(), incoming_script_metadata)
@@ -182,5 +201,6 @@ async fn watch_auto_scripts(
             *tracked_auto_scripts = updated_tracked_auto_scripts;
         });
     }
-    info!("no longer watching auto scripts");
+
+    Ok(())
 }

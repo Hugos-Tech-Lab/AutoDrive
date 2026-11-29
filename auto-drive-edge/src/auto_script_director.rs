@@ -340,6 +340,11 @@ impl AutoScriptDirector {
             return Err(());
         };
 
+        if !vehicle.is_connected() {
+            warn!("vehicle not connected"); // TODO return message to client and remove warning
+            return Err(());
+        }
+
         let modified = self.scripts.send_if_modified(|auto_scripts| {
             let active_auto_script = auto_scripts.iter().find(|auto_script| {
                 matches!(
@@ -365,7 +370,6 @@ impl AutoScriptDirector {
             auto_script.metadata.lifecycle =
                 AutoScriptLifecycle::Active(ActiveStage::SendingToCoreMcu);
             auto_script.vehicle = Some(vehicle.clone());
-            dbg!("auto_script.vehicle".to_string());
             auto_script_to_start = Some(auto_script.clone());
             true
         });
@@ -381,6 +385,7 @@ impl AutoScriptDirector {
             return Err(());
         };
 
+        info!("sending to vehicle!");
         let sent = vehicle
             .send(TheBeginnerCarIncomingMessages::StartAutoScript {
                 auto_script: the_beginner_car_tcp_protocol::AutoScript {
@@ -391,8 +396,10 @@ impl AutoScriptDirector {
                 },
             })
             .await;
+        info!("sent to vehicle!");
 
         if !sent {
+            info!("not sent, reverting");
             // revert lifecycle state
             self.scripts.send_if_modified(|auto_scripts| {
                 let auto_script = auto_scripts

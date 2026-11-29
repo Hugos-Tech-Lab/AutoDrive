@@ -140,64 +140,14 @@ pub fn main() -> anyhow::Result<()> {
 
     let edge_connection = TcpServer::new();
 
-    let log_manager = LogManager::new(edge_connection.clone(), log_receiver);
+    let log_manager = LogManager::new(
+        edge_connection.clone(),
+        runtime_mcu_connection.clone(),
+        log_receiver,
+    );
 
     let auto_script_driver =
         AutoScriptDriver::new(runtime_mcu_connection, edge_connection.clone(), log_manager);
-
-    //
-
-    // let drain_events_handle = std::thread::Builder::new()
-    //     .name("flush_wasm_mcu_logs".to_string())
-    //     .stack_size(4 * 1000)
-    //     .spawn({
-    //         let hardware_sender = hardware_sender.clone();
-    //         let sender_tx = sender_tx.clone();
-    //         move || {
-    //             loop {
-    //                 let (sender, receiver) = std::sync::mpsc::sync_channel::<
-    //                     Result<ResponseFromHardware, anyhow::Error>,
-    //                 >(1);
-
-    //                 hardware_sender
-    //                     .send(HardwareMessage {
-    //                         request: RequestToHardware::FlushLogs,
-    //                         response_tx: sender,
-    //                     })
-    //                     .unwrap();
-
-    //                 let receive = match receiver.recv_timeout(Duration::from_secs(2)) {
-    //                     Ok(Ok(response)) => response,
-    //                     Ok(Err(e)) => {
-    //                         log::error!("{e}");
-    //                         thread::sleep(Duration::from_secs(1));
-    //                         continue;
-    //                     }
-    //                     Err(e) => {
-    //                         log::error!("{e}");
-    //                         continue;
-    //                     }
-    //                 };
-
-    //                 match receive {
-    //                     ResponseFromHardware::Logs { logs } => {
-    //                         for log in logs {
-    //                             // TODO: this should send vec
-    //                             sender_tx
-    //                                 .send(TheBeginnerCarOutgoingMessages::Log { log })
-    //                                 .unwrap()
-    //                         }
-    //                     }
-    //                     _ => {
-    //                         print!("unexpected response")
-    //                     }
-    //                 }
-
-    //                 thread::sleep(Duration::from_secs(1));
-    //             }
-    //         }
-    //     })
-    //     .unwrap();
 
     // let position_poll_handle = std::thread::Builder::new()
     //     .name("position_poll_handle".to_string())

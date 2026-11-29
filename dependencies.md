@@ -42,56 +42,55 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    p0["auto-drive-cloud 0.1.0"]
+    p0["reposition 0.0.2"]
     n0["auto-drive-web 0.0.1"]
-    p1["auto-drive-edge 0.1.0"]
-    p2["tbc-core-firmware 0.1.0"]
-    p3["tbc-runner-firmware 0.1.0"]
-    p4["set-recommended-speed-limits 0.0.2"]
-    p5["reposition 0.0.2"]
-    p6["auto-drive-cli 0.1.0"]
-    p7["auto-drive-edge-protocol 0.1.0"]
-    p8["the-beginner-car-tcp-protocol 0.1.0"]
-    p9["the-beginner-car-spi-protocol 0.1.0"]
-    p10["common-firmware 0.1.0"]
-    p11["auto-drive-sdk 0.0.2"]
-    p12["auto-drive-sdk-runner 0.0.2"]
-    p13["auto-drive-cloud-rest-protocol 0.1.0"]
-    p14["hardware-config 0.1.0"]
-    p15["auto-drive-cloud-grpc-protocol 0.1.0"]
+    p1["set-recommended-speed-limits 0.0.2"]
+    p2["tbc-runner-firmware 0.1.0"]
+    p3["tbc-core-firmware 0.1.0"]
+    p4["auto-drive-edge 0.1.0"]
+    p5["auto-drive-cloud 0.1.0"]
+    p6["auto-drive-sdk 0.0.2"]
+    p7["common-firmware 0.1.0"]
+    p8["the-beginner-car-spi-protocol 0.1.0"]
+    p9["the-beginner-car-tcp-protocol 0.1.0"]
+    p10["auto-drive-edge-protocol 0.1.0"]
+    p11["auto-drive-cli 0.1.0"]
+    p12["auto-drive-interfaces 0.1.0"]
+    p13["the-beginner-car-wasm-protocol 0.0.2"]
+    p14["auto-drive-sdk-macros 0.0.2"]
+    p15["auto-drive-weather-station-v0-firmware 0.1.0"]
     p16["auto-drive-common-types 0.1.0"]
-    p17["auto-drive-weather-station-v0-firmware 0.1.0"]
-    p18["stress-tests 0.1.0"]
-    p19["auto-drive-sdk-macros 0.0.2"]
-    p20["the-beginner-car-wasm-protocol 0.0.2"]
-    p21["auto-drive-interfaces 0.1.0"]
-    p0 --> p7
-    p0 --> p13
-    p0 --> p15
-    p0 --> p16
-    n0 --> p7
-    n0 --> p13
-    p1 --> p7
-    p1 --> p8
-    p1 --> p14
-    p1 --> p16
+    p17["auto-drive-cloud-grpc-protocol 0.1.0"]
+    p18["hardware-config 0.1.0"]
+    p19["auto-drive-cloud-rest-protocol 0.1.0"]
+    p20["stress-tests 0.1.0"]
+    p0 --> p6
+    n0 --> p10
+    n0 --> p19
+    p1 --> p6
+    p2 --> p7
     p2 --> p8
-    p2 --> p9
-    p2 --> p10
-    p2 --> p14
+    p2 --> p13
     p2 --> p16
-    p2 --> p21
+    p3 --> p7
+    p3 --> p8
     p3 --> p9
-    p3 --> p10
+    p3 --> p12
     p3 --> p16
-    p3 --> p20
-    p4 --> p11
-    p5 --> p11
-    p6 --> p15
+    p3 --> p18
+    p4 --> p9
+    p4 --> p10
+    p4 --> p16
+    p4 --> p18
+    p5 --> p10
+    p5 --> p16
+    p5 --> p17
+    p5 --> p19
+    p6 --> p13
+    p6 --> p14
     p7 --> p16
     p8 --> p16
     p9 --> p16
     p10 --> p16
-    p11 --> p19
-    p11 --> p20
+    p11 --> p17
 ```

@@ -2,6 +2,8 @@
 name = "auto-drive-cli"
 version = "0.1.0"
 edition = "2024"
+readme = "README.md"
+description = "The AutoDrive SDK runner uploads your script to the car and then monitors it."
 
 [[bin]]
 name = "autod"
@@ -9,3 +11,7 @@ path = "src/main.rs"
 
 [dependencies]
 auto-drive-cloud-grpc-protocol = { path = "../auto-drive-cloud/api/auto-drive-cloud-grpc-protocol" }
+tokio = { version = "1.32", features = ["full"] }
+reqwest = { version = "0.11", features = ["stream", "multipart", "json"] }
+serde_json = "1.0"
+futures-util = "0.3"

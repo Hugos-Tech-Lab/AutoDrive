@@ -143,7 +143,7 @@ pub fn main() -> anyhow::Result<()> {
     let log_manager = LogManager::new(edge_connection.clone(), log_receiver);
 
     let auto_script_driver =
-        AutoScriptDriver::new(runtime_mcu_connection, edge_connection, log_manager);
+        AutoScriptDriver::new(runtime_mcu_connection, edge_connection.clone(), log_manager);
 
     //
 
@@ -318,6 +318,9 @@ pub fn main() -> anyhow::Result<()> {
     info!("init done");
 
     loop {
+        edge_connection
+            .clone()
+            .send(TheBeginnerCarOutgoingMessages::BatteryReading { voltage: 0.0 });
         thread::sleep(Duration::from_secs(1));
     }
     // spi_handle.join().unwrap();

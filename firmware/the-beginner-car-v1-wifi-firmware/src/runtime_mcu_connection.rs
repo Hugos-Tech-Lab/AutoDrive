@@ -62,7 +62,8 @@ impl RuntimeMcuConnection {
                         }
                     }
                 }
-            });
+            })
+            .unwrap();
 
         Self { hardware_sender }
     }

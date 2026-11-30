@@ -2,7 +2,15 @@
 target = "wasm32-unknown-unknown"
 
 [target.wasm32-unknown-unknown]
-runner = ["bash", ".cargo/runner.sh"]
+runner = [
+    "cargo",
+    "run",
+    "-p",
+    "auto-drive-runner",
+    "--target",
+    "host-tuple",
+    "--",
+]
 rustflags = [
     "-C",
     "target-feature=-reference-types,-multivalue",

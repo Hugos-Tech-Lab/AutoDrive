@@ -1,0 +1,12 @@
+[package]
+name = "auto-drive-runner"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+# auto-drive-sdk-macros.workspace = true
+# # spinning_top = { version = "0.3.1", default-features = false }
+# # talc = "5.1.1"
+# the-beginner-car-wasm-protocol.workspace = true

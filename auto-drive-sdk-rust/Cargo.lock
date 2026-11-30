@@ -3,6 +3,10 @@
 version = 4
 
 [[package]]
+name = "auto-drive-runner"
+version = "0.0.2"
+
+[[package]]
 name = "auto-drive-sdk"
 version = "0.0.2"
 dependencies = [

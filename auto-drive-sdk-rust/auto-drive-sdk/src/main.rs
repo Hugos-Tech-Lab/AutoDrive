@@ -27,8 +27,8 @@ fn main(the_beginner_car: TheBeginnerCar) {
 
     // dbg!();
 
-    the_beginner_car.wheel_right.motor.set_pwm(60);
-    the_beginner_car.wheel_left.motor.set_pwm(60);
+    the_beginner_car.wheel_right.motor.set_pwm(100);
+    the_beginner_car.wheel_left.motor.set_pwm(100);
     print(format_args!("hi: {}", 2).as_str().unwrap());
     delay(1_000);
 

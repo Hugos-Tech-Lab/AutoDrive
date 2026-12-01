@@ -1,4 +1,4 @@
-name: Generic Package Release
+name: Publish package
 
 on:
   push:
@@ -125,11 +125,10 @@ jobs:
 
           echo "All publishable Rust crates match v$TAG_VERSION!"
 
-      # Uncomment when ready to publish to Crates.io:
-      # - name: Publish Workspace Crates
-      #   env:
-      #     CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-      #   run: cargo publish --workspace
+      - name: Publish Workspace Crates
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: cargo publish --workspace
 
   typescript:
     name: Validate & Publish TypeScript

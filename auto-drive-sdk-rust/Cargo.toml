@@ -1,5 +1,5 @@
 [workspace]
-members = ["auto-drive-sdk", "auto-drive-sdk-macros", "auto-drive-runner"]
+members = ["auto-drive-sdk", "auto-drive-sdk-macros", "runner"]
 default-members = ["auto-drive-sdk", "auto-drive-sdk-macros"]
 resolver = "2"
 
@@ -7,11 +7,12 @@ resolver = "2"
 version = "0.0.3"
 edition = "2024"
 license = "MIT OR Apache-2.0"
+repository = "https://github.com/Hugos-Tech-Lab/AutoDrive"
 
 [workspace.dependencies]
 auto-drive-sdk-macros = { path = "auto-drive-sdk-macros", version = "0.0.3" }
 auto-drive-cli = { path = "../auto-drive-cli", version = "0.0.1" }
-the-beginner-car-wasm-protocol = { path = "../firmware/the-beginner-car-v1-wasm-firmware/api/the-beginner-car-wasm-protocol", version = "0.0.2" }
+the-beginner-car-wasm-protocol = { path = "../firmware/the-beginner-car-v1-wasm-firmware/api/the-beginner-car-wasm-protocol", version = "0.0.1" }
 
 [profile.dev]
 opt-level = "z"   # Optimize strictly for size

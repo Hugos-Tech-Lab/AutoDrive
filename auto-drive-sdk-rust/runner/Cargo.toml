@@ -1,12 +1,12 @@
 [package]
-name = "auto-drive-runner"
+name = "runner"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish = false
 
 [[bin]]
-name = "auto-drive-runner"
+name = "runner"
 path = "main.rs"
 
 [dependencies]

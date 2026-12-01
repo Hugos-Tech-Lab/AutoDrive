@@ -18,13 +18,6 @@ name = "auto-drive-cloud-grpc-protocol"
 version = "0.1.0"
 
 [[package]]
-name = "auto-drive-runner"
-version = "0.0.3"
-dependencies = [
- "auto-drive-cli",
-]
-
-[[package]]
 name = "auto-drive-sdk"
 version = "0.0.3"
 dependencies = [
@@ -770,6 +763,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "runner"
+version = "0.0.3"
+dependencies = [
+ "auto-drive-cli",
+]
+
+[[package]]
 name = "rustix"
 version = "1.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1030,7 +1030,7 @@ dependencies = [
 
 [[package]]
 name = "the-beginner-car-wasm-protocol"
-version = "0.0.2"
+version = "0.0.1"
 dependencies = [
  "proc-macro2",
  "syn 2.0.119",

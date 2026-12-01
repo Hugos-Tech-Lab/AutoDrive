@@ -4,6 +4,7 @@ version = "0.0.1"
 edition = "2024"
 readme = "README.md"
 description = "The AutoDrive SDK runner uploads your script to the car and then monitors it."
+repository = "https://github.com/Hugos-Tech-Lab/AutoDrive"
 
 [[bin]]
 name = "autod"

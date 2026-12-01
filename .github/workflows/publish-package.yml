@@ -1,0 +1,171 @@
+name: Generic Package Release
+
+on:
+  push:
+    tags:
+      - '**/v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
+
+jobs:
+  detect:
+    name: Detect Project & Ecosystem
+    runs-on: ubuntu-latest
+    outputs:
+      project_path: ${{ steps.parse.outputs.project_path }}
+      version: ${{ steps.parse.outputs.version }}
+      is_rust: ${{ steps.parse.outputs.is_rust }}
+      is_node: ${{ steps.parse.outputs.is_node }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Parse Tag and Detect Project Type
+        id: parse
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          
+          # Extract everything before '/v' as the path, and everything after '/v' as the version
+          PROJECT_PATH="${TAG%/v*}"
+          VERSION="${TAG##*/v}"
+
+          if [ "$PROJECT_PATH" = "$TAG" ] || [ -z "$PROJECT_PATH" ] || [ -z "$VERSION" ]; then
+            echo "::error::Tag '$TAG' does not match expected 'path/to/project/vX.Y.Z' format."
+            exit 1
+          fi
+
+          if [ ! -d "$PROJECT_PATH" ]; then
+            echo "::error::Directory '$PROJECT_PATH' does not exist in repository."
+            exit 1
+          fi
+
+          IS_RUST="false"
+          IS_NODE="false"
+
+          if [ -f "$PROJECT_PATH/Cargo.toml" ]; then
+            IS_RUST="true"
+          fi
+
+          if [ -f "$PROJECT_PATH/package.json" ]; then
+            IS_NODE="true"
+          fi
+
+          if [ "$IS_RUST" = "false" ] && [ "$IS_NODE" = "false" ]; then
+            echo "::error::Neither Cargo.toml nor package.json found in '$PROJECT_PATH'."
+            exit 1
+          fi
+
+          echo "Detected Path: $PROJECT_PATH"
+          echo "Detected Version: $VERSION"
+          echo "Rust Project: $IS_RUST | Node/TS Project: $IS_NODE"
+
+          echo "project_path=$PROJECT_PATH" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "is_rust=$IS_RUST" >> "$GITHUB_OUTPUT"
+          echo "is_node=$IS_NODE" >> "$GITHUB_OUTPUT"
+
+  rust:
+    name: Validate & Publish Rust
+    needs: detect
+    if: needs.detect.outputs.is_rust == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ needs.detect.outputs.project_path }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+
+      - name: Cache cargo registry & build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            ${{ needs.detect.outputs.project_path }}/target/
+          key: ${{ runner.os }}-cargo-${{ needs.detect.outputs.project_path }}-${{ hashFiles(format('{0}/**/Cargo.lock', needs.detect.outputs.project_path)) }}
+
+      - name: Validate Tag matches all Publishable Workspace Crates
+        env:
+          TAG_VERSION: ${{ needs.detect.outputs.version }}
+        run: |
+          echo "Validating Rust crates against tag version: $TAG_VERSION"
+          MISMATCH_FOUND=false
+
+          # Loops over all workspace members and checks versions for crates that aren't marked `publish = false`
+          while IFS= read -r pkg; do
+            NAME=$(echo "$pkg" | jq -r '.name')
+            VERSION=$(echo "$pkg" | jq -r '.version')
+            PUBLISH=$(echo "$pkg" | jq -r '.publish')
+
+            if [ "$PUBLISH" = "false" ]; then
+              echo "Skipping internal/unpublishable crate '$NAME'"
+              continue
+            fi
+
+            echo "Checking crate '$NAME' (v$VERSION)..."
+            if [ "$VERSION" != "$TAG_VERSION" ]; then
+              echo "::error::Crate '$NAME' version ($VERSION) does not match Git tag ($TAG_VERSION)"
+              MISMATCH_FOUND=true
+            fi
+          done < <(cargo metadata --no-deps --format-version 1 | jq -c '.workspace_members[] as $id | .packages[] | select(.id == $id)')
+
+          if [ "$MISMATCH_FOUND" = true ]; then
+            exit 1
+          fi
+
+          echo "All publishable Rust crates match v$TAG_VERSION!"
+
+      # Uncomment when ready to publish to Crates.io:
+      # - name: Publish Workspace Crates
+      #   env:
+      #     CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+      #   run: cargo publish --workspace
+
+  typescript:
+    name: Validate & Publish TypeScript
+    needs: detect
+    if: needs.detect.outputs.is_node == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ needs.detect.outputs.project_path }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Placeholder for TypeScript Validation
+        env:
+          TAG_VERSION: ${{ needs.detect.outputs.version }}
+        run: |
+          echo "TypeScript/Node project detected at ${{ needs.detect.outputs.project_path }} for version $TAG_VERSION."
+          echo "Ready to implement package.json validation and npm publish here."
+
+  release:
+    name: Create GitHub Release
+    needs: [detect, rust, typescript]
+    # Runs if at least one language job succeeded and none failed or were cancelled
+    if: |
+      always() &&
+      !contains(needs.*.result, 'failure') &&
+      !contains(needs.*.result, 'cancelled') &&
+      (needs.rust.result == 'success' || needs.typescript.result == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ needs.detect.outputs.project_path }} v${{ needs.detect.outputs.version }}
+          generate_release_notes: true

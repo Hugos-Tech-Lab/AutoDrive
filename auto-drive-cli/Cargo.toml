@@ -1,6 +1,6 @@
 [package]
 name = "auto-drive-cli"
-version = "0.1.0"
+version = "0.0.1"
 edition = "2024"
 readme = "README.md"
 description = "The AutoDrive SDK runner uploads your script to the car and then monitors it."

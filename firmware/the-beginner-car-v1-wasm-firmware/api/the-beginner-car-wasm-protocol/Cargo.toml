@@ -5,6 +5,7 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 description = "The Beginner Car WASM SDK declares the functions used to control the car."
 readme = "README.md"
+repository = "https://github.com/Hugos-Tech-Lab/AutoDrive"
 
 [dependencies]
 

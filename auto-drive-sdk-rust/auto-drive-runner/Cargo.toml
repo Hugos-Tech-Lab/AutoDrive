@@ -5,5 +5,9 @@ edition.workspace = true
 license.workspace = true
 publish = false
 
+[[bin]]
+name = "auto-drive-runner"
+path = "main.rs"
+
 [dependencies]
 auto-drive-cli.workspace = true

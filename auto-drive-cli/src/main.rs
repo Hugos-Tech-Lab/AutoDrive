@@ -103,7 +103,7 @@ async fn main() {
 
     let client = reqwest::Client::new();
     let res = client
-        .post(format!("{BASE_URL}/run"))
+        .post(format!("{BASE_URL}/enqueue"))
         .header("Authorization", format!("Bearer {auth_token}"))
         .multipart(form)
         .send()

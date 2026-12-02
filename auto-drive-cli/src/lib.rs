@@ -8,8 +8,8 @@ use std::path::{Path, PathBuf};
 use std::process;
 use std::sync::Arc;
 use std::time::SystemTime;
-use tokio::sync::Mutex;
 pub use tokio;
+use tokio::sync::Mutex;
 // ANSI color codes
 const RESET: &str = "\x1b[0m";
 const RED: &str = "\x1b[31m";
@@ -19,7 +19,7 @@ const GRAY: &str = "\x1b[90m";
 
 pub const DEFAULT_BASE_URL: &str = "https://cloud-autodrive.hugostechlab.com/autoscript";
 
-// 
+//
 
 /// Configuration options for running a WASM module on the AutoDrive cloud runner.
 pub struct RunnerConfig {
@@ -113,11 +113,8 @@ pub async fn run(config: RunnerConfig) -> Result<(), Box<dyn Error>> {
     let run_uuid: Arc<Mutex<Option<String>>> = Arc::new(Mutex::new(None));
 
     // --- Setup Cancellation Handler (Ctrl+C) ---
-    let cancel_handle = setup_ctrl_c_handler(
-        run_uuid.clone(),
-        auth_token.clone(),
-        base_url.to_string(),
-    );
+    let cancel_handle =
+        setup_ctrl_c_handler(run_uuid.clone(), auth_token.clone(), base_url.to_string());
 
     // --- Read File and Prepare Request ---
     let wasm_bytes = fs::read(&wasm_file)?;
@@ -137,7 +134,7 @@ pub async fn run(config: RunnerConfig) -> Result<(), Box<dyn Error>> {
 
     let client = reqwest::Client::new();
     let response = client
-        .post(format!("{base_url}/run"))
+        .post(format!("{base_url}/enqueue"))
         .header("Authorization", format!("Bearer {auth_token}"))
         .multipart(form)
         .send()
@@ -294,7 +291,9 @@ fn setup_ctrl_c_handler(
 
         let res = if let Some(id) = uuid {
             println!("{GREEN}[INFO]{RESET} Sending cancel for run: {id}");
-            req.json(&serde_json::json!({ "run_uuid": id })).send().await
+            req.json(&serde_json::json!({ "run_uuid": id }))
+                .send()
+                .await
         } else {
             println!("{GREEN}[INFO]{RESET} No run_uuid received yet, sending general cancel.");
             req.send().await

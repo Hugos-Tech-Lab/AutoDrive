@@ -2,5 +2,8 @@
 name = "auto-drive-cloud-grpc-protocol"
 version = "0.0.1"
 edition = "2024"
+license = "AGPL"
+description = "Defines the cloud's gRPC protocol"
+repository = "https://github.com/Hugos-Tech-Lab/AutoDrive"
 
 [dependencies]

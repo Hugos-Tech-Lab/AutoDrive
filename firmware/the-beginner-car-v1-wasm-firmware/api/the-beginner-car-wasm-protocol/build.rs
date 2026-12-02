@@ -1,6 +1,8 @@
-use std::fmt::Write;
+use std::{fmt::Write};
 use syn::{
-    Attribute, Ident, Item, ItemMacro, Result, Token, Type, parse::{Parse, ParseStream, Parser}, punctuated::Punctuated,
+    Attribute, Ident, Item, ItemMacro, Result, Token, Type,
+    parse::{Parse, ParseStream, Parser},
+    punctuated::Punctuated,
 };
 
 struct ApiFunction {
@@ -80,10 +82,7 @@ fn rust_type_to_c(ty: &Type) -> Result<&'static str> {
 fn extract_functions(mac: &ItemMacro) -> Result<Vec<ApiFunction>> {
     let parser = Punctuated::<ApiFunction, Token![;]>::parse_terminated;
 
-    Ok(parser
-        .parse2(mac.mac.tokens.clone())?
-        .into_iter()
-        .collect())
+    Ok(parser.parse2(mac.mac.tokens.clone())?.into_iter().collect())
 }
 
 fn generate_header(syntax: &syn::File) -> Result<String> {
@@ -158,8 +157,6 @@ fn generate_header(syntax: &syn::File) -> Result<String> {
             .args
             .iter()
             .map(|(arg_name, ty)| {
-                // C pointers are represented as i32 in WASM32.
-                // The print function receives a pointer to guest memory.
                 let c_type = if name == "print" && arg_name == "ptr" {
                     "const char *"
                 } else {
@@ -196,23 +193,30 @@ fn generate_header(syntax: &syn::File) -> Result<String> {
 
 fn main() {
     let api_path = "src/lib.rs";
-
     println!("cargo:rerun-if-changed={api_path}");
 
     let source = std::fs::read_to_string(api_path).expect("Failed to read API definition");
-
     let syntax = syn::parse_file(&source).expect("Failed to parse API definition");
-
     let header = generate_header(&syntax).expect("Failed to generate C header");
 
-    let out_dir = std::env::var("OUT_DIR").unwrap();
+    let manifest_dir = std::env::var("CARGO_MANIFEST_DIR").unwrap();
 
-    let output_path = std::path::Path::new(&out_dir).join("the_beginner.h");
+    let target_dir = std::path::Path::new(&manifest_dir).join("../../../../auto-drive-sdk-c");
 
-    std::fs::write(&output_path, header).expect("Failed to write C header");
+    let output_path = target_dir.join("the_beginner_car_wasm_protocol.h");
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .truncate(true)
+        .open(&output_path)
+        .unwrap_or_else(|e| {
+            panic!(
+                "Failed to open existing C header at {}: {e}. If this project was moved, this logic needs to be reconsolidated!",
+                output_path.display()
+            )
+        });
 
-    println!(
-        "cargo:warning=Generated C header: {}",
-        output_path.display()
-    );
+    std::io::Write::write_all(&mut file, header.as_bytes())
+        .expect("Failed to write C header");
+
+    println!("cargo:info=Generated C header: {}", output_path.display());
 }

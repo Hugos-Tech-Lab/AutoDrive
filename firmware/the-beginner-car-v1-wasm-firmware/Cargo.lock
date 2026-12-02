@@ -1630,7 +1630,7 @@ dependencies = [
 
 [[package]]
 name = "the-beginner-car-wasm-protocol"
-version = "0.0.2"
+version = "0.0.1"
 dependencies = [
  "proc-macro2",
  "syn 2.0.119",

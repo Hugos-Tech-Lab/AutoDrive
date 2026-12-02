@@ -13,7 +13,8 @@ common-firmware = { path = "../common-firmware" }
 auto-drive-common-types = { path = "api/auto-drive-common-types" }
 the-beginner-car-wasm-protocol = { path = "api/the-beginner-car-wasm-protocol" }
 the-beginner-car-spi-protocol = { path = "api/the-beginner-car-spi-protocol" }
-wamr-rust-sdk = { git = "https://github.com/hugosvirak/wamr-rust-sdk/", tag = "v0.0.2", default-features = false, features = [
+# TODO: STOP DEPENDING ON THE FEATURE BRANCH
+wamr-rust-sdk = { git = "https://github.com/hugosvirak/wamr-rust-sdk/", branch = "feature/support-gc", default-features = false, features = [
     "esp-idf",
 ] }
 anyhow = "1.0.104"

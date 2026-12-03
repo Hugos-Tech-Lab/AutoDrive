@@ -221,6 +221,10 @@ impl WasmExports for TheBeginnerCarExports {
     unsafe extern "C" fn get_rotation_radians(exec_env: *mut c_void) -> f32 {
         todo!()
     }
+
+    unsafe extern "C" fn putchar(_exec_env: *mut c_void, value: u8) {
+        print!("{}", char::from(value));
+    }
 }
 
 unsafe fn terminate(exec_env: *mut WASMExecEnv) {

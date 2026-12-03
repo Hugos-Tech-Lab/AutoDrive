@@ -73,7 +73,6 @@ impl WasmThread {
             runtime = runtime.register_host_function(native_sybol.f_name, native_sybol.f_pointer)
         }
         let runtime = runtime.build()?;
-
         Ok(Self {
             hardware,
             runtime: Rc::new(runtime),
@@ -122,13 +121,13 @@ impl WasmThread {
 
         self.state
             .store(AutoScriptRunnerState::InstantiatingWasmModule);
-
+        // print_unallocated_memory();
         let instance = Rc::new(
             Instance::new(module.into(), 1024 * 16)
                 .map_err(|e| format!("failed to create instance: {}", e)) // TODO these should be more specific types for wasm and no unwrap AND CLEANUP TOO
                 .unwrap(), // TODO: Remove this unwrap.
         );
-
+        // print_unallocated_memory();
         self.state
             .store(AutoScriptRunnerState::PreparingToRunWasmMain);
 

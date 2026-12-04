@@ -84,21 +84,24 @@ impl WasmThread {
         })
     }
 
-    pub fn listen(
-        &mut self,
-        receiver: &Receiver<(WasmThreadCommand, SyncSender<Result<()>>)>,
-    ) -> Result<()> {
+    pub fn listen(&mut self, receiver: &Receiver<WasmThreadCommand>) -> Result<()> {
         info!("WASM runtime started listening for requests.");
         loop {
             match receiver.recv() {
-                Ok((command, sender)) => match command {
-                    WasmThreadCommand::Run { data } => {
-                        let ret = self.run(data, sender, self.ct.clone());
-                        if let Err(ret) = ret {
-                            error!("{:?}", ret);
+                Ok(command) => {
+                    match command {
+                        WasmThreadCommand::Run { data } => {
+                            let ret = self.run(data, self.ct.clone());
+                            if let Err(ret) = ret {
+                                self.state.store(AutoScriptRunnerState::Exited);
+                                error!("{:?}", ret);
+                            }
+
+                            (self.on_stopped_running)();
                         }
                     }
-                },
+                    //
+                }
                 Err(error) => {
                     return Err(anyhow!("error listening in wasm thread: {:?}", error));
                 }
@@ -106,15 +109,8 @@ impl WasmThread {
         }
     }
 
-    pub fn run(
-        &mut self,
-        data: Vec<u8>,
-        sender: SyncSender<Result<()>>,
-        ct: CancellationToken,
-    ) -> Result<()> {
+    pub fn run(&mut self, data: Vec<u8>, ct: CancellationToken) -> Result<()> {
         self.state.store(AutoScriptRunnerState::CreatingWasmModule);
-
-        let _guard = OnDrop(|| (self.on_stopped_running)());
 
         let module = Module::from_vec(self.runtime.clone(), data, "env")
             .map_err(|e| anyhow::anyhow!("failed to create module: {e:?}"))?;
@@ -156,7 +152,7 @@ impl WasmThread {
 
         // TODO: here send response running
 
-        sender.send(anyhow::Ok(())).unwrap();
+        // sender.send(anyhow::Ok(())).unwrap();
         self.state.store(AutoScriptRunnerState::RunningWasmMain);
         let res = main_function.call(&vec![]);
         log::info!("{:?}", res);
@@ -175,13 +171,5 @@ impl WasmThread {
 
         log::info!("done");
         Ok(())
-    }
-}
-
-struct OnDrop<F: Fn()>(F);
-
-impl<F: Fn()> Drop for OnDrop<F> {
-    fn drop(&mut self) {
-        (self.0)();
     }
 }

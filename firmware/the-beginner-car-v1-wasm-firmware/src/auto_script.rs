@@ -5,7 +5,6 @@ use std::{
         mpsc::{self, SyncSender},
     },
     thread::JoinHandle,
-    time::Duration,
 };
 
 use crate::{
@@ -20,7 +19,7 @@ use crate::{
 };
 use anyhow::{Result, bail};
 use esp_idf_svc::hal::delay::FreeRtos;
-use log::{info, warn};
+use log::{error, info, warn};
 use the_beginner_car_spi_protocol::AutoScriptRunnerState;
 use wamr_rust_sdk::sys::{WASMModuleInstanceCommon, wasm_runtime_terminate};
 pub mod atomic_auto_script_state;
@@ -41,7 +40,7 @@ pub struct AutoScript {
     _wasm_thread: JoinHandle<()>,
     running: Arc<Mutex<bool>>,
     auto_script_state: Arc<AtomicAutoScriptState>,
-    sender: SyncSender<(WasmThreadCommand, SyncSender<anyhow::Result<()>>)>,
+    sender: SyncSender<WasmThreadCommand>,
     ct: CancellationToken,
 }
 
@@ -51,7 +50,7 @@ impl AutoScript {
         on_stopped_running: impl Fn() + Send + 'static,
         auto_script_state: Arc<AtomicAutoScriptState>,
     ) -> Result<Self> {
-        let (sender, receiver) = mpsc::sync_channel(1);
+        let (sender, receiver) = mpsc::sync_channel::<WasmThreadCommand>(1);
         let ct = CancellationToken::new();
         let running = Arc::new(Mutex::new(false));
         let last_host_fn_call_ticks_ms = Arc::new(AtomicU32::new(uptime_in_ms()));
@@ -137,18 +136,19 @@ impl AutoScript {
         if *running_guard {
             bail!("already running");
         }
+        *running_guard = true;
+
         self.auto_script_state
             .store(AutoScriptRunnerState::NeverReceived);
 
         self.ct.reset();
 
-        let (sender, receiver) = mpsc::sync_channel(1);
-        self.sender
-            .send((WasmThreadCommand::Run { data }, sender))
-            .unwrap(); // TODO: wait for response 
-        receiver.recv_timeout(Duration::from_secs(5))??;
+        let res = self.sender.send(WasmThreadCommand::Run { data });
+        if let Err(err) = res {
+            *running_guard = false;
+            error!("Error running script: {}", err);
+        };
 
-        *running_guard = true;
         self.auto_script_state
             .store(AutoScriptRunnerState::ReceivedByWasmMcu);
 

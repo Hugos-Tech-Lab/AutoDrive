@@ -33,6 +33,8 @@ pub async fn http_server(edge: EdgeClient) {
         #[cfg(feature = "production")]
         let cors = cors.allow_origin("https://autodrive.hugostechlab.com");
 
+        let cors = cors.allow_origin("localhost:8080");
+
         let routes = auto_script_cancel
             .or(auto_script_enqueue)
             .or(auto_script_logs)

@@ -1,10 +1,11 @@
 <script lang="ts">
+  import Editor from "./Editor.svelte";
   import LiveScripts from "./LiveScripts.svelte";
 
-  type SideOption = "Live";
+  type SideOption = "Live" | "Editor";
   let selectedSideOption = $state<SideOption>("Live");
 
-  const sideOptions: SideOption[] = ["Live"];
+  const sideOptions: SideOption[] = ["Live", "Editor"];
 </script>
 
 <div class="side-options-container">
@@ -24,6 +25,9 @@
 <div class="min-w-0 flex-1 p-4">
   {#if selectedSideOption === "Live"}
     <LiveScripts />
+  {/if}
+  {#if selectedSideOption === "Editor"}
+    <Editor />
   {/if}
 </div>
 

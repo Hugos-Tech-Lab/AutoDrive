@@ -26,3 +26,4 @@ dist-ssr
 .wuchale
 .svelte-kit
 build
+!cyth.wasm

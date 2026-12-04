@@ -637,3 +637,21 @@ msgstr ""
 #: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
 msgid "Stopped ({0})"
 msgstr ""
+
+#: src/lib/components/Dashboard/Scripts/Scripts.svelte
+#: src/lib/components/Dashboard/Scripts/Scripts.svelte
+msgid "Editor"
+msgstr ""
+
+#: src/lib/components/Dashboard/Scripts/Editor.svelte
+msgid "Autodrive Playground"
+msgstr ""
+
+#~ msgid "Add tab"
+#~ msgstr ""
+
+#~ msgid "Run"
+#~ msgstr ""
+
+#~ msgid "Press 'Run' to start a program."
+#~ msgstr ""

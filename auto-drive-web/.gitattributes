@@ -1,2 +1,4 @@
 *.png filter=lfs diff=lfs merge=lfs -binary
 *.woff2 filter=lfs diff=lfs merge=lfs -binary
+*.wasm filter=lfs diff=lfs merge=lfs -binary
+*.ttf filter=lfs diff=lfs merge=lfs -binary

@@ -6,32 +6,39 @@
     selectedVehicleNumberPlate = $bindable(),
   }: { selectedVehicleNumberPlate: string } = $props();
 
+  type ConnectionStatus = "loading" | "connected" | "error";
+
   let numberPlates = $state<string[]>([]);
-  let backendConnected = $state(false);
+  let status = $state<ConnectionStatus>("loading");
   let isRetrying = $state(false);
 
-  async function loadVehicles() {
-    isRetrying = true;
+  async function loadVehicles(retry = false) {
+    if (retry) {
+      isRetrying = true;
+    }
+
     try {
       const res = await fetch(`${endpointRoot()}/vehicle/overview`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
       const data: { number_plates: string[] } = await res.json();
       numberPlates = data.number_plates;
-      backendConnected = true;
+      status = "connected";
     } catch (err) {
       console.error("Failed to fetch vehicle overview", err);
-      backendConnected = false;
+      status = "error";
     } finally {
       isRetrying = false;
     }
   }
 
-  onMount(loadVehicles);
+  onMount(() => {
+    loadVehicles(false);
+  });
 </script>
 
 <div class="row">
-  {#if backendConnected}
+  {#if status === "connected"}
     {#each numberPlates as plate}
       <button
         type="button"
@@ -43,12 +50,12 @@
         {plate}
       </button>
     {/each}
-  {:else}
+  {:else if status === "error"}
     <button
       type="button"
       class="button block"
       disabled={isRetrying}
-      onclick={loadVehicles}
+      onclick={() => loadVehicles(true)}
     >
       {isRetrying ? "Retrying..." : "NETWORK ERROR. Press to retry."}
     </button>

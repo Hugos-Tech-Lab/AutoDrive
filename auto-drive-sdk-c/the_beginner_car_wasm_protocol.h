@@ -19,6 +19,9 @@ extern void delay(uint8_t milliseconds);
 __attribute__((import_module("host"), import_name("print")))
 extern void print(const char * ptr, uint32_t len);
 
+__attribute__((import_module("host"), import_name("putchar")))
+extern void putchar(uint8_t value);
+
 __attribute__((import_module("host"), import_name("set_motor_left_pwm")))
 extern void set_motor_left_pwm(int8_t pwm);
 

@@ -18,6 +18,8 @@ define_wasm_api! {
     /// prints from memory
     fn print(ptr: u32, len: u32);
 
+    fn putchar(value: u8);
+
     // ==================
     // === WHEEL LEFT ===
     // ==================

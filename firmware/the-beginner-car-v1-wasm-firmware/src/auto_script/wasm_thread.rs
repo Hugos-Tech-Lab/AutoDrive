@@ -2,7 +2,7 @@ use std::{
     ffi::c_void,
     rc::Rc,
     sync::{
-        Arc, Mutex,
+        Arc,
         atomic::{AtomicU32, AtomicUsize, Ordering},
         mpsc::{Receiver, SyncSender},
     },
@@ -17,10 +17,10 @@ use crate::{
     uptime_in_ms::uptime_in_ms,
 };
 use anyhow::{Result, anyhow};
-use esp_idf_sys::xTaskGetTickCount;
+// use esp_idf_sys::xTaskGetTickCount;
 use log::{error, info};
 use the_beginner_car_spi_protocol::AutoScriptRunnerState;
-use the_beginner_car_wasm_sdk::host::host_functions;
+use the_beginner_car_wasm_protocol::host::host_functions;
 use wamr_rust_sdk::{
     function::Function, instance::Instance, module::Module, runtime::Runtime,
     sys::wasm_runtime_set_custom_data,
@@ -61,7 +61,7 @@ impl WasmThread {
         state: Arc<AtomicAutoScriptState>,
         ct: CancellationToken,
     ) -> Result<Self> {
-        let runtime_pool = vec![0u8; 32 * 1024].into_boxed_slice();
+        let runtime_pool = vec![0u8; 160 * 1024].into_boxed_slice(); // TODO: Play around with this runtime pool size
         // 64kb is one page
         // ~1kb for static strings
         // ~1kb for allocator header
@@ -73,7 +73,6 @@ impl WasmThread {
             runtime = runtime.register_host_function(native_sybol.f_name, native_sybol.f_pointer)
         }
         let runtime = runtime.build()?;
-
         Ok(Self {
             hardware,
             runtime: Rc::new(runtime),
@@ -122,13 +121,13 @@ impl WasmThread {
 
         self.state
             .store(AutoScriptRunnerState::InstantiatingWasmModule);
-
+        // print_unallocated_memory();
         let instance = Rc::new(
             Instance::new(module.into(), 1024 * 16)
                 .map_err(|e| format!("failed to create instance: {}", e)) // TODO these should be more specific types for wasm and no unwrap AND CLEANUP TOO
                 .unwrap(), // TODO: Remove this unwrap.
         );
-
+        // print_unallocated_memory();
         self.state
             .store(AutoScriptRunnerState::PreparingToRunWasmMain);
 

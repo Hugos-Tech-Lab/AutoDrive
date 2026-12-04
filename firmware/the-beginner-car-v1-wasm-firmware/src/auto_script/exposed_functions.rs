@@ -5,7 +5,7 @@ use crate::uptime_in_ms::uptime_in_ms;
 use esp_idf_svc::hal::delay::FreeRtos;
 use log::info;
 use std::sync::atomic::Ordering;
-use the_beginner_car_wasm_sdk::host::WasmExports;
+use the_beginner_car_wasm_protocol::host::WasmExports;
 use wamr_rust_sdk::sys::{
     WASMExecEnv, wasm_runtime_addr_app_to_native, wasm_runtime_get_custom_data,
     wasm_runtime_get_module_inst, wasm_runtime_terminate, wasm_runtime_validate_app_addr,
@@ -220,6 +220,10 @@ impl WasmExports for TheBeginnerCarExports {
 
     unsafe extern "C" fn get_rotation_radians(exec_env: *mut c_void) -> f32 {
         todo!()
+    }
+
+    unsafe extern "C" fn putchar(_exec_env: *mut c_void, value: u8) {
+        print!("{}", char::from(value));
     }
 }
 

@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   const srcdoc = `<!DOCTYPE html>
 <html>
 <head>

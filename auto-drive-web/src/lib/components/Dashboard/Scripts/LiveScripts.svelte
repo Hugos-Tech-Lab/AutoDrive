@@ -244,28 +244,28 @@
           {#if timeTrialsData?.driving && timeTrialsData.driving.length > 0}
             {#each timeTrialsData.driving as entry, i (entry.run_uuid || i)}
               <tr class="hover:bg-gray-50 transition-colors">
-                <td class="py-3 px-4 font-semibold text-gray-900"
-                  >{entry.owner_name || "Unknown"}</td
-                >
-                <td class="py-3 px-4 font-mono text-gray-600"
-                  >{entry.script_start_time}</td
-                >
+                <td class="py-3 px-4 font-semibold text-gray-900">
+                  {entry.owner_name || "Unknown"}
+                </td>
+                <td class="py-3 px-4 font-mono text-gray-600">
+                  {entry.script_start_time}
+                </td>
                 <td class="py-3 px-4 font-mono">#{entry.run_number ?? "-"}</td>
-                <td class="py-3 px-4 font-mono text-xs text-gray-500"
-                  >{(entry.run_uuid || "").substring(0, 13)}...</td
-                >
-                <td class="py-3 px-4 font-mono text-xs text-gray-500"
-                  >{(entry.uploaded_script_hash || "").substring(0, 10)}</td
-                >
-                <td class="py-3 px-4 font-mono text-xs text-gray-500"
-                  >{(entry.owner_comment || "").substring(0, 10)}</td
-                >
-                <td class="py-3 px-4 font-mono text-xs text-gray-500"
-                  >{(entry.vehicle_number_plate || "").substring(0, 10)}</td
-                >
-                <td class="py-3 px-4 font-mono text-xs text-gray-500"
-                  >{lifecycle_to_string(entry.lifecycle) || ""}</td
-                >
+                <td class="py-3 px-4 font-mono text-xs text-gray-500">
+                  {(entry.run_uuid || "").substring(0, 13)}...
+                </td>
+                <td class="py-3 px-4 font-mono text-xs text-gray-500">
+                  {(entry.uploaded_script_hash || "").substring(0, 10)}
+                </td>
+                <td class="py-3 px-4 font-mono text-xs text-gray-500">
+                  {(entry.owner_comment || "").substring(0, 10)}
+                </td>
+                <td class="py-3 px-4 font-mono text-xs text-gray-500">
+                  {(entry.vehicle_number_plate || "").substring(0, 10)}
+                </td>
+                <td class="py-3 px-4 font-mono text-xs text-gray-500">
+                  {lifecycle_to_string(entry.lifecycle) || ""}
+                </td>
                 <td class="py-3 px-4">
                   <div class="flex items-center justify-center gap-2">
                     <button
@@ -288,9 +288,12 @@
             {/each}
           {:else}
             <tr>
-              <td colspan="8" class="py-6 px-4 text-center text-gray-500 italic"
-                >No cars currently driving.</td
+              <td
+                colspan="8"
+                class="py-6 px-4 text-center text-gray-500 italic"
               >
+                No cars currently driving.
+              </td>
             </tr>
           {/if}
         </tbody>
@@ -327,19 +330,19 @@
           {#if timeTrialsData?.queued && timeTrialsData.queued.length > 0}
             {#each timeTrialsData.queued as entry, i (entry.run_uuid || i)}
               <tr class="hover:bg-gray-50 transition-colors">
-                <td class="py-3 px-4 font-semibold text-gray-900"
-                  >{entry.owner_name || "Unknown"}</td
-                >
-                <td class="py-3 px-4 font-mono text-gray-600"
-                  >{displayTime(entry.script_start_time, localTickOffset)}</td
-                >
-                <td class="py-3 px-4 font-mono text-xs text-gray-500"
-                  >{(entry.uploaded_script_hash || "").substring(0, 10)}</td
-                >
+                <td class="py-3 px-4 font-semibold text-gray-900">
+                  {entry.owner_name || "Unknown"}
+                </td>
+                <td class="py-3 px-4 font-mono text-gray-600">
+                  {displayTime(entry.script_start_time, localTickOffset)}
+                </td>
+                <td class="py-3 px-4 font-mono text-xs text-gray-500">
+                  {(entry.uploaded_script_hash || "").substring(0, 10)}
+                </td>
                 <td class="py-3 px-4 font-mono">#{entry.run_number ?? "-"}</td>
-                <td class="py-3 px-4 font-mono text-xs text-gray-500"
-                  >{(entry.run_uuid || "").substring(0, 13)}...</td
-                >
+                <td class="py-3 px-4 font-mono text-xs text-gray-500">
+                  {(entry.run_uuid || "").substring(0, 13)}...
+                </td>
                 <td class="py-3 px-4">
                   <div class="flex flex-wrap items-center justify-center gap-2">
                     {#each AVAILABLE_CARS as plate (plate)}
@@ -367,9 +370,12 @@
             {/each}
           {:else}
             <tr>
-              <td colspan="6" class="py-6 px-4 text-center text-gray-500 italic"
-                >Queue is currently empty.</td
+              <td
+                colspan="6"
+                class="py-6 px-4 text-center text-gray-500 italic"
               >
+                Queue is currently empty.
+              </td>
             </tr>
           {/if}
         </tbody>
@@ -396,46 +402,66 @@
           <tr>
             <th class="py-3 px-4">Owner</th>
             <th class="py-3 px-4">Run #</th>
+            <th class="py-3 px-4">Lifecycle</th>
             <th class="py-3 px-4">Run UUID</th>
             <th class="py-3 px-4">Upload Hash</th>
             <th class="py-3 px-4">Upload Comment</th>
             <th class="py-3 px-4">Number Plate</th>
-            <th class="py-3 px-4">Lifecycle</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-200">
           {#if timeTrialsData?.stopped && timeTrialsData.stopped.length > 0}
             {#each timeTrialsData.stopped as entry, i (entry.run_uuid || i)}
+              {@const fullLifecycle =
+                lifecycle_to_string(entry.lifecycle) || ""}
               <tr class="hover:bg-gray-50 transition-colors">
-                <td class="py-3 px-4 font-semibold text-gray-900"
-                  >{entry.owner_name || "Unknown"}</td
+                <td class="py-3 px-4 font-semibold text-gray-900">
+                  {entry.owner_name || "Unknown"}
+                </td>
+                <td class="py-3 px-4 font-mono">
+                  #{entry.run_number ?? "-"}
+                </td>
+                <td
+                  class="py-3 px-4 font-mono text-xs text-gray-500"
+                  title={fullLifecycle}
                 >
-                <td class="py-3 px-4 font-mono">#{entry.run_number ?? "-"}</td>
-                <td class="py-3 px-4 font-mono text-xs text-gray-500"
-                  >{(entry.run_uuid || "").substring(0, 13)}...</td
+                  {fullLifecycle.length > 10
+                    ? `${fullLifecycle.substring(0, 10)}...`
+                    : fullLifecycle}
+                </td>
+                <td
+                  class="py-3 px-4 font-mono text-xs text-gray-500 cursor-help"
+                  title={entry.run_uuid || ""}
                 >
-                <td class="py-3 px-4 font-mono text-xs text-gray-500"
-                  >{(entry.uploaded_script_hash || "").substring(0, 10)}</td
+                  {entry.run_uuid
+                    ? `${entry.run_uuid.substring(0, 4)}...`
+                    : "-"}
+                </td>
+                <td
+                  class="py-3 px-4 font-mono text-xs text-gray-500"
+                  title={entry.uploaded_script_hash || ""}
                 >
-                <td class="py-3 px-4 font-mono text-xs text-gray-500"
-                  >{(entry.owner_comment || "").substring(0, 10)}</td
+                  {(entry.uploaded_script_hash || "").substring(0, 10)}
+                </td>
+                <td
+                  class="py-3 px-4 font-mono text-xs text-gray-500"
+                  title={entry.owner_comment || ""}
                 >
-                <td class="py-3 px-4 font-mono text-xs text-gray-500"
-                  >{(entry.vehicle_number_plate || "").substring(0, 10)}</td
-                >
-                <td class="py-3 px-4 font-mono text-xs text-gray-500"
-                  >{(lifecycle_to_string(entry.lifecycle) || "").substring(
-                    0,
-                    10,
-                  )}</td
-                >
+                  {(entry.owner_comment || "").substring(0, 10)}
+                </td>
+                <td class="py-3 px-4 font-mono text-xs text-gray-500">
+                  {(entry.vehicle_number_plate || "").substring(0, 10)}
+                </td>
               </tr>
             {/each}
           {:else}
             <tr>
-              <td colspan="6" class="py-6 px-4 text-center text-gray-500 italic"
-                >No recently stopped runs.</td
+              <td
+                colspan="7"
+                class="py-6 px-4 text-center text-gray-500 italic"
               >
+                No recently stopped runs.
+              </td>
             </tr>
           {/if}
         </tbody>

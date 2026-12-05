@@ -4,8 +4,11 @@
   import { type AutoScriptMetadata } from "../../../../../../auto-drive-edge/api/auto-drive-edge-protocol/ts/AutoScriptMetadata";
   import type { AutoScriptLifecycle } from "../../../../../../auto-drive-edge/api/auto-drive-edge-protocol/ts/AutoScriptLifecycle";
 
-  // Define your fleet's number plates here (or fetch them from an endpoint)
-  const AVAILABLE_CARS = ["TBC 001"];
+  type VehicleStatus = "loading" | "connected" | "error";
+
+  let availableCars = $state<string[]>([]);
+  let vehicleStatus = $state<VehicleStatus>("loading");
+  let isRetryingVehicles = $state(false);
 
   type AutoScriptOverviewStreamedResponse = {
     auto_scripts: Array<AutoScriptMetadata>;
@@ -40,7 +43,29 @@
     ),
   );
 
+  async function loadVehicles(retry = false) {
+    if (retry) {
+      isRetryingVehicles = true;
+    }
+
+    try {
+      const res = await fetch(`${endpointRoot()}/vehicle/overview`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const data: { number_plates: string[] } = await res.json();
+      availableCars = data.number_plates ?? [];
+      vehicleStatus = "connected";
+    } catch (err) {
+      console.error("Failed to fetch vehicle overview", err);
+      vehicleStatus = "error";
+    } finally {
+      isRetryingVehicles = false;
+    }
+  }
+
   onMount(() => {
+    loadVehicles(false);
+
     const ticker = setInterval(() => {
       if (timeTrialsData) {
         localTickOffset = Math.floor((Date.now() - lastUpdateMs) / 1000);
@@ -80,13 +105,11 @@
             typeof script.lifecycle === "object" &&
             "Active" in script.lifecycle
           ) {
-            const stoppedReason = script.lifecycle.Active;
             grouped.driving.push(script);
           } else if (
             typeof script.lifecycle === "object" &&
             "Stopped" in script.lifecycle
           ) {
-            const stage = script.lifecycle.Stopped;
             grouped.stopped.push(script);
           }
         }
@@ -135,7 +158,6 @@
       return `Stopped (${lifecycle.Stopped})`;
     }
 
-    // Optional: ensures compile-time error if a new variant is added later
     const _exhaustive: never = lifecycle;
     return _exhaustive;
   }
@@ -153,6 +175,7 @@
   async function runScript(run_uuid: string | undefined, number_plate: string) {
     if (!run_uuid) return;
     const key = `${run_uuid}-${number_plate}`;
+    pendingRuns[key] = true;
 
     try {
       const response = await fetch(`${endpointRoot()}/autoscript/run`, {
@@ -174,6 +197,8 @@
     } catch (error) {
       console.error("Error executing run request:", error);
       telemetryError = "Network error starting script";
+    } finally {
+      delete pendingRuns[key];
     }
   }
 
@@ -289,7 +314,7 @@
           {:else}
             <tr>
               <td
-                colspan="8"
+                colspan="9"
                 class="py-6 px-4 text-center text-gray-500 italic"
               >
                 No cars currently driving.
@@ -345,25 +370,46 @@
                 </td>
                 <td class="py-3 px-4">
                   <div class="flex flex-wrap items-center justify-center gap-2">
-                    {#each AVAILABLE_CARS as plate (plate)}
-                      {@const isBusy = busyPlates.has(plate)}
-                      {@const isPending =
-                        pendingRuns[`${entry.run_uuid}-${plate}`]}
+                    {#if vehicleStatus === "loading"}
+                      <span class="text-xs text-gray-400 italic">
+                        Loading cars...
+                      </span>
+                    {:else if vehicleStatus === "error"}
                       <button
                         type="button"
-                        disabled={isBusy || isPending}
-                        title={isBusy
-                          ? `${plate} is currently driving`
-                          : `Run on ${plate}`}
-                        class="px-2.5 py-1.5 text-xs font-mono font-medium rounded border transition
-                          {isBusy
-                          ? 'text-gray-400 bg-gray-100 border-gray-200 cursor-not-allowed'
-                          : 'text-blue-700 bg-blue-50 hover:bg-blue-100 border-blue-300'}"
-                        onclick={() => runScript(entry.run_uuid, plate)}
+                        disabled={isRetryingVehicles}
+                        class="px-2.5 py-1.5 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 border border-red-300 rounded transition"
+                        onclick={() => loadVehicles(true)}
                       >
-                        {isPending ? "Starting..." : `Run ${plate}`}
+                        {isRetryingVehicles
+                          ? "Retrying..."
+                          : "Failed to load cars. Retry"}
                       </button>
-                    {/each}
+                    {:else if availableCars.length === 0}
+                      <span class="text-xs text-gray-400 italic">
+                        No cars available
+                      </span>
+                    {:else}
+                      {#each availableCars as plate (plate)}
+                        {@const isBusy = busyPlates.has(plate)}
+                        {@const isPending =
+                          pendingRuns[`${entry.run_uuid}-${plate}`]}
+                        <button
+                          type="button"
+                          disabled={isBusy || isPending}
+                          title={isBusy
+                            ? `${plate} is currently driving`
+                            : `Run on ${plate}`}
+                          class="px-2.5 py-1.5 text-xs font-mono font-medium rounded border transition
+                            {isBusy
+                            ? 'text-gray-400 bg-gray-100 border-gray-200 cursor-not-allowed'
+                            : 'text-blue-700 bg-blue-50 hover:bg-blue-100 border-blue-300'}"
+                          onclick={() => runScript(entry.run_uuid, plate)}
+                        >
+                          {isPending ? "Starting..." : `Run ${plate}`}
+                        </button>
+                      {/each}
+                    {/if}
                   </div>
                 </td>
               </tr>

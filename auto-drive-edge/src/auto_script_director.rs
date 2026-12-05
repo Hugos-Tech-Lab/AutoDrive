@@ -117,6 +117,20 @@ impl AutoScriptDirector {
         }
     }
 
+    pub fn inspect_auto_script_source(&self, run_uuid: &str) -> Result<Arc<[u8]>, String> {
+        let auto_script = self.scripts.borrow();
+
+        let auto_script = auto_script
+            .iter()
+            .find(|auto_script| auto_script.metadata.run_uuid == run_uuid);
+
+        let Some(auto_script) = auto_script else {
+            return Err("Auto Script not found".to_string());
+        };
+
+        Ok(auto_script.payload.uploaded_script.clone())
+    }
+
     pub async fn on_vehicle_message(
         _vehicle: TheBeginnerCar,
         message: TheBeginnerCarOutgoingMessages,

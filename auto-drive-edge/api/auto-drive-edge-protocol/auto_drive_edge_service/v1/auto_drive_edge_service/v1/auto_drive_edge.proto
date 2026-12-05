@@ -13,6 +13,7 @@ service AutoDriveEdgeService {
   // Script specific
   rpc CloneAutoScript(CloneAutoScriptRequest) returns (CloneAutoScriptResponse);
   rpc EnqueueAutoScript(EnqueueAutoScriptRequest) returns (EnqueueAutoScriptResponse);
+  rpc InspectAutoScriptSource(InspectAutoScriptSourceRequest) returns (InspectAutoScriptSourceResponse);
   rpc StartAutoScript(StartAutoScriptRequest) returns (StartAutoScriptResponse);
   rpc CancelAutoScript(CancelAutoScriptRequest) returns (CancelAutoScriptResponse);
   rpc WatchAutoScriptLogs(WatchAutoScriptLogsRequest) returns (stream WatchAutoScriptLogsResponse);
@@ -26,6 +27,14 @@ service AutoDriveEdgeService {
   // ==== FOR THE RASPBERRY PI ====
   // ==============================
   rpc NotifyHardwareCoordinates(NotifyHardwareCoordinatesRequest) returns (NotifyHardwareCoordinatesResponse);
+}
+
+message InspectAutoScriptSourceRequest {
+  string existing_run_uuid = 1;
+}
+
+message InspectAutoScriptSourceResponse {
+  bytes uploaded_auto_script = 1;
 }
 
 message CloneAutoScriptRequest {

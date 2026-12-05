@@ -9,6 +9,7 @@ use auto_drive_edge_protocol::{
         AutoScriptMetadata, CancelAutoScriptRequest, CancelAutoScriptResponse,
         CloneAutoScriptRequest, CloneAutoScriptResponse, EnqueueAutoScriptRequest,
         EnqueueAutoScriptResponse, GetVehiclesRequest, GetVehiclesResponse,
+        InspectAutoScriptSourceRequest, InspectAutoScriptSourceResponse,
         NotifyHardwareCoordinatesRequest, NotifyHardwareCoordinatesResponse,
         StartAutoScriptRequest, StartAutoScriptResponse, WatchAutoScriptLogsRequest,
         WatchAutoScriptLogsResponse, WatchAutoScriptsRequest, WatchAutoScriptsResponse,
@@ -49,6 +50,27 @@ impl AutoDriveEdgeService for GrpcService {
             .map(|vehicle| vehicle.number_plate())
             .collect();
         Ok(Response::new(GetVehiclesResponse { number_plates }))
+    }
+
+    async fn inspect_auto_script_source(
+        &self,
+        request: Request<InspectAutoScriptSourceRequest>,
+    ) -> Result<Response<InspectAutoScriptSourceResponse>, Status> {
+        let auto_script = match self
+            .auto_script_director
+            .inspect_auto_script_source(&request.get_ref().existing_run_uuid)
+        {
+            Ok(auto_script) => auto_script,
+            Err(err) => {
+                return Err(Status::failed_precondition(format!(
+                    "Error getting AutoScript: ({err})",
+                )));
+            }
+        };
+
+        Ok(Response::new(InspectAutoScriptSourceResponse {
+            uploaded_auto_script: auto_script.to_vec(),
+        }))
     }
 
     type WatchAutoScriptsStream = std::pin::Pin<

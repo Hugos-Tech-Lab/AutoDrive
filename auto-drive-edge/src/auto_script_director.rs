@@ -21,8 +21,6 @@ use tokio_stream::wrappers::WatchStream;
 
 use crate::{auto_script::AutoScript, vehicle::the_beginner_car::TheBeginnerCar};
 
-static NEXT_RUN_NUMBER: AtomicU32 = AtomicU32::new(0);
-
 #[derive(Clone)]
 pub struct AutoScriptDirector {
     pub scripts: watch::Sender<Vec<AutoScript>>,
@@ -300,24 +298,42 @@ impl AutoScriptDirector {
         });
     }
 
-    pub async fn enqueue_auto_script(
+    pub fn clone_auto_script(&self, run_uuid: &str) {
+        // TODO: maybe return result if failed
+        self.scripts.send_if_modified(|auto_scripts| {
+            let auto_script = auto_scripts
+                .iter_mut()
+                .find(|auto_script| auto_script.metadata.run_uuid == run_uuid);
+
+            let Some(auto_script) = auto_script else {
+                warn!("auto script not found");
+                return false;
+            };
+
+            let auto_script = AutoScript::new(
+                auto_script.metadata.owner_name.clone(),
+                auto_script.metadata.owner_comment.clone(),
+                auto_script.payload.uploaded_script.clone(),
+                auto_script.metadata.permission_level.clone(),
+            );
+            auto_scripts.push(auto_script);
+
+            true
+        });
+    }
+
+    pub async fn new_auto_script(
         &self,
         owner_name: String,
         owner_comment: String,
         data: Vec<u8>,
         permission_level: AutoScriptPermissionLevel,
     ) -> String {
-        let auto_script = AutoScript::new(
-            owner_name,
-            owner_comment,
-            NEXT_RUN_NUMBER.fetch_add(1, Ordering::Relaxed),
-            data.into(),
-            permission_level,
-        );
+        let auto_script = AutoScript::new(owner_name, owner_comment, data.into(), permission_level);
 
         let run_uuid = auto_script.metadata.run_uuid.clone();
         self.scripts.send_modify(|scripts| {
-            scripts.push_mut(auto_script);
+            scripts.push(auto_script);
         });
 
         run_uuid

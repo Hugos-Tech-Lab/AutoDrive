@@ -7,8 +7,9 @@ use tonic::{Request, Response, Status};
 use auto_drive_edge_protocol::{
     auto_drive_edge_service::v1::{
         AutoScriptMetadata, CancelAutoScriptRequest, CancelAutoScriptResponse,
-        EnqueueAutoScriptRequest, EnqueueAutoScriptResponse, GetVehiclesRequest,
-        GetVehiclesResponse, NotifyHardwareCoordinatesRequest, NotifyHardwareCoordinatesResponse,
+        CloneAutoScriptRequest, CloneAutoScriptResponse, EnqueueAutoScriptRequest,
+        EnqueueAutoScriptResponse, GetVehiclesRequest, GetVehiclesResponse,
+        NotifyHardwareCoordinatesRequest, NotifyHardwareCoordinatesResponse,
         StartAutoScriptRequest, StartAutoScriptResponse, WatchAutoScriptLogsRequest,
         WatchAutoScriptLogsResponse, WatchAutoScriptsRequest, WatchAutoScriptsResponse,
         WatchHardwarePoseRequest, WatchHardwarePoseResponse, WatchHardwareStatusRequest,
@@ -75,6 +76,15 @@ impl AutoDriveEdgeService for GrpcService {
         Ok(Response::new(Box::pin(scripts)))
     }
 
+    async fn clone_auto_script(
+        &self,
+        request: Request<CloneAutoScriptRequest>,
+    ) -> Result<Response<CloneAutoScriptResponse>, Status> {
+        self.auto_script_director
+            .clone_auto_script(&request.get_ref().existing_run_uuid);
+        Ok(Response::new(CloneAutoScriptResponse {}))
+    }
+
     async fn enqueue_auto_script(
         &self,
         request: Request<EnqueueAutoScriptRequest>,
@@ -83,7 +93,7 @@ impl AutoDriveEdgeService for GrpcService {
 
         let run_uuid = self
             .auto_script_director
-            .enqueue_auto_script(
+            .new_auto_script(
                 request.owner_name,
                 request.owner_comment,
                 request.data,

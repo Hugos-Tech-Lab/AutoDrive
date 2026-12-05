@@ -11,6 +11,7 @@ service AutoDriveEdgeService {
   rpc WatchAutoScripts(WatchAutoScriptsRequest) returns (stream WatchAutoScriptsResponse);
 
   // Script specific
+  rpc CloneAutoScript(CloneAutoScriptRequest) returns (CloneAutoScriptResponse);
   rpc EnqueueAutoScript(EnqueueAutoScriptRequest) returns (EnqueueAutoScriptResponse);
   rpc StartAutoScript(StartAutoScriptRequest) returns (StartAutoScriptResponse);
   rpc CancelAutoScript(CancelAutoScriptRequest) returns (CancelAutoScriptResponse);
@@ -26,6 +27,12 @@ service AutoDriveEdgeService {
   // ==============================
   rpc NotifyHardwareCoordinates(NotifyHardwareCoordinatesRequest) returns (NotifyHardwareCoordinatesResponse);
 }
+
+message CloneAutoScriptRequest {
+  string existing_run_uuid = 1;
+}
+
+message CloneAutoScriptResponse {}
 
 message GetVehiclesRequest {}
 

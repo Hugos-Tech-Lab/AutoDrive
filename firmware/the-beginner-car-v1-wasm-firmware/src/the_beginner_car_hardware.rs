@@ -34,7 +34,7 @@ pub struct TheBeginnerCarHardware {
     ir_sensor_array: Arc<IrSensorArray>,
     wheel_left: Wheel,
     wheel_right: Wheel,
-    kalman_filter: KalmanFilter,
+    // kalman_filter: KalmanFilter,
     emergency_stop: EmergencyStop,
     // led_left: Led,
     // led_right: Led,
@@ -49,7 +49,7 @@ impl TheBeginnerCarHardware {
         // led_left: Led,
         // led_right: Led,
         ir_sensor_array: Arc<IrSensorArray>,
-        kalman_filter: KalmanFilter,
+        // kalman_filter: KalmanFilter,
         hardware_config: HardwareConfig,
     ) -> Self {
         Self {
@@ -59,7 +59,7 @@ impl TheBeginnerCarHardware {
             // led_right,
             battery_voltage: AtomicU32::new(0),
             ir_sensor_array,
-            kalman_filter,
+            // kalman_filter,
             emergency_stop: EmergencyStop {},
             hardware_config,
         }
@@ -120,12 +120,12 @@ impl TheBeginnerCarHardware {
     }
 
     pub fn notify_position_from_camera(&self, position: Position) {
-        self.kalman_filter.update(Position {
-            x: position.x,
-            y: position.y,
-            rotation_radians: position.rotation_radians,
-            timestamp_unix_epoch_ms: 0,
-        });
+        // self.kalman_filter.update(Position {
+        //     x: position.x,
+        //     y: position.y,
+        //     rotation_radians: position.rotation_radians,
+        //     timestamp_unix_epoch_ms: 0,
+        // });
     }
 
     pub fn notify_battery_reading(&self, battery_voltage: f32) {
@@ -173,7 +173,8 @@ impl TheBeginnerCarHardware {
     }
 
     pub fn get_position(&self) -> Option<Position> {
-        self.kalman_filter.position()
+        // self.kalman_filter.position()
+        None
     }
 
     pub fn stop_all(&self) {

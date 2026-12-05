@@ -23,7 +23,7 @@ use crate::{
 };
 
 use esp_idf_sys::esp_reset_reason;
-use log::{info, warn};
+use log::info;
 pub mod auto_script_driver;
 pub mod connect_to_wifi;
 pub mod edge_connection;
@@ -32,49 +32,20 @@ pub mod log_manager;
 pub mod runtime_mcu_connection;
 pub mod utils;
 pub mod vehicle;
+pub mod verify_device_is_registered;
 
 pub struct HardwareMessage {
     request: RequestToHardware,
     response_tx: SyncSender<anyhow::Result<ResponseFromHardware>>,
 }
 
-pub fn verify_device_is_registered() -> anyhow::Result<TheBeginnerCarMetadata> {
-    let mut mac = [0u8; 6];
+// struct AutoScriptState {
+//     run_uuid: String,
+// }
 
-    unsafe {
-        sys::esp_read_mac(mac.as_mut_ptr(), sys::esp_mac_type_t_ESP_MAC_WIFI_STA);
-    }
-
-    let mac_address = mac
-        .iter()
-        .map(|b| format!("{b:02X}"))
-        .collect::<Vec<_>>()
-        .join("-");
-
-    let config = HARDWARE_CONFIG
-        .the_beginner_cars
-        .iter()
-        .find(|the_beginner_car_metadata| {
-            the_beginner_car_metadata.wifi_mcu.mac_address == &mac_address
-        });
-
-    let Some(the_beginner_car_metadata) = config else {
-        bail!(
-            "Could not find WIFI MCU {mac_address} in {:?}",
-            HARDWARE_CONFIG.the_beginner_cars
-        );
-    };
-
-    Ok(the_beginner_car_metadata.clone())
-}
-
-struct AutoScriptState {
-    run_uuid: String,
-}
-
-struct VehicleState {
-    current_script: Option<AutoScript>, //
-}
+// struct VehicleState {
+//     current_script: Option<AutoScript>, //
+// }
 
 pub fn main() -> anyhow::Result<()> {
     esp_idf_svc::sys::link_patches();
@@ -92,7 +63,7 @@ pub fn main() -> anyhow::Result<()> {
         );
     }
 
-    let device_metadata = verify_device_is_registered()?;
+    let device_metadata = verify_device_is_registered::verify_device_is_registered()?;
 
     let reason = unsafe { esp_reset_reason() };
     println!("Last reset reason: {:?}", reason);
@@ -122,8 +93,6 @@ pub fn main() -> anyhow::Result<()> {
     info!("setting host name");
     let (hardware_sender, hardware_receiver) =
         std::sync::mpsc::sync_channel::<HardwareMessage>(100);
-
-    // let (sender_tx, receiver_tx) = flume::bounded(1000);
 
     let runtime_mcu_connection = RuntimeMcuConnection::new(
         // TODO: cleanup this similar to SpiSlave.

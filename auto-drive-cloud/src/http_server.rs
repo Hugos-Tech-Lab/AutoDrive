@@ -6,7 +6,8 @@ use crate::{
     http_server::{
         auto_script::{
             cancel::auto_script_cancel, clone::auto_script_clone, enqueue::auto_script_enqueue,
-            logs::auto_script_logs, overview::auto_script_overview, run::auto_script_run,
+            inspect::auto_script_inspect, logs::auto_script_logs, overview::auto_script_overview,
+            run::auto_script_run,
         },
         vehicle::overview::vehicle_overview,
     },
@@ -22,6 +23,7 @@ pub async fn http_server(edge: EdgeClient) {
         let auto_script_overview = auto_script_overview(edge.clone());
         let auto_script_run = auto_script_run(edge.clone());
         let auto_script_clone = auto_script_clone(edge.clone());
+        let auto_script_inspect = auto_script_inspect(edge.clone());
 
         let vehicle_overview = vehicle_overview(edge.clone());
 
@@ -44,6 +46,7 @@ pub async fn http_server(edge: EdgeClient) {
             .or(auto_script_run)
             .or(vehicle_overview)
             .or(auto_script_clone)
+            .or(auto_script_inspect)
             .with(cors);
 
         let address = ([0, 0, 0, 0], 3030);

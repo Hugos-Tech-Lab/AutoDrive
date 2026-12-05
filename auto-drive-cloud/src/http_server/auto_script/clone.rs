@@ -18,11 +18,11 @@ pub fn auto_script_clone(
         .and_then(move |cancel_request: CloneAutoScriptRequest| {
             let edge = edge.clone();
             async move {
-                let cancel_response = edge
+                let clone_auto_script_response = edge
                     .scripts
                     .clone_auto_script(cancel_request.existing_run_uuid)
                     .await;
-                match cancel_response {
+                match clone_auto_script_response {
                     Ok(_response) => {}
                     Err(err) => {
                         return Ok::<_, Infallible>(

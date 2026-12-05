@@ -4,7 +4,7 @@ use anyhow::bail;
 use auto_drive_edge_protocol::{
     auto_drive_edge_service::v1::{
         CancelAutoScriptRequest, CloneAutoScriptRequest, EnqueueAutoScriptRequest,
-        WatchAutoScriptsRequest, WatchAutoScriptsResponse,
+        InspectAutoScriptSourceRequest, WatchAutoScriptsRequest, WatchAutoScriptsResponse,
         auto_drive_edge_service_client::AutoDriveEdgeServiceClient,
     },
     auto_script_metadata::AutoScriptMetadata,
@@ -40,6 +40,21 @@ impl AutoScripts {
             watch_auto_scripts_task: Arc::new(watch_auto_scripts_task),
             client,
         }
+    }
+
+    pub async fn inspect_auto_script_source(&self, run_uuid: String) -> anyhow::Result<String> {
+        let response = self
+            .client
+            .clone()
+            .inspect_auto_script_source(InspectAutoScriptSourceRequest {
+                existing_run_uuid: run_uuid,
+            })
+            .await?;
+
+        let wasm_bytes = response.get_ref().uploaded_auto_script.clone();
+
+        let human_readable_string = wasmprinter::print_bytes(wasm_bytes)?;
+        Ok(human_readable_string)
     }
 
     pub async fn clone_auto_script(&self, existing_run_uuid: String) -> anyhow::Result<()> {

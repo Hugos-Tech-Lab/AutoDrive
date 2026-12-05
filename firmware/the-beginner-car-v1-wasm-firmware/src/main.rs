@@ -14,7 +14,6 @@ use crate::{
     the_beginner_car_hardware::{
         TheBeginnerCarHardware,
         ir_sensor_array::IrSensorArray,
-        kalman_filter::KalmanFilter,
         wheel::{Wheel, motor::Motor, tachometer::Tachometer},
     },
 };
@@ -49,47 +48,45 @@ pub fn main() -> anyhow::Result<()> {
 
     let hardware_config = load_hardware_config()?.unwrap_or_default();
 
-    let wheel_left_tachometer = Tachometer::new(
-        peripherals.pins.gpio5.into(),
-        peripherals.pins.gpio4.into(),
-        19.478,
-        12,
-    );
+    // let wheel_left_tachometer = Tachometer::new(
+    //     peripherals.pins.gpio5.into(),
+    //     peripherals.pins.gpio4.into(),
+    //     19.478,
+    //     12,
+    // );
 
-    let wheel_right_tachometer = Tachometer::new(
-        peripherals.pins.gpio0.into(),
-        peripherals.pins.gpio1.into(),
-        19.478,
-        12,
-    );
+    // let wheel_right_tachometer = Tachometer::new(
+    //     peripherals.pins.gpio0.into(),
+    //     peripherals.pins.gpio1.into(),
+    //     19.478,
+    //     12,
+    // );
 
-    let kalman_filter = KalmanFilter::new(
-        wheel_left_tachometer.clone(),
-        wheel_right_tachometer.clone(),
-    );
+    // let kalman_filter = KalmanFilter::new(
+    //     wheel_left_tachometer.clone(),
+    //     wheel_right_tachometer.clone(),
+    // );
 
     let motor_left = Motor::new(
-        peripherals.pins.gpio7.into(),
-        peripherals.pins.gpio18.into(),
+        peripherals.pins.gpio21.into(),
+        peripherals.pins.gpio20.into(),
         peripherals.ledc.channel0,
         peripherals.ledc.timer1,
-        wheel_left_tachometer.clone(),
         hardware_config.left_motor.clone(),
     );
 
     let motor_right = Motor::new(
-        peripherals.pins.gpio11.into(),
-        peripherals.pins.gpio10.into(),
+        peripherals.pins.gpio18.into(),
+        peripherals.pins.gpio19.into(),
         peripherals.ledc.channel1,
         peripherals.ledc.timer2,
-        wheel_right_tachometer.clone(),
         hardware_config.right_motor.clone(),
     );
 
     // let wheel_right_tachometer = Tachometer::new(peripherals.pins.gpio13.into());
 
-    let wheel_left = Wheel::new(motor_left, wheel_left_tachometer);
-    let wheel_right = Wheel::new(motor_right, wheel_right_tachometer);
+    let wheel_left = Wheel::new(motor_left);
+    let wheel_right = Wheel::new(motor_right);
 
     if reason == 9 {
         // pin.set_color(9, 0, 200);
@@ -103,7 +100,7 @@ pub fn main() -> anyhow::Result<()> {
         wheel_right,
         // led_right,
         ir_sensor_array.clone(),
-        kalman_filter.clone(),
+        // kalman_filter.clone(),
         hardware_config,
     ));
 
@@ -134,47 +131,47 @@ pub fn main() -> anyhow::Result<()> {
     .set()
     .unwrap();
 
-    spawn_thread(c"position", 5, 2_000, {
-        let logs = logs.clone();
+    // spawn_thread(c"position", 5, 2_000, {
+    //     let logs = logs.clone();
 
-        move || {
-            let mut kalman_filter_state = kalman_filter.create_iterate_state();
+    //     move || {
+    //         let mut kalman_filter_state = kalman_filter.create_iterate_state();
 
-            loop {
-                let _ = kalman_filter.iterate(&mut kalman_filter_state);
-                // TODO: SAFETY?? check position isn't out of bounds or anything like that.
-                // {
+    //         loop {
+    //             let _ = kalman_filter.iterate(&mut kalman_filter_state);
+    //             // TODO: SAFETY?? check position isn't out of bounds or anything like that.
+    //             // {
 
-                // let latest_position =
-                // }
-                // let Some(position) {
-                //     //
-                // }
+    //             // let latest_position =
+    //             // }
+    //             // let Some(position) {
+    //             //     //
+    //             // }
 
-                // if let Some(position) = position {
-                //     {
-                //         let mut event_guard = logs.lock().unwrap();
-                //         let timestamp_unix_epoch_ms = std::time::SystemTime::now()
-                //             .duration_since(std::time::UNIX_EPOCH)
-                //             .expect("Time went backwards")
-                //             .as_millis()
-                //             as u64;
+    //             // if let Some(position) = position {
+    //             //     {
+    //             //         let mut event_guard = logs.lock().unwrap();
+    //             //         let timestamp_unix_epoch_ms = std::time::SystemTime::now()
+    //             //             .duration_since(std::time::UNIX_EPOCH)
+    //             //             .expect("Time went backwards")
+    //             //             .as_millis()
+    //             //             as u64;
 
-                //         // event_guard.push(Position {
-                //         //     x: position.x,
-                //         //     y: position.y,
-                //         //     rotation_radians: position.rotation_radians,
-                //         //     timestamp_unix_epoch_ms,
-                //         // });
-                //     }
-                //     // TODO: check if out of bounds
-                // }
+    //             //         // event_guard.push(Position {
+    //             //         //     x: position.x,
+    //             //         //     y: position.y,
+    //             //         //     rotation_radians: position.rotation_radians,
+    //             //         //     timestamp_unix_epoch_ms,
+    //             //         // });
+    //             //     }
+    //             //     // TODO: check if out of bounds
+    //             // }
 
-                FreeRtos::delay_ms(100);
-            }
-        }
-    })
-    .unwrap();
+    //             FreeRtos::delay_ms(100);
+    //         }
+    //     }
+    // })
+    // .unwrap();
 
     spawn_thread(c"flush_logs", 4, 2_000, {
         let logs = logs.clone();
@@ -212,12 +209,12 @@ pub fn main() -> anyhow::Result<()> {
 
     let spi_hardware = SpiSlaveHardware {
         spi_2: peripherals.spi2,
-        a_sclk: peripherals.pins.gpio15,
-        b_sdi: peripherals.pins.gpio23,
-        c_sdo: peripherals.pins.gpio22,
-        d_slave_ready_pin: peripherals.pins.gpio21,
-        e_cs: peripherals.pins.gpio20,
-        f_master_ready_pin: peripherals.pins.gpio19,
+        a_sclk: peripherals.pins.gpio4,
+        b_sdi: peripherals.pins.gpio5,
+        c_sdo: peripherals.pins.gpio6,
+        d_slave_ready_pin: peripherals.pins.gpio7,
+        e_cs: peripherals.pins.gpio0,
+        f_master_ready_pin: peripherals.pins.gpio1,
     };
 
     let server_spi = ServerSpi::new(

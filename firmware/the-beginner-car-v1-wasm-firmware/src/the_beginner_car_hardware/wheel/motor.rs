@@ -7,10 +7,8 @@ use esp_idf_svc::hal::{
 };
 
 use crate::hardware_config::MotorConfig;
-use crate::the_beginner_car_hardware::wheel::tachometer::Tachometer;
 
 pub struct Motor {
-    tachometer: Tachometer,
     motor_config: MotorConfig,
     motor_hardware: Arc<Mutex<MotorHardware>>,
 }
@@ -18,10 +16,9 @@ pub struct Motor {
 impl Motor {
     pub fn new<C, S, T>(
         directional_pin: AnyIOPin<'static>,
-        power_pin: AnyIOPin<'static>,
+        pwm_pin: AnyIOPin<'static>,
         channel: C,
         timer: T,
-        tachometer: Tachometer,
         motor_config: MotorConfig,
     ) -> Self
     where
@@ -31,13 +28,12 @@ impl Motor {
     {
         let motor_hardware = Arc::new(Mutex::new(MotorHardware::new(
             directional_pin,
-            power_pin,
+            pwm_pin,
             channel,
             timer,
         )));
 
         Self {
-            tachometer,
             motor_config,
             motor_hardware,
         }
@@ -65,7 +61,7 @@ pub struct MotorHardware {
 impl MotorHardware {
     pub fn new<C, S, T>(
         directional_pin: AnyIOPin<'static>,
-        power_pin: AnyIOPin<'static>,
+        pwm_pin: AnyIOPin<'static>,
         channel: C,
         timer: T,
     ) -> Self
@@ -80,8 +76,7 @@ impl MotorHardware {
             LedcTimerDriver::new(timer, &TimerConfig::default().frequency(20.kHz().into()))
                 .unwrap();
 
-        let power_driver: LedcDriver<'_> =
-            LedcDriver::new(channel, timer_driver, power_pin).unwrap();
+        let power_driver: LedcDriver<'_> = LedcDriver::new(channel, timer_driver, pwm_pin).unwrap();
 
         let max_duty = power_driver.get_max_duty();
 

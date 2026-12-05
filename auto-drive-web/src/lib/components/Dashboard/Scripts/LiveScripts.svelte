@@ -3,6 +3,7 @@
   import { endpointRoot } from "../../../../endpoint";
   import { type AutoScriptMetadata } from "../../../../../../auto-drive-edge/api/auto-drive-edge-protocol/ts/AutoScriptMetadata";
   import type { AutoScriptLifecycle } from "../../../../../../auto-drive-edge/api/auto-drive-edge-protocol/ts/AutoScriptLifecycle";
+  import StoppedRuns from "./LiveScripts/StoppedRuns.svelte";
 
   type VehicleStatus = "loading" | "connected" | "error";
 
@@ -430,90 +431,7 @@
   </div>
 
   <!-- STOPPED SECTION -->
-  <div class="w-full flex flex-col gap-3">
-    <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
-      <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
-      Stopped
-    </h2>
-
-    <div
-      class="w-full overflow-x-auto border-2 border-black shadow-sm bg-white"
-    >
-      <table
-        class="w-full text-left text-sm text-gray-700 border-collapse min-w-[700px]"
-      >
-        <thead
-          class="bg-gray-100 text-gray-700 uppercase text-xs font-semibold tracking-wider border-b-2 border-black"
-        >
-          <tr>
-            <th class="py-3 px-4">Owner</th>
-            <th class="py-3 px-4">Run #</th>
-            <th class="py-3 px-4">Lifecycle</th>
-            <th class="py-3 px-4">Run UUID</th>
-            <th class="py-3 px-4">Upload Hash</th>
-            <th class="py-3 px-4">Upload Comment</th>
-            <th class="py-3 px-4">Number Plate</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-200">
-          {#if timeTrialsData?.stopped && timeTrialsData.stopped.length > 0}
-            {#each timeTrialsData.stopped as entry, i (entry.run_uuid || i)}
-              {@const fullLifecycle =
-                lifecycle_to_string(entry.lifecycle) || ""}
-              <tr class="hover:bg-gray-50 transition-colors">
-                <td class="py-3 px-4 font-semibold text-gray-900">
-                  {entry.owner_name || "Unknown"}
-                </td>
-                <td class="py-3 px-4 font-mono">
-                  #{entry.run_number ?? "-"}
-                </td>
-                <td
-                  class="py-3 px-4 font-mono text-xs text-gray-500"
-                  title={fullLifecycle}
-                >
-                  {fullLifecycle.length > 10
-                    ? `${fullLifecycle.substring(0, 10)}...`
-                    : fullLifecycle}
-                </td>
-                <td
-                  class="py-3 px-4 font-mono text-xs text-gray-500 cursor-help"
-                  title={entry.run_uuid || ""}
-                >
-                  {entry.run_uuid
-                    ? `${entry.run_uuid.substring(0, 4)}...`
-                    : "-"}
-                </td>
-                <td
-                  class="py-3 px-4 font-mono text-xs text-gray-500"
-                  title={entry.uploaded_script_hash || ""}
-                >
-                  {(entry.uploaded_script_hash || "").substring(0, 10)}
-                </td>
-                <td
-                  class="py-3 px-4 font-mono text-xs text-gray-500"
-                  title={entry.owner_comment || ""}
-                >
-                  {(entry.owner_comment || "").substring(0, 10)}
-                </td>
-                <td class="py-3 px-4 font-mono text-xs text-gray-500">
-                  {(entry.vehicle_number_plate || "").substring(0, 10)}
-                </td>
-              </tr>
-            {/each}
-          {:else}
-            <tr>
-              <td
-                colspan="7"
-                class="py-6 px-4 text-center text-gray-500 italic"
-              >
-                No recently stopped runs.
-              </td>
-            </tr>
-          {/if}
-        </tbody>
-      </table>
-    </div>
-  </div>
+  <StoppedRuns stopped={timeTrialsData?.stopped ?? []} />
 </div>
 
 <!-- BOTTOM STATUS BAR -->

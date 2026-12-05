@@ -3,8 +3,9 @@ use std::{sync::Arc, time::Duration};
 use anyhow::bail;
 use auto_drive_edge_protocol::{
     auto_drive_edge_service::v1::{
-        CancelAutoScriptRequest, EnqueueAutoScriptRequest, WatchAutoScriptsRequest,
-        WatchAutoScriptsResponse, auto_drive_edge_service_client::AutoDriveEdgeServiceClient,
+        CancelAutoScriptRequest, CloneAutoScriptRequest, EnqueueAutoScriptRequest,
+        WatchAutoScriptsRequest, WatchAutoScriptsResponse,
+        auto_drive_edge_service_client::AutoDriveEdgeServiceClient,
     },
     auto_script_metadata::AutoScriptMetadata,
 };
@@ -39,6 +40,21 @@ impl AutoScripts {
             watch_auto_scripts_task: Arc::new(watch_auto_scripts_task),
             client,
         }
+    }
+
+    pub async fn clone_auto_script(&self, existing_run_uuid: String) -> anyhow::Result<()> {
+        let response = self
+            .client
+            .clone()
+            .clone_auto_script(CloneAutoScriptRequest { existing_run_uuid })
+            .await;
+
+        let _response = match response {
+            Ok(response) => response,
+            Err(err) => bail!("edge clone request failed with status ({err})"),
+        };
+
+        Ok(())
     }
 
     pub async fn cancel(&self, run_uuid: String) -> anyhow::Result<()> {

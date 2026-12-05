@@ -10,6 +10,7 @@ use std::sync::Arc;
 use std::time::SystemTime;
 pub use tokio;
 use tokio::sync::Mutex;
+
 // ANSI color codes
 const RESET: &str = "\x1b[0m";
 const RED: &str = "\x1b[31m";
@@ -18,8 +19,7 @@ const GREEN: &str = "\x1b[32m";
 const GRAY: &str = "\x1b[90m";
 
 pub const DEFAULT_BASE_URL: &str = "https://cloud-autodrive.hugostechlab.com/autoscript";
-
-//
+pub const LOCAL_BASE_URL: &str = "http://localhost:3030/autoscript";
 
 /// Configuration options for running a WASM module on the AutoDrive cloud runner.
 pub struct RunnerConfig {
@@ -45,8 +45,14 @@ impl RunnerConfig {
     pub fn from_env_args() -> Self {
         let mut args: Vec<String> = env::args().skip(1).collect();
         dbg!(&args);
-        let mut wasm_path = None;
 
+        let mut base_url = DEFAULT_BASE_URL.to_string();
+        if let Some(pos) = args.iter().position(|arg| arg == "--local") {
+            base_url = LOCAL_BASE_URL.to_string();
+            args.remove(pos);
+        }
+
+        let mut wasm_path = None;
         if let Some(first) = args.first() {
             let potential_path = PathBuf::from(first.replace('\\', "/"));
             if potential_path.is_file() {
@@ -56,6 +62,7 @@ impl RunnerConfig {
         }
 
         Self {
+            base_url,
             wasm_path,
             args,
             ..Default::default()

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { endpointRoot } from "../../../../../endpoint";
+  import { inspectScript } from "./inspectScript";
   import type { AutoScriptMetadata } from "../../../../../../../auto-drive-edge/api/auto-drive-edge-protocol/ts/AutoScriptMetadata";
 
   type VehicleStatus = "loading" | "connected" | "error";
@@ -27,6 +28,7 @@
   }: Props = $props();
 
   let pendingRuns = $state<Record<string, boolean>>({});
+  let inspectingRuns = $state<Record<string, boolean>>({});
 
   function displayTime(
     serverTimeStr: string | undefined | null,
@@ -67,6 +69,16 @@
       delete pendingRuns[key];
     }
   }
+
+  async function handleInspect(run_uuid: string | undefined) {
+    if (!run_uuid) return;
+    inspectingRuns[run_uuid] = true;
+    try {
+      await inspectScript(run_uuid);
+    } finally {
+      delete inspectingRuns[run_uuid];
+    }
+  }
 </script>
 
 <div class="w-full flex flex-col gap-3">
@@ -89,6 +101,7 @@
           <th class="py-3 px-4">Run #</th>
           <th class="py-3 px-4">Run UUID</th>
           <th class="py-3 px-4 text-center">Run on Car</th>
+          <th class="py-3 px-4 text-center">Actions</th>
         </tr>
       </thead>
       <tbody class="divide-y divide-gray-200">
@@ -152,11 +165,25 @@
                   {/if}
                 </div>
               </td>
+              <td class="py-3 px-4">
+                <div class="flex items-center justify-center">
+                  <button
+                    type="button"
+                    disabled={!entry.run_uuid || inspectingRuns[entry.run_uuid]}
+                    class="px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 transition rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                    onclick={() => handleInspect(entry.run_uuid)}
+                  >
+                    {entry.run_uuid && inspectingRuns[entry.run_uuid]
+                      ? "Inspecting..."
+                      : "Inspect"}
+                  </button>
+                </div>
+              </td>
             </tr>
           {/each}
         {:else}
           <tr>
-            <td colspan="6" class="py-6 px-4 text-center text-gray-500 italic">
+            <td colspan="7" class="py-6 px-4 text-center text-gray-500 italic">
               Queue is currently empty.
             </td>
           </tr>

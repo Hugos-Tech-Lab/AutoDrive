@@ -362,6 +362,7 @@ msgid "Run UUID"
 msgstr ""
 
 #: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
 #: src/lib/components/LiveTimeTrials.svelte
 msgid "Actions"
@@ -684,4 +685,16 @@ msgstr ""
 
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
 msgid "Clone"
+msgstr ""
+
+#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
+msgid "Inspecting..."
+msgstr ""
+
+#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
+msgid "Inspect"
 msgstr ""

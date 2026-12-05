@@ -1,5 +1,6 @@
 <script lang="ts">
   import { endpointRoot } from "../../../../../endpoint";
+  import { inspectScript } from "./inspectScript";
   import type { AutoScriptMetadata } from "../../../../../../../auto-drive-edge/api/auto-drive-edge-protocol/ts/AutoScriptMetadata";
   import type { AutoScriptLifecycle } from "../../../../../../../auto-drive-edge/api/auto-drive-edge-protocol/ts/AutoScriptLifecycle";
 
@@ -8,6 +9,7 @@
   }
 
   let { driving = [] }: Props = $props();
+  let inspectingRuns = $state<Record<string, boolean>>({});
 
   function lifecycle_to_string(lifecycle: AutoScriptLifecycle): string {
     if (lifecycle === "NeverStarted") {
@@ -48,6 +50,16 @@
       }
     } catch (error) {
       console.error("Error executing cancel request:", error);
+    }
+  }
+
+  async function handleInspect(run_uuid: string | undefined) {
+    if (!run_uuid) return;
+    inspectingRuns[run_uuid] = true;
+    try {
+      await inspectScript(run_uuid);
+    } finally {
+      delete inspectingRuns[run_uuid];
     }
   }
 </script>
@@ -105,6 +117,16 @@
               </td>
               <td class="py-3 px-4">
                 <div class="flex items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    disabled={!entry.run_uuid || inspectingRuns[entry.run_uuid]}
+                    class="px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 transition rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                    onclick={() => handleInspect(entry.run_uuid)}
+                  >
+                    {entry.run_uuid && inspectingRuns[entry.run_uuid]
+                      ? "Inspecting..."
+                      : "Inspect"}
+                  </button>
                   <button
                     type="button"
                     class="px-3 py-1.5 text-xs font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-300 transition rounded"

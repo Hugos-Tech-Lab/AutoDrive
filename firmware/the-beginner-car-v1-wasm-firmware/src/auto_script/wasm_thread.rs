@@ -16,7 +16,7 @@ use crate::{
     the_beginner_car_hardware::TheBeginnerCarHardware,
     uptime_in_ms::uptime_in_ms,
 };
-use anyhow::{Result, anyhow};
+use anyhow::{Context, Result, anyhow};
 // use esp_idf_sys::xTaskGetTickCount;
 use log::{error, info};
 use the_beginner_car_spi_protocol::AutoScriptRunnerState;
@@ -93,9 +93,9 @@ impl WasmThread {
                         WasmThreadCommand::Run { data } => {
                             let ret = self.run(data, self.ct.clone());
                             if let Err(ret) = ret {
-                                self.state.store(AutoScriptRunnerState::Exited);
                                 error!("{:?}", ret);
                             }
+                            self.state.store(AutoScriptRunnerState::Exited);
 
                             (self.on_stopped_running)();
                         }
@@ -117,13 +117,11 @@ impl WasmThread {
 
         self.state
             .store(AutoScriptRunnerState::InstantiatingWasmModule);
-        // print_unallocated_memory();
-        let instance = Rc::new(
-            Instance::new(module.into(), 1024 * 16)
-                .map_err(|e| format!("failed to create instance: {}", e)) // TODO these should be more specific types for wasm and no unwrap AND CLEANUP TOO
-                .unwrap(), // TODO: Remove this unwrap.
-        );
-        // print_unallocated_memory();
+
+        let instance = Instance::new(module.into(), 1024 * 16)
+            .with_context(|| "failed to create instance".to_string())?;
+
+        let instance = Rc::new(instance);
         self.state
             .store(AutoScriptRunnerState::PreparingToRunWasmMain);
 
@@ -148,11 +146,9 @@ impl WasmThread {
 
         self.state.store(AutoScriptRunnerState::FindingWasmMain);
 
-        let main_function = Function::find_export_func(instance.clone(), "main").unwrap();
+        let main_function = Function::find_export_func(instance.clone(), "main")
+            .with_context(|| "failed to find function".to_string())?;
 
-        // TODO: here send response running
-
-        // sender.send(anyhow::Ok(())).unwrap();
         self.state.store(AutoScriptRunnerState::RunningWasmMain);
         let res = main_function.call(&vec![]);
         log::info!("{:?}", res);

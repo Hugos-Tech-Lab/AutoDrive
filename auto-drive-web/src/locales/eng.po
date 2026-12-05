@@ -220,7 +220,7 @@ msgstr "Algorithms"
 msgid "Time Trials"
 msgstr "Time Trials"
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
 #: src/lib/components/LiveTimeTrials.svelte
 msgid "Cancel"
 msgstr "Cancel"
@@ -334,8 +334,8 @@ msgstr "Front Right IR"
 msgid "Live Time Trials - On Now"
 msgstr "Live Time Trials - On Now"
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
 #: src/lib/components/LiveTimeTrials.svelte
 #: src/lib/components/LiveTimeTrials.svelte
@@ -343,8 +343,8 @@ msgstr "Live Time Trials - On Now"
 msgid "Upload Hash"
 msgstr "Upload Hash"
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
 #: src/lib/components/LiveTimeTrials.svelte
 #: src/lib/components/LiveTimeTrials.svelte
@@ -352,8 +352,8 @@ msgstr "Upload Hash"
 msgid "Run #"
 msgstr "Run #"
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
 #: src/lib/components/LiveTimeTrials.svelte
 #: src/lib/components/LiveTimeTrials.svelte
@@ -361,18 +361,18 @@ msgstr "Run #"
 msgid "Run UUID"
 msgstr "Run UUID"
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
 #: src/lib/components/LiveTimeTrials.svelte
 msgid "Actions"
 msgstr "Actions"
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
 #: src/lib/components/LiveTimeTrials.svelte
 msgid "Restart"
 msgstr "Restart"
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
 #: src/lib/components/LiveTimeTrials.svelte
 msgid "Queued Time"
 msgstr "Queued Time"
@@ -385,27 +385,27 @@ msgstr "Action"
 msgid "Skip The Queue"
 msgstr "Skip The Queue"
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
 #: src/lib/components/LiveTimeTrials.svelte
 msgid "<0/> In The Queue"
 msgstr "<0/> In The Queue"
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
 #: src/lib/components/LiveTimeTrials.svelte
 msgid "<0/> Driving"
 msgstr "<0/> Driving"
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
 #: src/lib/components/LiveTimeTrials.svelte
 msgid "No cars currently driving."
 msgstr "No cars currently driving."
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
 #: src/lib/components/LiveTimeTrials.svelte
 msgid "Queue is currently empty."
 msgstr "Queue is currently empty."
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
 #: src/lib/components/LiveTimeTrials.svelte
 #: src/lib/components/LiveTimeTrials.svelte
@@ -424,8 +424,8 @@ msgstr "Never"
 msgid "Last Refresh: {0}"
 msgstr "Last Refresh: {0}"
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
 #: src/lib/components/LiveTimeTrials.svelte
 #: src/lib/components/LiveTimeTrials.svelte
@@ -441,8 +441,8 @@ msgstr "No leaderboard yet."
 msgid "No algorithms yet."
 msgstr "No algorithms yet."
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
 #: src/lib/components/LiveTimeTrials.svelte
 #: src/lib/components/LiveTimeTrials.svelte
@@ -450,12 +450,12 @@ msgstr "No algorithms yet."
 msgid "Owner"
 msgstr "Owner"
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
 #: src/lib/components/LiveTimeTrials.svelte
 msgid "Script Start"
 msgstr "Script Start"
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
 #: src/lib/components/LiveTimeTrials.svelte
 #: src/lib/components/LiveTimeTrials.svelte
@@ -536,7 +536,7 @@ msgstr "Scripts"
 msgid "The STATE of the MCUs controlling <0/>"
 msgstr "The STATE of the MCUs controlling <0/>"
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
 #: src/lib/components/Dashboard/Vehicles/LiveVehiclesSubmenu.svelte
 msgid "Retrying..."
 msgstr "Retrying..."
@@ -575,75 +575,75 @@ msgstr "Live"
 #~ msgid "StoppedByScriptEnd"
 #~ msgstr "StoppedByScriptEnd"
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
 msgid "Failed to start script on car"
 msgstr "Failed to start script on car"
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
 msgid "Network error starting script"
 msgstr "Network error starting script"
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
 msgid "Run on Car"
 msgstr "Run on Car"
 
 #. 0: plate
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
 msgid "{0} is currently driving"
 msgstr "{0} is currently driving"
 
 #. 0: plate
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
 msgid "Run on {0}"
 msgstr "Run on {0}"
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
 msgid "Starting..."
 msgstr "Starting..."
 
 #. 0: plate
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
 msgid "Run {0}"
 msgstr "Run {0}"
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
 msgid "Lifecycle"
 msgstr "Lifecycle"
 
 #: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
 msgid "NeverStarted"
 msgstr "NeverStarted"
 
 #: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
 msgid "Active"
 msgstr "Active"
 
 #: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
 msgid "Stopped"
 msgstr "Stopped"
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
 msgid "Never started"
 msgstr "Never started"
 
 #. 0: lifecycle.Active
 #. 0: lifecycle.Active
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
 msgid "Active ({0})"
 msgstr "Active ({0})"
 
 #. 0: lifecycle.Stopped
 #. 0: lifecycle.Stopped
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
 msgid "Stopped ({0})"
 msgstr "Stopped ({0})"
@@ -666,15 +666,15 @@ msgstr "Autodrive Playground"
 #~ msgid "Press 'Run' to start a program."
 #~ msgstr "Press 'Run' to start a program."
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
 msgid "Loading cars..."
 msgstr "Loading cars..."
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
 msgid "Failed to load cars. Retry"
 msgstr "Failed to load cars. Retry"
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
 msgid "No cars available"
 msgstr "No cars available"
 

@@ -29,6 +29,7 @@
     "vite": "8.2.0"
   },
   "dependencies": {
+    "auto-drive-editor": "0.0.1",
     "@supabase/supabase-js": "^2.112.4",
     "@tailwindcss/vite": "^4.3.3",
     "@wuchale/svelte": "0.20.7",

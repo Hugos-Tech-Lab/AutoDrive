@@ -3,6 +3,5 @@
 *.o
 **/.embuild
 **/target
-!auto-drive-editor/public/*.wasm
-auto-drive-editor/dist
-auto-drive-editor/node_modules
+**/node_modules
+**/dist

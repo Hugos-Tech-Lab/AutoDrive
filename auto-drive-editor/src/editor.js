@@ -44,8 +44,8 @@ class EditorConsole {
       if (!this.consoleDragger.hasPointerCapture(event.pointerId))
         return;
 
-      const leftRatio = (event.clientX - this.draggingDelta) / document.body.clientWidth * 100;
-      const rightRatio = (event.clientX - this.draggingDelta + this.consoleDragger.clientWidth) / document.body.clientWidth * 100;
+      const leftRatio = ((event.clientX - this.draggingDelta) / document.body.clientWidth) * 100;
+      const rightRatio = ((event.clientX - this.draggingDelta + this.consoleDragger.clientWidth) / document.body.clientWidth) * 100;
 
       if (leftRatio < 10 || rightRatio > 90)
         return;
@@ -54,7 +54,7 @@ class EditorConsole {
       this.consoleRightPanel.style.width = (100 - rightRatio) + "%";
     });
 
-    this.consoleDragger.addEventListener("pointerup", () => {
+    this.consoleDragger.addEventListener("pointerup", (event) => {
       this.consoleDragger.releasePointerCapture(event.pointerId);
     });
   }
@@ -70,7 +70,7 @@ class EditorConsole {
     }
 
     const bytecode = Module.HEAPU8.slice(data, data + size);
-    WebAssembly.compile(bytecode).then(); 
+    WebAssembly.compile(bytecode).then();
 
     Module._free(data);
     Module._free(sourceMap);
@@ -169,8 +169,7 @@ class EditorConsole {
 
     try {
       this.editor.compile(true);
-    }
-    catch (error) {
+    } catch (error) {
       this.clear();
       this.error("Internal compiler error:\n\n" + this.stderr + error.stack);
       this.stderr = "";
@@ -306,9 +305,9 @@ class EditorTabs {
       tabElement.onclick = () => this.selectTab(index);
       tabElement.className = "editor-tab";
       tabElement.innerHTML = `
-                <div class="editor-tab-icon">CY</div>
-                ${tab.name}
-            `;
+        <div class="editor-tab-icon">CY</div>
+        ${tab.name}
+      `;
 
       if (this.tabIndex == index) {
         const removeTabElement = document.createElement("div");
@@ -318,11 +317,11 @@ class EditorTabs {
         };
         removeTabElement.className = "editor-tab-delete";
         removeTabElement.innerHTML = `
-                    <svg class="editor-tab-delete" xmlns="http://www.w3.org/2000/svg" fill="#fff" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" x="0px" y="0px" 
-                        viewBox="0 0 357 357" xml:space="preserve">
-                        <polygon points="357,35.7 321.3,0 178.5,142.8 35.7,0 0,35.7 142.8,178.5 0,321.3 35.7,357 178.5,214.2 321.3,357 357,321.3 214.2,178.5 "/>     
-                    </svg>
-                `;
+          <svg class="editor-tab-delete" xmlns="http://www.w3.org/2000/svg" fill="#fff" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" x="0px" y="0px" 
+            viewBox="0 0 357 357" xml:space="preserve">
+            <polygon points="357,35.7 321.3,0 178.5,142.8 35.7,0 0,35.7 142.8,178.5 0,321.3 35.7,357 178.5,214.2 321.3,357 357,321.3 214.2,178.5 "/>     
+          </svg>
+        `;
 
         tabElement.className += " editor-tab-active";
         tabElement.appendChild(removeTabElement);
@@ -402,30 +401,36 @@ class EditorTabs {
   }
 }
 
+let cythLanguageRegistered = false;
+let definitionProviderRegistered = false;
+
 class Editor {
   constructor() {
-    monaco.languages.register({ id: "cyth" });
-    monaco.editor.defineTheme("cyth", {
-      base: "vs-dark",
-      inherit: true,
-      rules: [
-        { token: "keyword", foreground: "f7a8ff" },
-        { token: "types", foreground: "00c4ff" },
-        { token: "identifier", foreground: "9cdcfe" },
-        { token: "number", foreground: "adfd84" },
-        { token: "function", foreground: "fde3a1" },
-        { token: "comment", foreground: "00af1b" },
-        { token: "operator", foreground: "c0c0c0" },
-        { token: "class", foreground: "92ffc7" },
-        { token: "default", foreground: "909090" },
-        { token: "string.escape", foreground: "f9c684" },
-      ],
-      colors: {
-        "editor.background": "#000000",
-        "editorLineNumber.foreground": "#858585",
-        "scrollbar.shadow": "#00000000",
-      },
-    });
+    if (!cythLanguageRegistered) {
+      cythLanguageRegistered = true;
+      monaco.languages.register({ id: "cyth" });
+      monaco.editor.defineTheme("cyth", {
+        base: "vs-dark",
+        inherit: true,
+        rules: [
+          { token: "keyword", foreground: "f7a8ff" },
+          { token: "types", foreground: "00c4ff" },
+          { token: "identifier", foreground: "9cdcfe" },
+          { token: "number", foreground: "adfd84" },
+          { token: "function", foreground: "fde3a1" },
+          { token: "comment", foreground: "00af1b" },
+          { token: "operator", foreground: "c0c0c0" },
+          { token: "class", foreground: "92ffc7" },
+          { token: "default", foreground: "909090" },
+          { token: "string.escape", foreground: "f9c684" },
+        ],
+        colors: {
+          "editor.background": "#000000",
+          "editorLineNumber.foreground": "#858585",
+          "scrollbar.shadow": "#00000000",
+        },
+      });
+    }
 
     this.errors = [];
     this.links = [];
@@ -435,6 +440,11 @@ class Editor {
     this.model = monaco.editor.createModel("", "cyth");
     this.editorDeltaDecorationsList = [];
     this.editorElement = document.getElementById("editor");
+
+    if (!this.editorElement) {
+      throw new Error("Editor container '#editor' was not found in the DOM.");
+    }
+
     this.editor = monaco.editor.create(this.editorElement, {
       theme: "cyth",
       lineNumbers: "on",
@@ -449,11 +459,16 @@ class Editor {
 
     this.editor.addCommand(
       monaco.KeyMod.CtrlCmd | monaco.KeyCode.KEY_S,
-      () => { }
+      () => {}
     );
 
     this.editorTabs = new EditorTabs(this);
     this.editorTabs.load();
+  }
+
+  dispose() {
+    this.editor?.dispose();
+    this.model?.dispose();
   }
 
   init() {
@@ -648,22 +663,25 @@ class Editor {
       },
     });
 
-    monaco.languages.registerDefinitionProvider("cyth", {
-      provideDefinition: (model, position) => {
-        const link = this.findLinkAt(position, false);
-        if (link) {
-          return {
-            uri: model.uri,
-            range: new monaco.Range(
-              link.defLineNumber,
-              link.defColumn,
-              link.defLineNumber,
-              link.defColumn
-            )
+    if (!definitionProviderRegistered) {
+      definitionProviderRegistered = true;
+      monaco.languages.registerDefinitionProvider("cyth", {
+        provideDefinition: (model, position) => {
+          const link = window.Module?.editor?.findLinkAt(position, false);
+          if (link) {
+            return {
+              uri: model.uri,
+              range: new monaco.Range(
+                link.defLineNumber,
+                link.defColumn,
+                link.defLineNumber,
+                link.defColumn
+              )
+            };
           }
         }
-      }
-    });
+      });
+    }
 
     this.editorConsole = new EditorConsole(this.model, this.editorTabs, this);
     this.editor.onDidChangeModelContent(() => this.onInput());
@@ -787,8 +805,7 @@ class Editor {
 
     try {
       this.compile(false);
-    }
-    catch (error) {
+    } catch (error) {
       this.errors.push({
         startLineNumber: 0,
         startColumn: 0,
@@ -816,4 +833,10 @@ class Editor {
   }
 }
 
-window.Module.editor = new Editor();
+export function setupEditor() {
+  if (window.Module?.editor?.dispose) {
+    window.Module.editor.dispose();
+  }
+  window.Module.editor = new Editor();
+  return window.Module.editor;
+}

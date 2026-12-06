@@ -654,9 +654,8 @@ msgstr ""
 msgid "Editor"
 msgstr ""
 
-#: src/lib/components/Dashboard/Scripts/Editor.svelte
-msgid "Autodrive Playground"
-msgstr ""
+#~ msgid "Autodrive Playground"
+#~ msgstr ""
 
 #~ msgid "Add tab"
 #~ msgstr ""

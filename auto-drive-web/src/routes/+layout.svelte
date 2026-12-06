@@ -26,24 +26,37 @@
     font-weight: bold;
   }
 
-	:global(body) {
-		margin: 0;
-	}
+  :global(body) {
+    margin: 0;
+  }
 
-	:global(section) {
-		min-height: 100vh;
-		box-sizing: border-box;
-		border-bottom: 10px solid rgb(0, 0, 0);
-		position: relative;
-	}
+  :global(section) {
+    min-height: 100vh;
+    box-sizing: border-box;
+    border-bottom: 10px solid rgb(0, 0, 0);
+    position: relative;
+  }
 
-	:global(.main) {
+  /* :global(section)::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+
+    top: 0rem;
+    bottom: 2rem;
+    left: 10rem;
+    right: 10rem;
+
+    background: rgba(214, 214, 214, 0.856);
+  } */
+
+  :global(.main) {
     /* border: 1px solid rgb(0, 36, 156); */
-	}
+  }
 
-	:global(form) {
+  :global(form) {
     border: 1px solid rgb(0, 36, 156);
-	}
+  }
 
   :global(.section-inner) {
     margin: 0 auto;

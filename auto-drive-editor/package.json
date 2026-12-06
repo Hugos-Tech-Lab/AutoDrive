@@ -1,10 +1,12 @@
 {
-  "name": "editor",
-  "version": "1.0.0",
+  "name": "auto-drive-editor",
+  "version": "0.0.1",
   "description": "",
   "license": "ISC",
   "author": "",
+  "type": "module",
   "main": "src/index.js",
+  "types": "src/index.d.ts",
   "scripts": {
     "clean": "rm -rf dist",
     "build": "npm run clean && rollup -c --environment BUILD:production",

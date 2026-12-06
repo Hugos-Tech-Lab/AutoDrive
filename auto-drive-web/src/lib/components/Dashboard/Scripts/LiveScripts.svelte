@@ -148,7 +148,7 @@
 </script>
 
 <svelte:head>
-  <title>Hardware Telemetry</title>
+  <title>Scripts</title>
 </svelte:head>
 
 <div class="flex items-center justify-between mb-4">

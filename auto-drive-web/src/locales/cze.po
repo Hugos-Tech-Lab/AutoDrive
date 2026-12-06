@@ -10,7 +10,7 @@ msgstr ""
 #: src/lib/components/Header.svelte
 #, url:main
 msgid "/"
-msgstr "/"
+msgstr ""
 
 #. /dashboard
 #. /dashboard
@@ -30,37 +30,37 @@ msgstr "/"
 #: src/lib/components/UserAccountButton.svelte
 #, url:main
 msgid "/**"
-msgstr "/**"
+msgstr ""
 
 #: src/lib/components/Logo.svelte
 #: src/routes/[locale]/location/+page.svelte
 msgid "Hugo's Tech Lab"
-msgstr "Hugo's Tech Lab"
+msgstr ""
 
 #: src/lib/components/Translations.svelte
 msgid "ENG"
-msgstr "ENG"
+msgstr ""
 
 #: src/ThemeButton.svelte
 msgid "Light"
-msgstr "Light"
+msgstr ""
 
 #: src/ThemeButton.svelte
 msgid "Dark"
-msgstr "Dark"
+msgstr ""
 
 #: src/routes/+error.svelte
 #: src/routes/not-found/+page.svelte
 msgid "Not found"
-msgstr "Nenalezeno"
+msgstr ""
 
 #: src/lib/components/Translations.svelte
 msgid "CZE"
-msgstr "CZE"
+msgstr ""
 
 #: src/lib/components/Translations.svelte
 msgid "UKR"
-msgstr "UKR"
+msgstr ""
 
 #: src/lib/components/SignIn.svelte
 msgid "Sign in"
@@ -291,7 +291,6 @@ msgstr ""
 msgid "Reconnecting..."
 msgstr ""
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
 #: src/lib/components/LiveTimeTrials.svelte
 #: src/lib/components/hardware/HardwareTelemetry.svelte
 msgid "Hardware Telemetry"
@@ -530,6 +529,7 @@ msgstr ""
 
 #: src/lib/components/Dashboard/Dashboard.svelte
 #: src/lib/components/Dashboard/Dashboard.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
 msgid "Scripts"
 msgstr ""
 
@@ -649,11 +649,12 @@ msgstr ""
 msgid "Stopped ({0})"
 msgstr ""
 
-#: src/lib/components/Dashboard/Scripts/Scripts.svelte
-#: src/lib/components/Dashboard/Scripts/Scripts.svelte
+#: src/lib/components/Dashboard/Dashboard.svelte
+#: src/lib/components/Dashboard/Dashboard.svelte
 msgid "Editor"
 msgstr ""
 
+#: src/lib/components/Dashboard/Editor/Editor.svelte
 #: src/lib/components/Dashboard/Scripts/Editor.svelte
 msgid "Autodrive Playground"
 msgstr ""
@@ -698,3 +699,54 @@ msgstr ""
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
 msgid "Inspect"
 msgstr ""
+
+#~ msgid "Hi <0><0><0><0>Dashboard</0> <1/></0> <1/></0> <1/></0>"
+#~ msgstr ""
+
+#~ msgid "Hi <0><0><0>Dashboard</0> <1/></0> <1/></0> <1/>"
+#~ msgstr ""
+
+#~ msgid "Hiasdasssssssssssssss <0><0><0>Dashboard</0> <1/></0> <1/></0> <1/>"
+#~ msgstr ""
+
+#~ msgid "Hiasdasssssssssssssss <0><0>Dashboard</0> <1/></0> <1/>"
+#~ msgstr ""
+
+#~ msgid "Hiasdasssssssssssssss <0>Dashboard</0> <1/>"
+#~ msgstr ""
+
+#~ msgid "<0>Dashboard</0> Hiasdasssssssssssssss <1/>"
+#~ msgstr ""
+
+#~ msgid "Hiasdasssssssssssssss <0><0><0><0>Dashboard</0> <1/></0> <1/></0> <1/></0>"
+#~ msgstr ""
+
+#~ msgid "Play"
+#~ msgstr ""
+
+#~ msgid "Build"
+#~ msgstr ""
+
+#~ msgid "Live Scripts"
+#~ msgstr ""
+
+#~ msgid "Hello World"
+#~ msgstr ""
+
+#~ msgid "Move Forward"
+#~ msgstr ""
+
+#: src/lib/components/Dashboard/Editor/EditorView.svelte
+msgid "Forward"
+msgstr ""
+
+#: src/lib/components/Dashboard/Editor/EditorView.svelte
+#: src/lib/components/Dashboard/Editor/EditorView.svelte
+msgid "Hi World"
+msgstr ""
+
+#~ msgid "Discover"
+#~ msgstr ""
+
+#~ msgid "Experiment"
+#~ msgstr ""

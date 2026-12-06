@@ -4,6 +4,7 @@
   import TimeTrials from "./TimeTrials/TimeTrials.svelte";
   import Vehicles from "./Vehicles/Vehicles.svelte";
   import Scripts from "./Scripts/Scripts.svelte";
+  import EditorView from "./Editor/EditorView.svelte";
 
   interface Props {
     session: AuthState;
@@ -11,10 +12,10 @@
 
   let { session }: Props = $props();
   let userName = $state<string | undefined>();
-  type View = "Time Trials" | "Scripts" | "Vehicles";
+  type View = "Time Trials" | "Editor" | "Scripts" | "Vehicles";
   let selectedView = $state<View>("Time Trials");
 
-  const views: View[] = ["Time Trials", "Scripts", "Vehicles"];
+  const views: View[] = ["Time Trials", "Editor", "Scripts", "Vehicles"];
 </script>
 
 <div class="px-4 pt-4 flex items-start gap-8">
@@ -41,6 +42,10 @@
 
 {#if selectedView === "Time Trials"}
   <TimeTrials />
+{/if}
+
+{#if selectedView === "Editor"}
+  <EditorView />
 {/if}
 
 {#if selectedView === "Scripts"}

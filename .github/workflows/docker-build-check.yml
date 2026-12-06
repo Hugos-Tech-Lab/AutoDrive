@@ -34,7 +34,7 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}
           tags: |
-            type=pr,pattern={{number}}
+            type=ref,event=pr
             type=sha,format=short
 
       - name: Build Docker image

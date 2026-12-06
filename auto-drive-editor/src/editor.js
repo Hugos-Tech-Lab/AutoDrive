@@ -70,6 +70,7 @@ class EditorConsole {
     }
 
     const bytecode = Module.HEAPU8.slice(data, data + size);
+    WebAssembly.compile(bytecode).then(); 
 
     Module._free(data);
     Module._free(sourceMap);

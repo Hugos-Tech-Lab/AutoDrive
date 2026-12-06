@@ -1,12 +1,13 @@
-use std::{fmt::Write};
+
+use std::fmt::Write;
+
 use syn::{
-    Attribute, Ident, Item, ItemMacro, Result, Token, Type,
+    Ident, Item, ItemMacro, Result, Token, Type,
     parse::{Parse, ParseStream, Parser},
     punctuated::Punctuated,
 };
 
 struct ApiFunction {
-    attrs: Vec<Attribute>,
     name: Ident,
     args: Vec<(Ident, Type)>,
     return_type: Option<Type>,
@@ -14,8 +15,6 @@ struct ApiFunction {
 
 impl Parse for ApiFunction {
     fn parse(input: ParseStream) -> Result<Self> {
-        let attrs = input.call(Attribute::parse_outer)?;
-
         input.parse::<Token![fn]>()?;
         let name: Ident = input.parse()?;
 
@@ -42,7 +41,6 @@ impl Parse for ApiFunction {
         };
 
         Ok(Self {
-            attrs,
             name,
             args,
             return_type,
@@ -79,13 +77,54 @@ fn rust_type_to_c(ty: &Type) -> Result<&'static str> {
     }
 }
 
+fn rust_type_to_js_signature(ty: &Type) -> Result<&'static str> {
+    let c_type = rust_type_to_c(ty)?;
+
+    match c_type {
+        "uint8_t" => Ok("unsigned char"),
+        "int8_t" => Ok("char"),
+        "uint16_t" => Ok("unsigned short"),
+        "int16_t" => Ok("short"),
+        "uint32_t" => Ok("unsigned int"),
+        "int32_t" => Ok("int"),
+        "uint64_t" => Ok("unsigned long long"),
+        "int64_t" => Ok("long long"),
+        "float" => Ok("float"),
+        "double" => Ok("double"),
+        _ => Err(syn::Error::new_spanned(
+            ty,
+            "Unsupported JavaScript signature type",
+        )),
+    }
+}
+
+fn to_camel_case(name: &str) -> String {
+    let mut result = String::new();
+    let mut uppercase_next = false;
+
+    for (i, ch) in name.chars().enumerate() {
+        if ch == '_' || ch == '-' {
+            uppercase_next = true;
+        } else if i == 0 {
+            result.push(ch.to_ascii_lowercase());
+        } else if uppercase_next {
+            result.push(ch.to_ascii_uppercase());
+            uppercase_next = false;
+        } else {
+            result.push(ch);
+        }
+    }
+
+    result
+}
+
 fn extract_functions(mac: &ItemMacro) -> Result<Vec<ApiFunction>> {
     let parser = Punctuated::<ApiFunction, Token![;]>::parse_terminated;
 
     Ok(parser.parse2(mac.mac.tokens.clone())?.into_iter().collect())
 }
 
-fn generate_header(syntax: &syn::File) -> Result<String> {
+fn generate_host_functions(syntax: &syn::File) -> Result<String> {
     let api_macro = syntax.items.iter().find_map(|item| {
         if let Item::Macro(ItemMacro { mac, .. }) = item {
             if mac.path.is_ident("define_wasm_api") {
@@ -107,49 +146,14 @@ fn generate_header(syntax: &syn::File) -> Result<String> {
 
     let mut output = String::new();
 
-    writeln!(output, "#ifndef THE_BEGINNER_H").unwrap();
-    writeln!(output, "#define THE_BEGINNER_H\n").unwrap();
-
-    writeln!(output, "#include <stdint.h>\n").unwrap();
-
-    writeln!(output, "#ifdef __cplusplus").unwrap();
-    writeln!(output, "extern \"C\" {{").unwrap();
-    writeln!(output, "#endif\n").unwrap();
-
-    writeln!(
-        output,
-        "// ---------------------------------------------------------"
-    )
-    .unwrap();
-    writeln!(
-        output,
-        "// FFI Imports (Mapped to the \"host\" module in WebAssembly)"
-    )
-    .unwrap();
-    writeln!(
-        output,
-        "// ---------------------------------------------------------\n"
-    )
-    .unwrap();
+    writeln!(output, "export const HOST_FUNCTIONS = [").unwrap();
 
     for function in functions {
-        // Preserve Rust documentation comments.
-        for attr in &function.attrs {
-            if attr.path().is_ident("doc") {
-                if let syn::Meta::NameValue(meta) = &attr.meta {
-                    if let syn::Expr::Lit(expr) = &meta.value {
-                        if let syn::Lit::Str(doc) = &expr.lit {
-                            writeln!(output, "/** {} */", doc.value().trim()).unwrap();
-                        }
-                    }
-                }
-            }
-        }
-
         let name = function.name.to_string();
+        let signature_name = to_camel_case(&name);
 
         let return_type = match &function.return_type {
-            Some(ty) => rust_type_to_c(ty)?,
+            Some(ty) => rust_type_to_js_signature(ty)?,
             None => "void",
         };
 
@@ -157,13 +161,13 @@ fn generate_header(syntax: &syn::File) -> Result<String> {
             .args
             .iter()
             .map(|(arg_name, ty)| {
-                let c_type = if name == "print" && arg_name == "ptr" {
-                    "const char *"
+                let arg_type = if name == "print" && arg_name == "ptr" {
+                    "char"
                 } else {
-                    rust_type_to_c(ty)?
+                    rust_type_to_js_signature(ty)?
                 };
 
-                Ok(format!("{c_type} {arg_name}"))
+                Ok(format!("{arg_type} {arg_name}"))
             })
             .collect::<Result<Vec<_>>>()?;
 
@@ -173,20 +177,16 @@ fn generate_header(syntax: &syn::File) -> Result<String> {
             args.join(", ")
         };
 
+        let signature = format!("{return_type} {signature_name}({args})");
+
         writeln!(
             output,
-            "__attribute__((import_module(\"host\"), import_name(\"{name}\")))"
+            "  {{ signature: \"{signature}\", importName: \"{name}\" }},"
         )
         .unwrap();
-
-        writeln!(output, "extern {return_type} {name}({args});\n").unwrap();
     }
 
-    writeln!(output, "#ifdef __cplusplus").unwrap();
-    writeln!(output, "}}").unwrap();
-    writeln!(output, "#endif\n").unwrap();
-
-    writeln!(output, "#endif // THE_BEGINNER_H").unwrap();
+    writeln!(output, "];").unwrap();
 
     Ok(output)
 }
@@ -195,28 +195,32 @@ fn main() {
     let api_path = "src/lib.rs";
     println!("cargo:rerun-if-changed={api_path}");
 
-    let source = std::fs::read_to_string(api_path).expect("Failed to read API definition");
-    let syntax = syn::parse_file(&source).expect("Failed to parse API definition");
-    let header = generate_header(&syntax).expect("Failed to generate C header");
+    let source = std::fs::read_to_string(api_path)
+        .expect("Failed to read API definition");
+
+    let syntax = syn::parse_file(&source)
+        .expect("Failed to parse API definition");
+
+    let host_functions = generate_host_functions(&syntax)
+        .expect("Failed to generate host functions");
 
     let manifest_dir = std::env::var("CARGO_MANIFEST_DIR").unwrap();
 
-    let target_dir = std::path::Path::new(&manifest_dir).join("../../../../auto-drive-sdk-c");
+    let target_dir = std::path::Path::new(&manifest_dir)
+        .join("../../../../auto-drive-editor");
 
-    let output_path = target_dir.join("the_beginner_car_wasm_protocol.h");
-    let mut file = std::fs::OpenOptions::new()
-        .write(true)
-        .truncate(true)
-        .open(&output_path)
+    let output_path = target_dir.join("host_functions.js");
+
+    std::fs::write(&output_path, host_functions)
         .unwrap_or_else(|e| {
             panic!(
-                "Failed to open existing C header at {}: {e}. If this project was moved, this logic needs to be reconsolidated!",
+                "Failed to write host functions to {}: {e}",
                 output_path.display()
             )
         });
 
-    std::io::Write::write_all(&mut file, header.as_bytes())
-        .expect("Failed to write C header");
-
-    println!("cargo:info=Generated C header: {}", output_path.display());
+    println!(
+        "cargo:info=Generated host functions: {}",
+        output_path.display()
+    );
 }

@@ -1,11 +1,11 @@
-FROM node:26-alpine AS build
+FROM node:26-slim AS build
 
 WORKDIR /workspace
 
 COPY package*.json ./
 COPY auto-drive-web/package.json ./auto-drive-web/
 
-RUN npm ci && npm install --no-save @rolldown/binding-linux-x64-musl
+RUN npm ci
 
 COPY auto-drive-web ./auto-drive-web
 

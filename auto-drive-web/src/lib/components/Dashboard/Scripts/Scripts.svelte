@@ -8,6 +8,20 @@
   const sideOptions: SideOption[] = ["Live", "Editor"];
 </script>
 
+<aside class="flex flex-col shrink-0">
+  {#each sideOptions as sideOption}
+    <button
+      type="button"
+      class="button block"
+      class:selected={selectedSideOption === sideOption}
+      aria-pressed={selectedSideOption === sideOption}
+      onclick={() => (selectedSideOption = sideOption)}
+    >
+      {sideOption}
+    </button>
+  {/each}
+</aside>
+<!-- 
 <div class="side-options-container">
   {#each sideOptions as sideOption}
     <button
@@ -20,7 +34,7 @@
       {sideOption}
     </button>
   {/each}
-</div>
+</div> -->
 
 <div class="min-w-0 flex-1 p-4">
   {#if selectedSideOption === "Live"}

@@ -161,7 +161,6 @@ msgstr "Loading..."
 msgid "Create account"
 msgstr "Create account"
 
-#: src/lib/components/Dashboard/Dashboard.svelte
 #: src/routes/[locale]/create-account/+page.svelte
 #: src/routes/[locale]/profile/+page.svelte
 #: src/routes/[locale]/sign-in/+page.svelte
@@ -698,3 +697,24 @@ msgstr "Inspecting..."
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
 msgid "Inspect"
 msgstr "Inspect"
+
+#~ msgid "Hi <0><0><0><0>Dashboard</0> <1/></0> <1/></0> <1/></0>"
+#~ msgstr "Hi <0><0><0><0>Dashboard</0> <1/></0> <1/></0> <1/></0>"
+
+#~ msgid "Hi <0><0><0>Dashboard</0> <1/></0> <1/></0> <1/>"
+#~ msgstr "Hi <0><0><0>Dashboard</0> <1/></0> <1/></0> <1/>"
+
+#~ msgid "Hiasdasssssssssssssss <0><0><0>Dashboard</0> <1/></0> <1/></0> <1/>"
+#~ msgstr "Hiasdasssssssssssssss <0><0><0>Dashboard</0> <1/></0> <1/></0> <1/>"
+
+#~ msgid "Hiasdasssssssssssssss <0><0>Dashboard</0> <1/></0> <1/>"
+#~ msgstr "Hiasdasssssssssssssss <0><0>Dashboard</0> <1/></0> <1/>"
+
+#~ msgid "Hiasdasssssssssssssss <0>Dashboard</0> <1/>"
+#~ msgstr "Hiasdasssssssssssssss <0>Dashboard</0> <1/>"
+
+#~ msgid "<0>Dashboard</0> Hiasdasssssssssssssss <1/>"
+#~ msgstr "<0>Dashboard</0> Hiasdasssssssssssssss <1/>"
+
+#~ msgid "Hiasdasssssssssssssss <0><0><0><0>Dashboard</0> <1/></0> <1/></0> <1/></0>"
+#~ msgstr "Hiasdasssssssssssssss <0><0><0><0>Dashboard</0> <1/></0> <1/></0> <1/></0>"

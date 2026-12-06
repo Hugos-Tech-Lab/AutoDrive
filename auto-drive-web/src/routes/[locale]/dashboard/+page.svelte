@@ -16,10 +16,10 @@
 
 <Header locale={data.locale as Locale} />
 
-<section>
-  <div class="section-inner main relative">
-    <Dashboard session={auth.current} />
-  </div>
-</section>
+<Dashboard session={auth.current} />
+
+<!-- <section>
+  <div class="section-inner main relative"></div>
+</section> -->
 
 <Footer />

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import logo from './../../assets/hugos-tech-lab.svg';
+  import logo from "./../../assets/hugos-tech-lab.svg";
   let {} = $props();
 </script>
 

@@ -291,7 +291,6 @@ msgstr "Disconnected"
 msgid "Reconnecting..."
 msgstr "Reconnecting..."
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
 #: src/lib/components/LiveTimeTrials.svelte
 #: src/lib/components/hardware/HardwareTelemetry.svelte
 msgid "Hardware Telemetry"
@@ -530,6 +529,7 @@ msgstr "<0>WASM MCU</0> Uptime: 00:00:00. Firmware: #abcde."
 
 #: src/lib/components/Dashboard/Dashboard.svelte
 #: src/lib/components/Dashboard/Dashboard.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
 msgid "Scripts"
 msgstr "Scripts"
 
@@ -649,11 +649,12 @@ msgstr "Active ({0})"
 msgid "Stopped ({0})"
 msgstr "Stopped ({0})"
 
-#: src/lib/components/Dashboard/Scripts/Scripts.svelte
-#: src/lib/components/Dashboard/Scripts/Scripts.svelte
+#: src/lib/components/Dashboard/Dashboard.svelte
+#: src/lib/components/Dashboard/Dashboard.svelte
 msgid "Editor"
 msgstr "Editor"
 
+#: src/lib/components/Dashboard/Editor/Editor.svelte
 #: src/lib/components/Dashboard/Scripts/Editor.svelte
 msgid "Autodrive Playground"
 msgstr "Autodrive Playground"
@@ -698,3 +699,54 @@ msgstr "Inspecting..."
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
 msgid "Inspect"
 msgstr "Inspect"
+
+#~ msgid "Hi <0><0><0><0>Dashboard</0> <1/></0> <1/></0> <1/></0>"
+#~ msgstr "Hi <0><0><0><0>Dashboard</0> <1/></0> <1/></0> <1/></0>"
+
+#~ msgid "Hi <0><0><0>Dashboard</0> <1/></0> <1/></0> <1/>"
+#~ msgstr "Hi <0><0><0>Dashboard</0> <1/></0> <1/></0> <1/>"
+
+#~ msgid "Hiasdasssssssssssssss <0><0><0>Dashboard</0> <1/></0> <1/></0> <1/>"
+#~ msgstr "Hiasdasssssssssssssss <0><0><0>Dashboard</0> <1/></0> <1/></0> <1/>"
+
+#~ msgid "Hiasdasssssssssssssss <0><0>Dashboard</0> <1/></0> <1/>"
+#~ msgstr "Hiasdasssssssssssssss <0><0>Dashboard</0> <1/></0> <1/>"
+
+#~ msgid "Hiasdasssssssssssssss <0>Dashboard</0> <1/>"
+#~ msgstr "Hiasdasssssssssssssss <0>Dashboard</0> <1/>"
+
+#~ msgid "<0>Dashboard</0> Hiasdasssssssssssssss <1/>"
+#~ msgstr "<0>Dashboard</0> Hiasdasssssssssssssss <1/>"
+
+#~ msgid "Hiasdasssssssssssssss <0><0><0><0>Dashboard</0> <1/></0> <1/></0> <1/></0>"
+#~ msgstr "Hiasdasssssssssssssss <0><0><0><0>Dashboard</0> <1/></0> <1/></0> <1/></0>"
+
+#~ msgid "Play"
+#~ msgstr "Play"
+
+#~ msgid "Build"
+#~ msgstr "Build"
+
+#~ msgid "Live Scripts"
+#~ msgstr "Live Scripts"
+
+#~ msgid "Hello World"
+#~ msgstr "Hello World"
+
+#~ msgid "Move Forward"
+#~ msgstr "Move Forward"
+
+#: src/lib/components/Dashboard/Editor/EditorView.svelte
+msgid "Forward"
+msgstr "Forward"
+
+#: src/lib/components/Dashboard/Editor/EditorView.svelte
+#: src/lib/components/Dashboard/Editor/EditorView.svelte
+msgid "Hi World"
+msgstr "Hi World"
+
+#~ msgid "Discover"
+#~ msgstr "Discover"
+
+#~ msgid "Experiment"
+#~ msgstr "Experiment"

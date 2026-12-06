@@ -1,20 +1,21 @@
 FROM node:26-alpine AS build
 
 WORKDIR /workspace
-COPY auto-drive-web .
 
-# Copy dependency manifests first for Docker layer caching
 COPY package*.json ./
+COPY auto-drive-web/package.json ./auto-drive-web/
 
 RUN npm ci
 
-RUN npm run build
+COPY auto-drive-web ./auto-drive-web
+
+RUN npm run build --workspace=auto-drive-web
+
 
 FROM nginx:alpine AS production
 
-# Copy compiled static assets (e.g. dist/ or build/) to Nginx HTML root
-COPY --from=build /workspace/dist /usr/share/nginx/html
-COPY --from=build /workspace/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /workspace/auto-drive-web/dist /usr/share/nginx/html
+COPY --from=build /workspace/auto-drive-web/nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80
 

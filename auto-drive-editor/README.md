@@ -1,3 +1,6 @@
 # The online editor 
 
-Powered by Cyth
+`npm i`
+`npm run clean`
+`npm run serve`
+`npm run build`

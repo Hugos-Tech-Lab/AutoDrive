@@ -1,4 +1,4 @@
-name: PR Build Check
+name: Deploy auto-drive-editor (check)
 
 on:
   pull_request:

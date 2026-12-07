@@ -1,5 +1,5 @@
 use std::sync::{
-    Arc,
+    Arc, Mutex,
     atomic::{AtomicU32, Ordering},
 };
 
@@ -11,6 +11,7 @@ use crate::{
     the_beginner_car_hardware::{
         ir_sensor_array::IrSensorArray, kalman_filter::KalmanFilter, wheel::Wheel,
     },
+    user_storage::UserStorage,
 };
 
 pub mod ir_sensor_array;
@@ -40,6 +41,7 @@ pub struct TheBeginnerCarHardware {
     // led_right: Led,
     battery_voltage: AtomicU32,
     hardware_config: HardwareConfig,
+    user_storage: UserStorage,
 }
 
 impl TheBeginnerCarHardware {
@@ -62,7 +64,12 @@ impl TheBeginnerCarHardware {
             // kalman_filter,
             emergency_stop: EmergencyStop {},
             hardware_config,
+            user_storage: UserStorage::new().unwrap(),
         }
+    }
+
+    pub fn user_storage(&self) -> &UserStorage {
+        &self.user_storage
     }
 
     pub fn wheel_left(&self) -> &Wheel {

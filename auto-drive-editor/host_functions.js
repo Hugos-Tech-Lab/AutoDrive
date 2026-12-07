@@ -25,10 +25,6 @@ export const HOST_FUNCTIONS = [
   { signature: "float getPosX(void)", importName: "get_pos_x" },
   { signature: "float getPosY(void)", importName: "get_pos_y" },
   { signature: "float getRotationRadians(void)", importName: "get_rotation_radians" },
-  { signature: "void setConfigRecommendedPwm(short rpm, char pwm)", importName: "set_config_recommended_pwm" },
-  { signature: "char getConfigRecommendedPwm(short rpm)", importName: "get_config_recommended_pwm" },
-  { signature: "short getConfigRecommendedPosMinRpm(void)", importName: "get_config_recommended_pos_min_rpm" },
-  { signature: "short getConfigRecommendedPosMaxRpm(void)", importName: "get_config_recommended_pos_max_rpm" },
-  { signature: "short getConfigRecommendedNegMinRpm(void)", importName: "get_config_recommended_neg_min_rpm" },
-  { signature: "short getConfigRecommendedNegMaxRpm(void)", importName: "get_config_recommended_neg_max_rpm" },
+  { signature: "int getI32(unsigned int key, unsigned int user)", importName: "get_i32" },
+  { signature: "void setI32(unsigned int key, int value)", importName: "set_i32" },
 ];

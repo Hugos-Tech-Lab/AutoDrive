@@ -27,6 +27,7 @@ pub mod server_spi;
 pub mod spawn_thread;
 pub mod the_beginner_car_hardware;
 pub mod uptime_in_ms;
+pub mod user_storage;
 use crate::spawn_thread::spawn_thread;
 
 pub fn main() -> anyhow::Result<()> {

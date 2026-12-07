@@ -95,17 +95,25 @@ define_wasm_api! {
     // fn get_config_max_rpm_right() -> u16;
 
     // fn get_config_max_rpm() -> u16;
-    fn set_config_recommended_pwm(rpm: i16, pwm: i8);
 
-    fn get_config_recommended_pwm(rpm: i16) -> i8; // left wheel , right wheel, etc.
+    // key must be of maximum 10 characters
+    // user must be of maximum 5 characters
+    fn get_i32(key: u32, user: u32) -> i32;
 
-    fn get_config_recommended_pos_min_rpm() -> i16;
-    //
-    fn get_config_recommended_pos_max_rpm() -> i16;
+    // key must be of maximum 10 characters
+    fn set_i32(key: u32, value: i32);
 
-    fn get_config_recommended_neg_min_rpm() -> i16;
-    //
-    fn get_config_recommended_neg_max_rpm() -> i16;
+    // fn set_config_recommended_pwm(rpm: i16, pwm: i8);
+
+    // fn get_config_recommended_pwm(rpm: i16) -> i8; // left wheel , right wheel, etc.
+
+    // fn get_config_recommended_pos_min_rpm() -> i16;
+    // //
+    // fn get_config_recommended_pos_max_rpm() -> i16;
+
+    // fn get_config_recommended_neg_min_rpm() -> i16;
+    // //
+    // fn get_config_recommended_neg_max_rpm() -> i16;
 
     // set_config_pwm_to_rpm(0,0);
     // set_config_pwm_to_rpm(127, 500);

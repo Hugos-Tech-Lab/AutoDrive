@@ -92,23 +92,11 @@ extern float get_pos_y(void);
 __attribute__((import_module("host"), import_name("get_rotation_radians")))
 extern float get_rotation_radians(void);
 
-__attribute__((import_module("host"), import_name("set_config_recommended_pwm")))
-extern void set_config_recommended_pwm(int16_t rpm, int8_t pwm);
+__attribute__((import_module("host"), import_name("get_i32")))
+extern int32_t get_i32(uint32_t key, uint32_t user);
 
-__attribute__((import_module("host"), import_name("get_config_recommended_pwm")))
-extern int8_t get_config_recommended_pwm(int16_t rpm);
-
-__attribute__((import_module("host"), import_name("get_config_recommended_pos_min_rpm")))
-extern int16_t get_config_recommended_pos_min_rpm(void);
-
-__attribute__((import_module("host"), import_name("get_config_recommended_pos_max_rpm")))
-extern int16_t get_config_recommended_pos_max_rpm(void);
-
-__attribute__((import_module("host"), import_name("get_config_recommended_neg_min_rpm")))
-extern int16_t get_config_recommended_neg_min_rpm(void);
-
-__attribute__((import_module("host"), import_name("get_config_recommended_neg_max_rpm")))
-extern int16_t get_config_recommended_neg_max_rpm(void);
+__attribute__((import_module("host"), import_name("set_i32")))
+extern void set_i32(uint32_t key, int32_t value);
 
 #ifdef __cplusplus
 }

@@ -14,12 +14,12 @@ struct Device {
     id: String,
     esp_idf_version: String,
     mac: String,
-    firmware_version: String,
-    firmware_build_time_utc: String,
-    firmware_description: String,
+    // firmware_version: String,
+    // firmware_build_time_utc: String,
+    // firmware_description: String,
     uptime_seconds: i64,
-    running_slot_label: String,
-    running_slot_state: SlotState,
+    // running_slot_label: String,
+    // running_slot_state: SlotState,
     #[serde(rename = "freeHeap")]
     free_heap: i64,
 }
@@ -95,21 +95,21 @@ fn get_device_info(ota: &EspOta) -> anyhow::Result<Device> {
 
     let free_heap = unsafe { sys::esp_get_free_heap_size() };
 
-    let slot = ota.get_running_slot()?;
+    // let slot = ota.get_running_slot()?;
 
-    let firmware_info = slot
-        .firmware
-        .ok_or(anyhow!("missing firmware info for running slot"))?;
+    // let firmware_info = slot
+    //     .firmware
+    //     .ok_or(anyhow!("missing firmware info for running slot"))?;
 
     Ok(Device {
         id,
         esp_idf_version,
         mac: mac_string,
-        firmware_version: firmware_info.version.to_string(),
-        firmware_build_time_utc: firmware_info.released.to_string(),
-        firmware_description: firmware_info.description.unwrap_or_default().to_string(),
-        running_slot_label: slot.label.to_string(),
-        running_slot_state: slot.state,
+        // firmware_version: firmware_info.version.to_string(),
+        // firmware_build_time_utc: firmware_info.released.to_string(),
+        // firmware_description: firmware_info.description.unwrap_or_default().to_string(),
+        // running_slot_label: slot.label.to_string(),
+        // running_slot_state: slot.state,
         uptime_seconds,
         free_heap: free_heap as i64,
     })

@@ -192,30 +192,6 @@ impl WasmExports for TheBeginnerCarExports {
         0
     }
 
-    unsafe extern "C" fn set_config_recommended_pwm(exec_env: *mut c_void, rpm: i16, pwm: i8) {
-        todo!()
-    }
-
-    unsafe extern "C" fn get_config_recommended_pwm(exec_env: *mut c_void, rpm: i16) -> i8 {
-        todo!()
-    }
-
-    unsafe extern "C" fn get_config_recommended_pos_min_rpm(exec_env: *mut c_void) -> i16 {
-        todo!()
-    }
-
-    unsafe extern "C" fn get_config_recommended_pos_max_rpm(exec_env: *mut c_void) -> i16 {
-        todo!()
-    }
-
-    unsafe extern "C" fn get_config_recommended_neg_min_rpm(exec_env: *mut c_void) -> i16 {
-        todo!()
-    }
-
-    unsafe extern "C" fn get_config_recommended_neg_max_rpm(exec_env: *mut c_void) -> i16 {
-        todo!()
-    }
-
     unsafe extern "C" fn get_pos_x(exec_env: *mut c_void) -> f32 {
         todo!()
     }
@@ -230,6 +206,23 @@ impl WasmExports for TheBeginnerCarExports {
 
     unsafe extern "C" fn putchar(_exec_env: *mut c_void, value: u8) {
         print!("{}", char::from(value));
+    }
+
+    unsafe extern "C" fn get_i32(exec_env: *mut c_void, key: u32, user: u32) -> i32 {
+        let hardware = &wasm_hardware_lock!(exec_env).hardware;
+        let value = hardware.user_storage().get_i32(key, user);
+        let Some(value) = value else {
+            return i32::MAX;
+        };
+
+        value
+    }
+
+    unsafe extern "C" fn set_i32(exec_env: *mut c_void, key: u32, value: i32) {
+        let hardware = &wasm_hardware_lock!(exec_env).hardware;
+        let user_storage = hardware.user_storage();
+        let current_user = user_storage.get_current_user();
+        user_storage.set_i32(key, current_user, value);
     }
 }
 

@@ -14,8 +14,6 @@ pub struct UserStorage {
     cached_values: Arc<Mutex<Vec<CachedValue>>>,
 }
 
-// TODO scope by USER
-
 impl UserStorage {
     pub fn new() -> Result<Self, ()> {
         let partition = EspNvsPartition::<NvsDefault>::take().unwrap();
@@ -26,47 +24,54 @@ impl UserStorage {
         })
     }
 
-    // key must be of maximum 10 characters
-    // user must be of maximum 5 characters
+    // Formats user + key into a 13-char hex string (NVS max key length is 15 chars)
+    fn make_nvs_key(user: u32, key: u32) -> String {
+        format!("{:05x}{:08x}", user & 0xFFFFF, key)
+    }
+
+    pub fn get_current_user(&self) -> u32 {
+        0
+    }
+
     pub fn get_i32(&self, key: u32, user: u32) -> Option<i32> {
         let mut cached_values = self.cached_values.lock().unwrap();
         let cached_value = cached_values
             .iter()
-            .find(|cached_value| cached_value.user == user);
+            .find(|cv| cv.user == user && cv.key == key);
 
-        let value;
         if let Some(cached_value) = cached_value {
-            value = cached_value.value
+            cached_value.value
         } else {
-            value = self.nvs.get_i32(&format!("{}", key)).unwrap(); // TODO: convert number to hex
+            let nvs_key = Self::make_nvs_key(user, key);
+            let value = self.nvs.get_i32(&nvs_key).unwrap();
             cached_values.push(CachedValue {
                 key,
                 user,
                 value,
                 written: true,
             });
+            value
         }
-
-        value
     }
 
-    // key must be of maximum 10 characters
-    pub fn set_i32(&self, key: u32, value: i32) {
-        let mut cached_values = self.cached_values.lock().unwrap();
-        let cached_value = cached_values
-            .iter_mut()
-            .find(|cached_value| cached_value.key == key);
+    pub fn set_i32(&self, key: u32, user: u32, value: i32) {
+        {
+            let mut cached_values = self.cached_values.lock().unwrap();
+            let cached_value = cached_values
+                .iter_mut()
+                .find(|cv| cv.user == user && cv.key == key);
 
-        if let Some(cached_value) = cached_value {
-            cached_value.value = Some(value);
-            cached_value.written = false;
-        } else {
-            cached_values.push(CachedValue {
-                key,
-                user: 0,
-                value: Some(value),
-                written: false,
-            });
+            if let Some(cached_value) = cached_value {
+                cached_value.value = Some(value);
+                cached_value.written = false;
+            } else {
+                cached_values.push(CachedValue {
+                    key,
+                    user,
+                    value: Some(value),
+                    written: false,
+                });
+            }
         }
 
         self.save(); // TODO: only call save at the end of script
@@ -75,14 +80,10 @@ impl UserStorage {
     pub fn save(&self) {
         let mut cached_values = self.cached_values.lock().unwrap();
 
-        for cached_value in cached_values
-            .iter_mut()
-            .filter(|cached_value| cached_value.written == false)
-        {
+        for cached_value in cached_values.iter_mut().filter(|cv| !cv.written) {
             if let Some(value) = cached_value.value {
-                self.nvs
-                    .set_i32(&format!("{}", &cached_value.key), value)
-                    .unwrap();
+                let nvs_key = Self::make_nvs_key(cached_value.user, cached_value.key);
+                self.nvs.set_i32(&nvs_key, value).unwrap();
             }
 
             cached_value.written = true;

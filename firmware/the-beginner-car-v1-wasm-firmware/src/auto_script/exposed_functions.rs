@@ -220,7 +220,9 @@ impl WasmExports for TheBeginnerCarExports {
 
     unsafe extern "C" fn set_i32(exec_env: *mut c_void, key: u32, value: i32) {
         let hardware = &wasm_hardware_lock!(exec_env).hardware;
-        hardware.user_storage().set_i32(key, value);
+        let user_storage = hardware.user_storage();
+        let current_user = user_storage.get_current_user();
+        user_storage.set_i32(key, current_user, value);
     }
 }
 

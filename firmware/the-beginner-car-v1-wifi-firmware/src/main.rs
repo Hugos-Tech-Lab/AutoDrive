@@ -27,6 +27,7 @@ use log::info;
 pub mod auto_script_driver;
 pub mod connect_to_wifi;
 pub mod edge_connection;
+pub mod health_monitor;
 pub mod inter_thread;
 pub mod log_manager;
 pub mod runtime_mcu_connection;

@@ -1,36 +1,44 @@
 #![no_main]
 #![no_std]
 
+use alloc::{format, vec};
 // use alloc::{format, string::ToString, vec};
 use auto_drive_sdk::{
     hardware::the_beginner_car::TheBeginnerCar,
     utils::{delay, print},
 };
 
-// extern crate alloc;
+extern crate alloc;
 
-// use talc::{source::Claim, *};
+use talc::{source::Claim, *};
 
-// #[global_allocator]
-// static TALC: TalcLock<spinning_top::RawSpinlock, Claim> = TalcLock::new(unsafe {
-//     static mut INITIAL_HEAP: [u8; min_first_heap_size::<DefaultBinning>() + 100000] =
-//         [0; min_first_heap_size::<DefaultBinning>() + 100000];
+#[global_allocator]
+static TALC: TalcLock<spinning_top::RawSpinlock, Claim> = TalcLock::new(unsafe {
+    static mut INITIAL_HEAP: [u8; min_first_heap_size::<DefaultBinning>() + 10000] =
+        [0; min_first_heap_size::<DefaultBinning>() + 10000];
 
-//     Claim::array(&raw mut INITIAL_HEAP)
-// });
+    Claim::array(&raw mut INITIAL_HEAP)
+});
 
 #[auto_drive_sdk::main]
 fn main(the_beginner_car: TheBeginnerCar) {
-    // let hi = vec![0, 1, 2, 3];
+    let hi = vec![0, 1, 2, 3];
+    print(&format!("{:?}", hi));
+    print("text");
+    print("text");
+    print("text");
+    print("text");
+    // print("text");
+    // print("text");
     // panic!();
     // delay(1000);
 
     // dbg!();
 
-    the_beginner_car.wheel_right.motor.set_pwm(100);
-    the_beginner_car.wheel_left.motor.set_pwm(100);
+    the_beginner_car.wheel_right.motor.set_pwm(40);
+    the_beginner_car.wheel_left.motor.set_pwm(40);
     print(format_args!("hi: {}", 2).as_str().unwrap());
-    delay(1_000);
+    delay(10_000);
 
     // print(&format!("hi").to_string());
     // the_beginner_car.wheel_left.motor.set_pwm(125);

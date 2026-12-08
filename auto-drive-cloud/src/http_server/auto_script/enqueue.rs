@@ -9,7 +9,7 @@ use warp::{Filter, Rejection, Reply, http::StatusCode};
 pub fn auto_script_enqueue(
     edge_client: EdgeClient,
 ) -> impl Filter<Extract = (impl warp::Reply,), Error = warp::Rejection> + Clone {
-    const MAX_BODY_SIZE: u64 = 16 * 1024;
+    const MAX_BODY_SIZE: u64 = 32 * 1024;
 
     warp::path!("autoscript" / "enqueue")
         .and(warp::post())

@@ -221,7 +221,9 @@ pub async fn handle_message_from_vehicle(
             rotation_radians,
             time_since_month_start_ms,
         } => {
-            position.send(Some(Position {
+            // dbg!(x_cm);
+            // dbg!(y_cm);
+            let _ = position.send(Some(Position {
                 x_cm,
                 y_cm,
                 rotation_radians,

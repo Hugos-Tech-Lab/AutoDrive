@@ -219,7 +219,7 @@ impl AutoDriveEdgeService for GrpcService {
         let vehicle = self
             .the_beginner_cars
             .iter()
-            .find(|vehicle| vehicle.number_plate() == number_plate);
+            .find(|vehicle| vehicle.number_plate() == "BVE 001");
 
         let Some(vehicle) = vehicle else {
             return Err(Status::not_found(format!("NOT IMPLEMENTED",)));
@@ -267,6 +267,9 @@ impl AutoDriveEdgeService for GrpcService {
                 continue;
             };
 
+            dbg!(vehicle.number_plate());
+            dbg!("notify position");
+            // dbg!(&hardware_coordinate.x_cm);
             vehicle
                 .send(TheBeginnerCarIncomingMessages::NotifyPositionFromCamera {
                     x_cm: hardware_coordinate.x_cm,

@@ -1,20 +1,18 @@
+use std::sync::Arc;
 use std::sync::atomic::AtomicU32;
-use std::sync::{Arc, mpsc};
 use std::thread::JoinHandle;
-use std::time::{Duration, Instant};
 
 pub mod error;
 pub mod info;
 
 use anyhow::{Context, bail};
-use async_io::{Async, Timer};
+use async_io::Async;
 use flume::{Receiver, Sender};
 use futures::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, FutureExt, try_join};
 use log::error;
 use log::info;
 use std::io;
 use std::net::{TcpListener, TcpStream, ToSocketAddrs};
-use the_beginner_car_spi_protocol::ResponseFromHardware;
 use the_beginner_car_tcp_protocol::{
     TheBeginnerCarIncomingMessages, TheBeginnerCarOutgoingMessages,
 };

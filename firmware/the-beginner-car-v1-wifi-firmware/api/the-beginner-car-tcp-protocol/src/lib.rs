@@ -86,10 +86,10 @@ pub enum TheBeginnerCarOutgoingMessages {
         back_left: u16,
     },
     Position {
-        x: f32,
-        y: f32,
+        x_cm: f32,
+        y_cm: f32,
         rotation_radians: f32,
-        timestamp_unix_epoch_ms: u64,
+        time_since_month_start_ms: u32,
     },
 }
 

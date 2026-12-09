@@ -218,6 +218,14 @@ impl AutoScriptDriver {
                 log_manager.set_auto_script_run_uuid(None);
             }
 
+            TheBeginnerCarIncomingMessages::NotifyPositionFromCamera {
+                x,
+                y,
+                rotation_radians,
+                timestamp_unix_epoch_ms,
+            } => {
+                //
+            }
             _ => {}
         }
     }

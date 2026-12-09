@@ -12,7 +12,7 @@ use esp_idf_svc::{
 };
 #[cfg(all(esp_idf_app_compile_time_date, not(esp_idf_app_reproducible_build)))]
 use esp_idf_svc::{hal::peripherals::Peripherals, nvs::EspDefaultNvsPartition};
-use hardware_config::{TheBeginnerCarMetadata, config::HARDWARE_CONFIG};
+use hardware_config::TheBeginnerCarMetadata;
 use the_beginner_car_spi_protocol::{RequestToHardware, ResponseFromHardware};
 use the_beginner_car_tcp_protocol::{AutoScript, TheBeginnerCarOutgoingMessages};
 
@@ -30,6 +30,8 @@ pub mod edge_connection;
 pub mod health_monitor;
 pub mod inter_thread;
 pub mod log_manager;
+pub mod official_position;
+pub mod position_tracker;
 pub mod runtime_mcu_connection;
 pub mod utils;
 pub mod vehicle;
@@ -118,6 +120,12 @@ pub fn main() -> anyhow::Result<()> {
 
     let auto_script_driver =
         AutoScriptDriver::new(runtime_mcu_connection, edge_connection.clone(), log_manager);
+
+    // let auto_script_offical_position
+
+    //
+
+    // let emergency_stop
 
     // let position_poll_handle = std::thread::Builder::new()
     //     .name("position_poll_handle".to_string())

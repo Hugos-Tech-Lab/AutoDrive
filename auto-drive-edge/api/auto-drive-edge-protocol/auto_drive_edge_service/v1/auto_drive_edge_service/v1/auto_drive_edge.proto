@@ -21,7 +21,7 @@ service AutoDriveEdgeService {
   // Vehicle Specific
   rpc WatchVehicleLogs(WatchVehicleLogsRequest) returns (stream WatchVehicleLogsResponse);
   rpc WatchHardwareStatus(WatchHardwareStatusRequest) returns (stream WatchHardwareStatusResponse);
-  rpc WatchHardwarePose(WatchHardwarePoseRequest) returns (stream WatchHardwarePoseResponse);
+  rpc WatchVehiclePosition(WatchVehiclePositionRequest) returns (stream WatchVehiclePositionResponse);
 
   // ==============================
   // ==== FOR THE RASPBERRY PI ====
@@ -68,22 +68,26 @@ message WatchVehicleLogsResponse {
 
 message HardwareCoordinate {
   uint32 aruco_marker_id = 1;
-  float x = 2;
-  float y = 3;
+  float x_cm = 2;
+  float y_cm = 3;
   float rotation_radians = 4;
-  uint64 timestamp_unix_epoch_ms = 5;
+  uint32 time_since_month_start_ms = 5;
 }
 
-message WatchHardwarePoseRequest {
+message WatchVehiclePositionRequest {
   string number_plate = 1;
 }
 
-message WatchHardwarePoseResponse {
+message Position {
+  float x_cm = 1;
+  float y_cm = 2;
+  float rotation_radians = 3;
+  uint32 time_since_month_start_ms = 4;
+}
+
+message WatchVehiclePositionResponse {
   string number_plate = 1;
-  float x = 2;
-  float y = 3;
-  float rotation_radians = 4;
-  uint64 timestamp_unix_epoch_ms = 5;
+  optional Position position = 2;
 }
 
 message NotifyHardwareCoordinatesRequest {

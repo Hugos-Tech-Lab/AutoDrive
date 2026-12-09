@@ -5,6 +5,7 @@ use auto_drive_edge_protocol::auto_script_lifecycle::{
 };
 use hardware_config::TheBeginnerCarMetadata;
 use log::{info, warn};
+use serde::{Deserialize, Serialize};
 use the_beginner_car_tcp_protocol::{
     TheBeginnerCarIncomingMessages, TheBeginnerCarOutgoingMessages,
 };
@@ -18,8 +19,15 @@ use crate::{
     vehicle::the_beginner_car::the_beginner_car_connection_handle::TheBeginnerCarConnectionHandle,
 };
 
-pub mod the_beginner_car_auto_script_watcher;
 pub mod the_beginner_car_connection_handle;
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Position {
+    pub x_cm: f32,
+    pub y_cm: f32,
+    pub rotation_radians: f32,
+    pub time_since_month_start_ms: u32,
+}
 
 #[derive(Clone, Debug)]
 pub struct TheBeginnerCar {
@@ -29,6 +37,7 @@ pub struct TheBeginnerCar {
     logs: Logs,
     vehicle_lifecycle: watch::Sender<AutoScriptLifecycle>,
     handle_vehicle_connection_handle: Arc<JoinHandle<()>>,
+    position: watch::Sender<Option<Position>>,
 }
 
 impl TheBeginnerCar {
@@ -38,6 +47,8 @@ impl TheBeginnerCar {
         let vehicle_lifecycle =
             watch::Sender::<AutoScriptLifecycle>::new(AutoScriptLifecycle::NeverStarted);
 
+        let position = watch::Sender::<Option<Position>>::new(None);
+
         let logs = Logs::new();
         let handle_messages_from_vehicle_task_handle =
             tokio::spawn(handle_messages_from_vehicle_task(
@@ -45,6 +56,7 @@ impl TheBeginnerCar {
                 vehicle_lifecycle.clone(),
                 metadata.number_plate.to_string(),
                 logs.clone(),
+                position.clone(),
             ));
 
         let handle_vehicle_connection_handle =
@@ -59,6 +71,7 @@ impl TheBeginnerCar {
             logs,
             vehicle_lifecycle,
             handle_vehicle_connection_handle: Arc::new(handle_vehicle_connection_handle),
+            position,
         }
     }
 
@@ -82,6 +95,10 @@ impl TheBeginnerCar {
         self.connection.is_connected()
     }
 
+    pub fn position(&self) -> watch::Receiver<Option<Position>> {
+        self.position.subscribe()
+    }
+
     pub async fn send(&self, message: TheBeginnerCarIncomingMessages) -> bool {
         self.connection.send(message).await
     }
@@ -103,6 +120,7 @@ pub async fn handle_messages_from_vehicle_task(
     vehicle_lifecycle: watch::Sender<AutoScriptLifecycle>,
     number_plate: String,
     logs: Logs,
+    position: watch::Sender<Option<Position>>,
 ) {
     loop {
         match connection.incoming_rx.recv().await {
@@ -112,6 +130,7 @@ pub async fn handle_messages_from_vehicle_task(
                     vehicle_lifecycle.clone(),
                     number_plate.clone(),
                     logs.clone(),
+                    position.clone(),
                 )
                 .await;
             }
@@ -131,6 +150,7 @@ pub async fn handle_message_from_vehicle(
     vehicle_lifecycle: watch::Sender<AutoScriptLifecycle>,
     number_plate: String,
     vehicle_logs: Logs,
+    position: watch::Sender<Option<Position>>,
 ) {
     match message {
         TheBeginnerCarOutgoingMessages::Log { log } => {
@@ -196,11 +216,19 @@ pub async fn handle_message_from_vehicle(
             back_left,
         } => {}
         TheBeginnerCarOutgoingMessages::Position {
-            x,
-            y,
+            x_cm,
+            y_cm,
             rotation_radians,
-            timestamp_unix_epoch_ms,
-        } => {}
+            time_since_month_start_ms,
+        } => {
+            position.send(Some(Position {
+                x_cm,
+                y_cm,
+                rotation_radians,
+                time_since_month_start_ms,
+            }));
+            //
+        }
         TheBeginnerCarOutgoingMessages::AutoScriptWasmState { state } => {
             // dbg!(state);
             // scripts.scripts.send_modify(|scripts| {

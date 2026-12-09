@@ -5,7 +5,6 @@ use std::{
 };
 
 use log::{info, warn};
-use the_beginner_car_spi_protocol::{RequestToHardware, ResponseFromHardware};
 use the_beginner_car_tcp_protocol::{
     TheBeginnerCarIncomingMessages, TheBeginnerCarOutgoingMessages,
 };
@@ -51,32 +50,35 @@ impl OfficialPosition {
                     loop {
                         next_tick += ENCODER_INTERVAL;
 
-                        match runtime.send(RequestToHardware::GetWheelEncoderCounts) {
-                            Ok(ResponseFromHardware::WheelEncoderCounts {
-                                left_wheel,
-                                right_wheel,
-                            }) => {
-                                let timestamp = current_timestamp_ms();
+                        // match runtime.send(RequestToHardware::GetWheelEncoderCounts) {
+                        //     Ok(ResponseFromHardware::WheelEncoderCounts {
+                        //         left_wheel,
+                        //         right_wheel,
+                        //     }) => {
 
-                                match tracker.lock() {
-                                    Ok(mut tracker) => {
-                                        tracker.update_wheels(left_wheel, right_wheel, timestamp);
-                                        let position = tracker.position();
-                                        Self::send_position(&edge_connection, position);
-                                    }
-                                    Err(err) => {
-                                        warn!("Position tracker mutex poisoned: {}", err);
-                                        break;
-                                    }
-                                }
+                        let left_wheel = 0;
+                        let right_wheel = 0;
+                        let timestamp = current_timestamp_ms();
+
+                        match tracker.lock() {
+                            Ok(mut tracker) => {
+                                tracker.update_wheels(left_wheel, right_wheel, timestamp);
+                                let position = tracker.position();
+                                Self::send_position(&edge_connection, position);
                             }
-                            Ok(_) => {
-                                warn!("Unexpected response when reading wheel encoders");
-                            }
-                            Err(_) => {
-                                warn!("Failed to read wheel encoder counts");
+                            Err(err) => {
+                                warn!("Position tracker mutex poisoned: {}", err);
+                                break;
                             }
                         }
+                        //     }
+                        //     Ok(_) => {
+                        //         warn!("Unexpected response when reading wheel encoders");
+                        //     }
+                        //     Err(_) => {
+                        //         warn!("Failed to read wheel encoder counts");
+                        //     }
+                        // }
 
                         let now = std::time::Instant::now();
 
@@ -107,17 +109,17 @@ impl OfficialPosition {
                         match receiver.recv() {
                             Ok(message) => {
                                 if let TheBeginnerCarIncomingMessages::NotifyPositionFromCamera {
-                                    x,
-                                    y,
+                                    x_cm,
+                                    y_cm,
+                                    time_since_month_start_ms,
                                     rotation_radians,
-                                    timestamp_unix_epoch_ms,
                                 } = message
                                 {
                                     let measurement = CameraMeasurement {
-                                        x_cm: x,
-                                        y_cm: y,
+                                        x_cm,
+                                        y_cm,
                                         heading_radians: rotation_radians,
-                                        timestamp_ms: timestamp_unix_epoch_ms as u64,
+                                        timestamp_ms: time_since_month_start_ms as u32,
                                     };
 
                                     match tracker.lock() {

@@ -219,11 +219,12 @@ impl AutoScriptDriver {
             }
 
             TheBeginnerCarIncomingMessages::NotifyPositionFromCamera {
-                x,
-                y,
+                x_cm,
+                y_cm,
                 rotation_radians,
-                timestamp_unix_epoch_ms,
+                time_since_month_start_ms,
             } => {
+                // dbg!("hhh");
                 //
             }
             _ => {}

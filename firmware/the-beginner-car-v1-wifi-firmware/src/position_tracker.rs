@@ -24,12 +24,12 @@ const WHEEL_BASE_METERS: f64 = 0.153;
 const COUNTS_PER_REVOLUTION: f64 = 12.0;
 
 // Process noise (in meters^2/s and radians^2/s). Tune experimentally.
-const PROCESS_NOISE_POSITION: f64 = 0.0001;
-const PROCESS_NOISE_HEADING: f64 = 0.001;
+const PROCESS_NOISE_POSITION: f64 = 0.01;
+const PROCESS_NOISE_HEADING: f64 = 0.02;
 
 // Camera measurement noise (variances in meters^2 and radians^2).
-const CAMERA_NOISE_POSITION: f64 = 0.01;
-const CAMERA_NOISE_HEADING: f64 = 0.02;
+const CAMERA_NOISE_POSITION: f64 = 0.0004;
+const CAMERA_NOISE_HEADING: f64 = 0.025;
 
 // ============================================================
 // TYPES

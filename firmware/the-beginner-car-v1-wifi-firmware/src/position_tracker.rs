@@ -11,7 +11,7 @@ use std::{
 
 pub const ENCODER_INTERVAL: Duration = Duration::from_millis(10);
 
-const HISTORY_DURATION_MS: u64 = 300;
+const HISTORY_DURATION_MS: u32 = 300;
 
 // Hardware values:
 // Wheel radius = 32 mm = 0.032 m
@@ -54,14 +54,14 @@ pub struct Position {
 
 #[derive(Debug, Clone, Copy)]
 pub struct WheelMovement {
-    pub timestamp_ms: u64,
+    pub timestamp_ms: u32,
     pub delta_left: i32,
     pub delta_right: i32,
 }
 
 #[derive(Debug, Clone)]
 pub struct HistoricalState {
-    pub timestamp_ms: u64,
+    pub timestamp_ms: u32,
     pub state: State,
     pub covariance: Covariance,
     // Wheel movement used to reach this state
@@ -74,7 +74,7 @@ pub struct CameraMeasurement {
     pub x_cm: f32,
     pub y_cm: f32,
     pub heading_radians: f32,
-    pub timestamp_ms: u64,
+    pub timestamp_ms: u32,
 }
 
 // ============================================================
@@ -119,7 +119,7 @@ impl PositionTracker {
     // ENCODER UPDATE
     // --------------------------------------------------------
 
-    pub fn update_wheels(&mut self, left_counts: i32, right_counts: i32, timestamp_ms: u64) {
+    pub fn update_wheels(&mut self, left_counts: i32, right_counts: i32, timestamp_ms: u32) {
         // First reading establishes our encoder baseline and aligns the initial timestamp.
         let (previous_left, previous_right) =
             match (self.left_wheel_counts, self.right_wheel_counts) {
@@ -251,7 +251,7 @@ impl PositionTracker {
                     rotation_radians: latest.state[2] as f32,
                     uncertainty_radius_cm,
                     heading_uncertainty_radians,
-                    time_since_month_start_ms: time_since_month_start_ms(latest.timestamp_ms),
+                    time_since_month_start_ms: latest.timestamp_ms,
                 }
             }
             None => Position {
@@ -261,7 +261,7 @@ impl PositionTracker {
                 // Matches initial_covariance = Identity * 1.0 -> sqrt(1.0 + 1.0) * 100 cm
                 uncertainty_radius_cm: (2.0_f64.sqrt() * 100.0) as f32,
                 heading_uncertainty_radians: 1.0,
-                time_since_month_start_ms: time_since_month_start_ms(current_timestamp_ms()),
+                time_since_month_start_ms: current_timestamp_ms(),
             },
         }
     }
@@ -270,7 +270,7 @@ impl PositionTracker {
     // HISTORY CLEANUP
     // --------------------------------------------------------
 
-    fn trim_history(&mut self, newest_timestamp: u64) {
+    fn trim_history(&mut self, newest_timestamp: u32) {
         while self.history.len() > 2 {
             let Some(oldest) = self.history.front() else {
                 break;
@@ -293,7 +293,7 @@ fn predict(
     previous_state: &State,
     previous_covariance: &Covariance,
     movement: &WheelMovement,
-    previous_timestamp_ms: u64,
+    previous_timestamp_ms: u32,
 ) -> (State, Covariance) {
     let dt = movement.timestamp_ms.saturating_sub(previous_timestamp_ms) as f64 / 1000.0;
 
@@ -395,11 +395,27 @@ fn normalize_angle(angle: f64) -> f64 {
     (angle + std::f64::consts::PI).rem_euclid(2.0 * std::f64::consts::PI) - std::f64::consts::PI
 }
 
-pub fn current_timestamp_ms() -> u64 {
-    SystemTime::now()
+pub fn current_timestamp_ms() -> u32 {
+    let unix_ms = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
-        .as_millis() as u64
+        .as_millis() as u64;
+
+    const MS_PER_DAY: u64 = 86_400_000;
+    let total_days = unix_ms / MS_PER_DAY;
+    let ms_into_day = unix_ms % MS_PER_DAY;
+
+    // Civil date from Unix epoch days (Howard Hinnant's algorithm)
+    let z = total_days + 719_468;
+    let era = z / 146_097;
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day_of_month = doy - (153 * mp + 2) / 5 + 1;
+
+    let days_since_month_start = day_of_month - 1;
+    (days_since_month_start * MS_PER_DAY + ms_into_day) as u32
 }
 
 /// Computes milliseconds elapsed since the start of the current UTC month.

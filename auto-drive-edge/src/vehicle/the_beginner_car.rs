@@ -70,6 +70,10 @@ impl TheBeginnerCar {
         self.connection.connected_rx.clone()
     }
 
+    pub fn aruco_marker_id(&self) -> u32 {
+        self.metadata.aruco_marker_id
+    }
+
     pub fn number_plate(&self) -> String {
         self.metadata.number_plate.to_string()
     }

@@ -1,6 +1,8 @@
 use std::pin::Pin;
 
 use futures_util::{Stream, StreamExt};
+use log::warn;
+use the_beginner_car_tcp_protocol::TheBeginnerCarIncomingMessages;
 use tokio_stream::wrappers::ReceiverStream;
 use tonic::{Request, Response, Status};
 
@@ -216,8 +218,34 @@ impl AutoDriveEdgeService for GrpcService {
 
     async fn notify_hardware_coordinates(
         &self,
-        _request: Request<NotifyHardwareCoordinatesRequest>,
+        request: Request<NotifyHardwareCoordinatesRequest>,
     ) -> Result<Response<NotifyHardwareCoordinatesResponse>, Status> {
-        return Err(Status::not_found(format!("NOT IMPLEMENTED",)));
+        let request = request.get_ref();
+
+        for &hardware_coordinate in request.hardware_coordinates.iter() {
+            let vehicle = self
+                .the_beginner_cars
+                .iter()
+                .find(|vehicle| vehicle.aruco_marker_id() == hardware_coordinate.aruco_marker_id);
+
+            let Some(vehicle) = vehicle else {
+                warn!(
+                    "vehicle with id ({}) not found",
+                    hardware_coordinate.aruco_marker_id
+                );
+                continue;
+            };
+
+            vehicle
+                .send(TheBeginnerCarIncomingMessages::NotifyPositionFromCamera {
+                    x: hardware_coordinate.x,
+                    y: hardware_coordinate.y,
+                    rotation_radians: hardware_coordinate.rotation_radians,
+                    timestamp_unix_epoch_ms: hardware_coordinate.timestamp_unix_epoch_ms,
+                })
+                .await;
+        }
+
+        Ok(Response::new(NotifyHardwareCoordinatesResponse {}))
     }
 }

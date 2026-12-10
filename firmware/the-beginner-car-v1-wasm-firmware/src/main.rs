@@ -49,19 +49,19 @@ pub fn main() -> anyhow::Result<()> {
 
     let hardware_config = load_hardware_config()?.unwrap_or_default();
 
-    // let wheel_left_tachometer = Tachometer::new(
-    //     peripherals.pins.gpio5.into(),
-    //     peripherals.pins.gpio4.into(),
-    //     19.478,
-    //     12,
-    // );
+    let wheel_left_tachometer = Tachometer::new(
+        peripherals.pins.gpio10.into(),
+        peripherals.pins.gpio11.into(),
+        19.478,
+        12,
+    );
 
-    // let wheel_right_tachometer = Tachometer::new(
-    //     peripherals.pins.gpio0.into(),
-    //     peripherals.pins.gpio1.into(),
-    //     19.478,
-    //     12,
-    // );
+    let wheel_right_tachometer = Tachometer::new(
+        peripherals.pins.gpio23.into(),
+        peripherals.pins.gpio22.into(),
+        19.478,
+        12,
+    );
 
     // let kalman_filter = KalmanFilter::new(
     //     wheel_left_tachometer.clone(),
@@ -86,8 +86,8 @@ pub fn main() -> anyhow::Result<()> {
 
     // let wheel_right_tachometer = Tachometer::new(peripherals.pins.gpio13.into());
 
-    let wheel_left = Wheel::new(motor_left);
-    let wheel_right = Wheel::new(motor_right);
+    let wheel_left = Wheel::new(motor_left, wheel_left_tachometer);
+    let wheel_right = Wheel::new(motor_right, wheel_right_tachometer);
 
     if reason == 9 {
         // pin.set_color(9, 0, 200);

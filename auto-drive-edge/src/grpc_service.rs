@@ -1,6 +1,8 @@
 use std::pin::Pin;
 
 use futures_util::{Stream, StreamExt};
+use log::warn;
+use the_beginner_car_tcp_protocol::TheBeginnerCarIncomingMessages;
 use tokio_stream::wrappers::ReceiverStream;
 use tonic::{Request, Response, Status};
 
@@ -13,8 +15,8 @@ use auto_drive_edge_protocol::{
         NotifyHardwareCoordinatesRequest, NotifyHardwareCoordinatesResponse,
         StartAutoScriptRequest, StartAutoScriptResponse, WatchAutoScriptLogsRequest,
         WatchAutoScriptLogsResponse, WatchAutoScriptsRequest, WatchAutoScriptsResponse,
-        WatchHardwarePoseRequest, WatchHardwarePoseResponse, WatchHardwareStatusRequest,
-        WatchHardwareStatusResponse, WatchVehicleLogsRequest, WatchVehicleLogsResponse,
+        WatchHardwareStatusRequest, WatchHardwareStatusResponse, WatchVehicleLogsRequest,
+        WatchVehicleLogsResponse, WatchVehiclePositionRequest, WatchVehiclePositionResponse,
         auto_drive_edge_service_server::AutoDriveEdgeService,
     },
     auto_script_permission_level::AutoScriptPermissionLevel,
@@ -205,19 +207,79 @@ impl AutoDriveEdgeService for GrpcService {
         return Err(Status::not_found(format!("NOT IMPLEMENTED",)));
     }
 
-    type WatchHardwarePoseStream = ReceiverStream<Result<WatchHardwarePoseResponse, Status>>;
+    type WatchVehiclePositionStream =
+        Pin<Box<dyn Stream<Item = Result<WatchVehiclePositionResponse, Status>> + Send + 'static>>;
 
-    async fn watch_hardware_pose(
+    async fn watch_vehicle_position(
         &self,
-        _request: Request<WatchHardwarePoseRequest>,
-    ) -> Result<Response<Self::WatchHardwarePoseStream>, Status> {
-        return Err(Status::not_found(format!("NOT IMPLEMENTED",)));
+        request: Request<WatchVehiclePositionRequest>,
+    ) -> Result<Response<Self::WatchVehiclePositionStream>, Status> {
+        let number_plate = request.get_ref().number_plate.clone();
+
+        let vehicle = self
+            .the_beginner_cars
+            .iter()
+            .find(|vehicle| vehicle.number_plate() == "BVE 001");
+
+        let Some(vehicle) = vehicle else {
+            return Err(Status::not_found(format!("NOT IMPLEMENTED",)));
+        };
+
+        let rx = vehicle.position();
+        let stream = tokio_stream::wrappers::WatchStream::new(rx).filter_map(move |position| {
+            let number_plate = number_plate.clone();
+            async move {
+                let position = position?;
+                Some(Ok(WatchVehiclePositionResponse {
+                    number_plate,
+                    position: Some(
+                        auto_drive_edge_protocol::auto_drive_edge_service::v1::Position {
+                            x_cm: position.x_cm,
+                            y_cm: position.y_cm,
+                            rotation_radians: position.rotation_radians,
+                            time_since_month_start_ms: position.time_since_month_start_ms,
+                        },
+                    ),
+                }))
+            }
+        });
+
+        Ok(Response::new(Box::pin(stream)))
     }
 
     async fn notify_hardware_coordinates(
         &self,
-        _request: Request<NotifyHardwareCoordinatesRequest>,
+        request: Request<NotifyHardwareCoordinatesRequest>,
     ) -> Result<Response<NotifyHardwareCoordinatesResponse>, Status> {
-        return Err(Status::not_found(format!("NOT IMPLEMENTED",)));
+        let request = request.get_ref();
+
+        for &hardware_coordinate in request.hardware_coordinates.iter() {
+            let vehicle = self
+                .the_beginner_cars
+                .iter()
+                .find(|vehicle| vehicle.aruco_marker_id() == hardware_coordinate.aruco_marker_id);
+
+            let Some(vehicle) = vehicle else {
+                warn!(
+                    "vehicle with id ({}) not found",
+                    hardware_coordinate.aruco_marker_id
+                );
+                continue;
+            };
+
+            dbg!(vehicle.number_plate());
+            dbg!("notify position");
+            // dbg!(&hardware_coordinate.x_cm);
+            vehicle
+                .send(TheBeginnerCarIncomingMessages::NotifyPositionFromCamera {
+                    x_cm: hardware_coordinate.x_cm,
+                    y_cm: hardware_coordinate.y_cm,
+                    rotation_radians: hardware_coordinate.rotation_radians,
+                    time_since_month_start_ms: hardware_coordinate.time_since_month_start_ms,
+                })
+                .await;
+        }
+
+        Ok(Response::new(NotifyHardwareCoordinatesResponse {}))
     }
 }

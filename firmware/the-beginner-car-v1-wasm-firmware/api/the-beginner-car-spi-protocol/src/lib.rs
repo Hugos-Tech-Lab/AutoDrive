@@ -11,18 +11,18 @@ pub struct CalibrationReadings {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Position {
-    pub x: f32,
-    pub y: f32,
+    pub x_cm: f32,
+    pub y_cm: f32,
     pub rotation_radians: f32,
-    pub timestamp_unix_epoch_ms: u64,
+    pub time_since_month_start_ms: u32,
 }
 
 impl Position {
     pub fn add(&mut self, other: Self) {
-        self.x += other.x;
-        self.y += other.y;
+        self.x_cm += other.x_cm;
+        self.y_cm += other.y_cm;
         self.rotation_radians += other.rotation_radians;
-        self.timestamp_unix_epoch_ms = other.timestamp_unix_epoch_ms;
+        self.time_since_month_start_ms = other.time_since_month_start_ms;
     }
 }
 
@@ -65,6 +65,7 @@ pub enum RequestToHardware {
     RunAutoScript { run_uuid: String, data: Vec<u8> },
     StopAutoScript,
     Uptime,
+    GetWheelEncoderCounts,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -87,5 +88,9 @@ pub enum ResponseFromHardware {
     },
     Uptime {
         ms: u32,
+    },
+    WheelEncoderCounts {
+        left_wheel: i32,
+        right_wheel: i32,
     },
 }

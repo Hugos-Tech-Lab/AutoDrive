@@ -1,25 +1,23 @@
 use std::{sync::mpsc::SyncSender, thread, time::Duration};
 pub mod battery_monitor;
 
-use anyhow::bail;
 use auto_drive_common_types::LogSystemOrigin;
 use common_firmware::logger::init_logging;
-use esp_idf_hal::{adc::oneshot::AdcDriver, sys};
 use esp_idf_svc::{
     eventloop::EspSystemEventLoop,
     hal::gpio::{PinDriver, Pull},
+    sntp::{EspSntp, OperatingMode, SntpConf, SyncMode, SyncStatus},
     wifi::{BlockingWifi, EspWifi},
 };
 #[cfg(all(esp_idf_app_compile_time_date, not(esp_idf_app_reproducible_build)))]
 use esp_idf_svc::{hal::peripherals::Peripherals, nvs::EspDefaultNvsPartition};
-use hardware_config::{TheBeginnerCarMetadata, config::HARDWARE_CONFIG};
 use the_beginner_car_spi_protocol::{RequestToHardware, ResponseFromHardware};
-use the_beginner_car_tcp_protocol::{AutoScript, TheBeginnerCarOutgoingMessages};
+use the_beginner_car_tcp_protocol::TheBeginnerCarOutgoingMessages;
 
 use crate::{
-    auto_script_driver::AutoScriptDriver, battery_monitor::battery_monitor::Battery,
-    connect_to_wifi::connect_to_wifi, edge_connection::tcp_server::TcpServer,
-    log_manager::LogManager, runtime_mcu_connection::RuntimeMcuConnection,
+    auto_script_driver::AutoScriptDriver, connect_to_wifi::connect_to_wifi,
+    edge_connection::tcp_server::TcpServer, log_manager::LogManager,
+    official_position::OfficialPosition, runtime_mcu_connection::RuntimeMcuConnection,
 };
 
 use esp_idf_sys::esp_reset_reason;
@@ -30,6 +28,8 @@ pub mod edge_connection;
 pub mod health_monitor;
 pub mod inter_thread;
 pub mod log_manager;
+pub mod official_position;
+pub mod position_tracker;
 pub mod runtime_mcu_connection;
 pub mod utils;
 pub mod vehicle;
@@ -91,6 +91,18 @@ pub fn main() -> anyhow::Result<()> {
         &mut wifi,
     )?;
 
+    let sntp_conf = SntpConf {
+        servers: ["192.168.0.103"], // Replace with your NTP server IP
+        operating_mode: OperatingMode::Poll,
+        sync_mode: SyncMode::Immediate,
+    };
+
+    let _sntp = EspSntp::new(&sntp_conf)?;
+
+    while _sntp.get_sync_status() != SyncStatus::Completed {
+        thread::sleep(Duration::from_millis(100));
+    }
+
     info!("setting host name");
     let (hardware_sender, hardware_receiver) =
         std::sync::mpsc::sync_channel::<HardwareMessage>(100);
@@ -116,8 +128,21 @@ pub fn main() -> anyhow::Result<()> {
         log_receiver,
     );
 
-    let auto_script_driver =
-        AutoScriptDriver::new(runtime_mcu_connection, edge_connection.clone(), log_manager);
+    let auto_script_driver = AutoScriptDriver::new(
+        runtime_mcu_connection.clone(),
+        edge_connection.clone(),
+        log_manager,
+    );
+
+    let official_position =
+        OfficialPosition::new(runtime_mcu_connection.clone(), edge_connection.clone());
+    official_position.start().unwrap();
+
+    // let auto_script_offical_position
+
+    //
+
+    // let emergency_stop
 
     // let position_poll_handle = std::thread::Builder::new()
     //     .name("position_poll_handle".to_string())

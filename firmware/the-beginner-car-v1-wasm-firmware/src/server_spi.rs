@@ -109,6 +109,18 @@ impl ServerSpi {
                     state: auto_script_state.load(),
                 };
             }
+            RequestToHardware::GetWheelEncoderCounts => {
+                return ResponseFromHardware::WheelEncoderCounts {
+                    left_wheel: the_beginner_car
+                        .wheel_left()
+                        .tachometer()
+                        .get_total_pulses(),
+                    right_wheel: the_beginner_car
+                        .wheel_right()
+                        .tachometer()
+                        .get_total_pulses(),
+                };
+            }
         }
 
         // pin.set_color(3, 20, 3);

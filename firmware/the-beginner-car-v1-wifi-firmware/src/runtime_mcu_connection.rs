@@ -79,6 +79,7 @@ impl RuntimeMcuConnection {
             })
             .unwrap();
 
+        // TODO: perhaps move timeout above
         let response = match receiver.recv_timeout(Duration::from_secs(2)) {
             Ok(Ok(response)) => response,
             Ok(Err(e)) => {

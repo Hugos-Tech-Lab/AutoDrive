@@ -1,5 +1,5 @@
 use std::sync::{
-    Arc, Mutex,
+    Arc,
     atomic::{AtomicU32, Ordering},
 };
 
@@ -8,9 +8,7 @@ use the_beginner_car_spi_protocol::Position;
 use crate::{
     auto_script::cancellation_token::CancellationToken,
     hardware_config::HardwareConfig,
-    the_beginner_car_hardware::{
-        ir_sensor_array::IrSensorArray, kalman_filter::KalmanFilter, wheel::Wheel,
-    },
+    the_beginner_car_hardware::{ir_sensor_array::IrSensorArray, wheel::Wheel},
     user_storage::UserStorage,
 };
 

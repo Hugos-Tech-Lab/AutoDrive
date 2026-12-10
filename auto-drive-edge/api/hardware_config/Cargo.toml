@@ -2,3 +2,6 @@
 name = "hardware-config"
 version = "0.1.0"
 edition = "2024"
+# TODO: perhaps rename this crate to auto-drive-config and add here:
+# - the area
+# - the level

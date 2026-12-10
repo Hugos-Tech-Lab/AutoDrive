@@ -5,19 +5,19 @@ pub mod tachometer;
 
 pub struct Wheel {
     motor: Motor,
-    // tachometer: Tachometer,
+    tachometer: Tachometer,
 }
 
 impl Wheel {
-    pub fn new(motor: Motor) -> Self {
-        Self { motor }
+    pub fn new(motor: Motor, tachometer: Tachometer) -> Self {
+        Self { motor, tachometer }
     }
 
     pub fn motor(&self) -> &Motor {
         &self.motor
     }
 
-    // pub fn tachometer(&self) -> &Tachometer {
-    //     &self.tachometer
-    // }
+    pub fn tachometer(&self) -> &Tachometer {
+        &self.tachometer
+    }
 }

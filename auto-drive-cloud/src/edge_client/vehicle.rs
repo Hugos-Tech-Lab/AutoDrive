@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use auto_drive_edge_protocol::auto_drive_edge_service::v1::{
-    WatchHardwarePoseRequest, auto_drive_edge_service_client::AutoDriveEdgeServiceClient,
+    WatchVehiclePositionRequest, auto_drive_edge_service_client::AutoDriveEdgeServiceClient,
 };
 use log::{info, warn};
 use tokio::{sync::watch, task::JoinHandle};
@@ -25,9 +25,9 @@ use crate::edge_client::{grpc_connect::grpc_connect, logs::Logs};
 #[derive(Debug, Clone)]
 pub struct VehiclePosition {
     pub number_plate: String,
-    pub x: f32,
-    pub y: f32,
-    pub rotation: f32,
+    pub x_cm: f32,
+    pub y_cm: f32,
+    pub heading_radians: f32,
 }
 
 #[derive(Debug, Clone)]
@@ -68,10 +68,10 @@ async fn watch_vehicle_position(
 ) {
     let mut stream = grpc_connect(
         client.clone(),
-        WatchHardwarePoseRequest {
+        WatchVehiclePositionRequest {
             number_plate: number_plate.clone(),
         },
-        AutoDriveEdgeServiceClient::watch_hardware_pose,
+        AutoDriveEdgeServiceClient::watch_vehicle_position,
     )
     .await;
 
@@ -86,14 +86,14 @@ async fn watch_vehicle_position(
             Ok(None) => break,
         };
 
-        vehicle_position.send_modify(|vehicle_position| {
-            *vehicle_position = Some(VehiclePosition {
-                number_plate: response.number_plate,
-                x: response.x,
-                y: response.y,
-                rotation: response.rotation_radians,
-            })
+        let position = response.position.map(|position| VehiclePosition {
+            number_plate: number_plate.clone(),
+            x_cm: position.x_cm,
+            y_cm: position.y_cm,
+            heading_radians: position.rotation_radians, // TODO: BE CONSISTENT, perhaps update rotation_radians to heading_radians
         });
+
+        vehicle_position.send_modify(|vehicle_position| *vehicle_position = position);
     }
 
     info!("no longer watching vehicle ({number_plate}) position");

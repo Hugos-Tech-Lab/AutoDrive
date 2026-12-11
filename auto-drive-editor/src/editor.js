@@ -60,7 +60,7 @@ class EditorConsole {
       this.consoleRightPanel.style.width = 100 - rightRatio + "%";
     });
 
-    this.consoleDragger.addEventListener("pointerup", () => {
+    this.consoleDragger.addEventListener("pointerup", (event) => {
       this.consoleDragger.releasePointerCapture(event.pointerId);
     });
   }
@@ -694,6 +694,123 @@ class Editor {
             ),
           };
         }
+      },
+    });
+
+    monaco.languages.registerCompletionItemProvider("cyth", {
+      provideCompletionItems: (model, position) => {
+        const word = model.getWordUntilPosition(position);
+        const range = {
+          startLineNumber: position.lineNumber,
+          endLineNumber: position.lineNumber,
+          startColumn: word.startColumn,
+          endColumn: word.endColumn,
+        };
+
+        const suggestions = [];
+        const seen = new Set();
+
+        for (const fn of HOST_FUNCTIONS) {
+          const match = fn.signature.match(/\b([a-zA-Z_]\w*)\s*\(([^)]*)\)/);
+          const name = match ? match[1] : fn.importName;
+          const params = match ? match[2].trim() : "";
+
+          if (!seen.has(name)) {
+            seen.add(name);
+            suggestions.push({
+              label: name,
+              kind: monaco.languages.CompletionItemKind.Function,
+              detail: fn.signature,
+              insertText: params ? `${name}($0)` : `${name}()`,
+              insertTextRules:
+                monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+              range,
+            });
+          }
+        }
+
+        const fnRegex =
+          /^[ \t]*[a-zA-Z_][\w<>\[\]]*\s+([a-zA-Z_]\w*)\s*\(([^)]*)\)/gm;
+
+        for (const match of BUILTIN_CODE.matchAll(fnRegex)) {
+          const [fullSig, name, params] = match;
+          if (!seen.has(name)) {
+            seen.add(name);
+            suggestions.push({
+              label: name,
+              kind: monaco.languages.CompletionItemKind.Function,
+              detail: fullSig.trim(),
+              insertText: params.trim() ? `${name}($0)` : `${name}()`,
+              insertTextRules:
+                monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+              range,
+            });
+          }
+        }
+
+        for (const match of model.getValue().matchAll(fnRegex)) {
+          const [fullSig, name, params] = match;
+          if (!seen.has(name)) {
+            seen.add(name);
+            suggestions.push({
+              label: name,
+              kind: monaco.languages.CompletionItemKind.Function,
+              detail: fullSig.trim(),
+              insertText: params.trim() ? `${name}($0)` : `${name}()`,
+              insertTextRules:
+                monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+              range,
+            });
+          }
+        }
+
+        const keywords = [
+          "import",
+          "return",
+          "for",
+          "while",
+          "break",
+          "continue",
+          "if",
+          "else",
+          "in",
+          "is",
+          "default",
+          "match",
+          "case",
+          "class",
+          "alias",
+          "string",
+          "int",
+          "any",
+          "float",
+          "bool",
+          "char",
+          "void",
+          "null",
+          "true",
+          "false",
+          "this",
+          "and",
+          "or",
+          "not",
+          "inf",
+          "nan",
+        ];
+
+        for (const kw of keywords) {
+          if (!seen.has(kw)) {
+            seen.add(kw);
+            suggestions.push({
+              label: kw,
+              kind: monaco.languages.CompletionItemKind.Keyword,
+              insertText: kw,
+              range,
+            });
+          }
+        }
+
+        return { suggestions };
       },
     });
 

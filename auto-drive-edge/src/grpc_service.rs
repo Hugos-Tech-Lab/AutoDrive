@@ -46,12 +46,13 @@ impl AutoDriveEdgeService for GrpcService {
         &self,
         _request: Request<GetVehiclesRequest>,
     ) -> Result<Response<GetVehiclesResponse>, Status> {
-        let number_plates = self
+        let vehicles = self
             .the_beginner_cars
             .iter()
-            .map(|vehicle| vehicle.number_plate())
+            .map(|vehicle| vehicle.metadata().clone().into())
             .collect();
-        Ok(Response::new(GetVehiclesResponse { number_plates }))
+
+        Ok(Response::new(GetVehiclesResponse { vehicles }))
     }
 
     async fn inspect_auto_script_source(
@@ -219,7 +220,7 @@ impl AutoDriveEdgeService for GrpcService {
         let vehicle = self
             .the_beginner_cars
             .iter()
-            .find(|vehicle| vehicle.number_plate() == "BVE 001");
+            .find(|vehicle| vehicle.number_plate() == number_plate);
 
         let Some(vehicle) = vehicle else {
             return Err(Status::not_found(format!("NOT IMPLEMENTED",)));

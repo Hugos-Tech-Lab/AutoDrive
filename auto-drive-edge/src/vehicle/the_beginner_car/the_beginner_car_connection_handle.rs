@@ -1,6 +1,6 @@
 use std::{sync::Arc, time::Duration};
 
-use hardware_config::TheBeginnerCarMetadata;
+use auto_drive_edge_protocol::the_beginner_car_metadata::TheBeginnerCarMetadata;
 use log::{info, warn};
 use the_beginner_car_tcp_protocol::{
     MessageCodec, TheBeginnerCarIncomingMessages, TheBeginnerCarOutgoingMessages,
@@ -73,7 +73,7 @@ impl TheBeginnerCarConnectionHandle {
     ) {
         const MAX_FRAME_LEN: usize = 16 * 1024;
 
-        let addr = format!("{}:8080", metadata.wifi_mcu.ip);
+        let addr = format!("{}:8080", metadata.core_mcu_ip);
 
         loop {
             if connected_tx.is_closed() {

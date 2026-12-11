@@ -43,10 +43,18 @@ message CloneAutoScriptRequest {
 
 message CloneAutoScriptResponse {}
 
+message TheBeginnerCarMetadata {
+  string number_plate = 1;
+  uint32 aruco_marker_id = 2;
+  string core_mcu_ip = 3;
+  string core_mcu_mac_address = 4;
+  string runner_mcu_mac_address = 5;
+}
+
 message GetVehiclesRequest {}
 
 message GetVehiclesResponse {
-  repeated string number_plates = 1;
+  repeated TheBeginnerCarMetadata vehicles = 1;
 }
 
 message WatchAutoScriptsRequest {}

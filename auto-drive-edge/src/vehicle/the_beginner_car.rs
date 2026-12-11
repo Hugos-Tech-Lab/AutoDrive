@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
-use auto_drive_edge_protocol::auto_script_lifecycle::{
-    ActiveStage, AutoScriptLifecycle, StopReason,
+use auto_drive_edge_protocol::{
+    auto_script_lifecycle::{ActiveStage, AutoScriptLifecycle, StopReason},
+    the_beginner_car_metadata::TheBeginnerCarMetadata,
 };
-use hardware_config::TheBeginnerCarMetadata;
 use log::{info, warn};
 use serde::{Deserialize, Serialize};
 use the_beginner_car_tcp_protocol::{
@@ -89,6 +89,10 @@ impl TheBeginnerCar {
 
     pub fn number_plate(&self) -> String {
         self.metadata.number_plate.to_string()
+    }
+
+    pub fn metadata(&self) -> &TheBeginnerCarMetadata {
+        &self.metadata
     }
 
     pub fn is_connected(&self) -> bool {

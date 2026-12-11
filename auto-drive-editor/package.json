@@ -8,7 +8,8 @@
   "scripts": {
     "clean": "rm -rf dist",
     "build": "npm run clean && rollup -c --environment BUILD:production",
-    "serve": "rollup -c -w"
+    "serve": "rollup -c -w",
+    "dev": "npm run serve"
   },
   "devDependencies": {
     "@rollup/plugin-node-resolve": "^16.0.3",

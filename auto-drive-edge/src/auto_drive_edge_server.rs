@@ -16,7 +16,7 @@ impl AutoDriveEdgeServer {
         let vehicles: Vec<TheBeginnerCar> = config
             .the_beginner_cars
             .iter()
-            .map(|d| TheBeginnerCar::new(d.clone()))
+            .map(|metadata| TheBeginnerCar::new(metadata.clone().into()))
             .collect();
 
         let auto_script_director = AutoScriptDirector::new(vehicles.clone());

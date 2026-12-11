@@ -137,12 +137,7 @@ impl WasmExports for TheBeginnerCarExports {
         hardware.get_ir_back_left_value()
     }
 
-    unsafe extern "C" fn set_motor_left_pwm(exec_env: *mut c_void, pwm: i8) {
-        let hardware = &wasm_hardware_lock!(exec_env).hardware;
-        let _ = hardware.wheel_left().motor().set_pwm(pwm);
-    }
-
-    unsafe extern "C" fn get_wheel_left_circumference_cm(exec_env: *mut c_void) -> f32 {
+    unsafe extern "C" fn get_left_wheel_circumference_cm(exec_env: *mut c_void) -> f32 {
         // let hardware = &wasm_hardware_lock!(exec_env).hardware;
         // hardware
         //     .wheel_left()
@@ -151,24 +146,24 @@ impl WasmExports for TheBeginnerCarExports {
         0.0
     }
 
-    unsafe extern "C" fn get_wheel_left_pulses_per_rotation(exec_env: *mut c_void) -> u32 {
+    unsafe extern "C" fn get_left_wheel_encoder_pulses_per_rotation(exec_env: *mut c_void) -> u32 {
         // let hardware = &wasm_hardware_lock!(exec_env).hardware;
         // hardware.wheel_left().tachometer().get_pulses_per_rotation()
         0
     }
 
-    unsafe extern "C" fn get_wheel_left_total_pulses(exec_env: *mut c_void) -> i32 {
+    unsafe extern "C" fn get_left_wheel_encoder_total_pulses(exec_env: *mut c_void) -> i32 {
         // let hardware = &wasm_hardware_lock!(exec_env).hardware;
         // hardware.wheel_left().tachometer().get_total_pulses()
         0
     }
 
-    unsafe extern "C" fn set_motor_right_pwm(exec_env: *mut c_void, pwm: i8) {
+    unsafe extern "C" fn set_left_motor_pwm(exec_env: *mut c_void, duty_cycle: i8) {
         let hardware = &wasm_hardware_lock!(exec_env).hardware;
-        hardware.wheel_right().motor().set_pwm(pwm);
+        let _ = hardware.wheel_left().motor().set_pwm(duty_cycle);
     }
 
-    unsafe extern "C" fn get_wheel_right_circumference_cm(exec_env: *mut c_void) -> f32 {
+    unsafe extern "C" fn get_right_wheel_circumference_cm(exec_env: *mut c_void) -> f32 {
         // let hardware = &wasm_hardware_lock!(exec_env).hardware;
         // hardware
         //     .wheel_right()
@@ -177,7 +172,7 @@ impl WasmExports for TheBeginnerCarExports {
         0.0
     }
 
-    unsafe extern "C" fn get_wheel_right_pulses_per_rotation(exec_env: *mut c_void) -> u32 {
+    unsafe extern "C" fn get_right_wheel_encoder_pulses_per_rotation(exec_env: *mut c_void) -> u32 {
         // let hardware = &wasm_hardware_lock!(exec_env).hardware;
         // hardware
         //     .wheel_right()
@@ -186,21 +181,35 @@ impl WasmExports for TheBeginnerCarExports {
         0
     }
 
-    unsafe extern "C" fn get_wheel_right_total_pulses(exec_env: *mut c_void) -> i32 {
+    unsafe extern "C" fn get_right_wheel_encoder_total_pulses(exec_env: *mut c_void) -> i32 {
         // let hardware = &wasm_hardware_lock!(exec_env).hardware;
         // hardware.wheel_right().tachometer().get_total_pulses()
         0
     }
 
-    unsafe extern "C" fn get_pos_x(exec_env: *mut c_void) -> f32 {
+    unsafe extern "C" fn set_right_motor_pwm(exec_env: *mut c_void, duty_cycle: i8) {
+        let hardware = &wasm_hardware_lock!(exec_env).hardware;
+        hardware.wheel_right().motor().set_pwm(duty_cycle);
+    }
+
+    // unsafe extern "C" fn get_official_position(
+    //     exec_env: *mut c_void,
+    //     &mut x_cm: f32,
+    //     &mut y_cm: f32,
+    //     &mut heading: f32,
+    // ) -> f32 {
+    //     todo!()
+    // }
+
+    unsafe extern "C" fn get_official_position_x_cm(exec_env: *mut c_void) -> f32 {
         todo!()
     }
 
-    unsafe extern "C" fn get_pos_y(exec_env: *mut c_void) -> f32 {
+    unsafe extern "C" fn get_official_position_y_cm(exec_env: *mut c_void) -> f32 {
         todo!()
     }
 
-    unsafe extern "C" fn get_rotation_radians(exec_env: *mut c_void) -> f32 {
+    unsafe extern "C" fn get_official_heading_radians(exec_env: *mut c_void) -> f32 {
         todo!()
     }
 

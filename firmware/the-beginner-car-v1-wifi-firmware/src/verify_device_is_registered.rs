@@ -1,8 +1,8 @@
 use anyhow::bail;
 use esp_idf_hal::sys;
-use hardware_config::{TheBeginnerCarMetadata, config::HARDWARE_CONFIG};
+use hardware_config::{TheBeginnerCarMetadataConfig, config::HARDWARE_CONFIG};
 
-pub fn verify_device_is_registered() -> anyhow::Result<TheBeginnerCarMetadata> {
+pub fn verify_device_is_registered() -> anyhow::Result<TheBeginnerCarMetadataConfig> {
     let mut mac = [0u8; 6];
 
     unsafe {
@@ -19,7 +19,7 @@ pub fn verify_device_is_registered() -> anyhow::Result<TheBeginnerCarMetadata> {
         .the_beginner_cars
         .iter()
         .find(|the_beginner_car_metadata| {
-            the_beginner_car_metadata.wifi_mcu.mac_address == &mac_address
+            the_beginner_car_metadata.core_mcu_mac_address == &mac_address
         });
 
     let Some(the_beginner_car_metadata) = config else {

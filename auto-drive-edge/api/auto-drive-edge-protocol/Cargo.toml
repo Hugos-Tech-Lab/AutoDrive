@@ -4,13 +4,14 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+auto-drive-common-types = { path = "../../../firmware/the-beginner-car-v1-wasm-firmware/api/auto-drive-common-types" }
+hardware-config = { path = "../hardware_config" }
 chrono = { version = "0.4.45", features = ["serde"] }
 ts-rs = { version = "12.0.1", features = ["chrono-impl"] }
 serde = { version = "1.0.229", features = ["derive"] }
 prost = "0.14"
 tonic = "0.14.6"
 tonic-prost = "0.14.6"
-auto-drive-common-types = { path = "../../../firmware/the-beginner-car-v1-wasm-firmware/api/auto-drive-common-types" }
 
 [build-dependencies]
 tonic-prost-build = "0.14.6"

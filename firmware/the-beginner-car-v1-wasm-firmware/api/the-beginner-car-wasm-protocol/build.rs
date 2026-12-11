@@ -126,7 +126,7 @@ fn main() {
 
     let cyth_target_dir = manifest_path.join("../../../../auto-drive-editor");
 
-    let cyth_path = cyth_target_dir.join("host_functions.js");
+    let cyth_path = cyth_target_dir.join("src/host_functions.js");
 
     std::fs::write(&cyth_path, host_functions).unwrap_or_else(|e| {
         panic!(

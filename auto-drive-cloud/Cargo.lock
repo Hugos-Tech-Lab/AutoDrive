@@ -141,6 +141,7 @@ version = "0.1.0"
 dependencies = [
  "auto-drive-common-types",
  "chrono",
+ "hardware-config",
  "prost",
  "serde",
  "tonic",
@@ -551,6 +552,10 @@ dependencies = [
  "tokio-util",
  "tracing",
 ]
+
+[[package]]
+name = "hardware-config"
+version = "0.1.0"
 
 [[package]]
 name = "hashbrown"

@@ -45,9 +45,9 @@ impl EdgeClient {
             .get_vehicles(GetVehiclesRequest {})
             .await?
             .get_ref()
-            .number_plates
+            .vehicles
             .iter()
-            .map(|number_plate| Vehicle::new(client.clone(), number_plate.clone()))
+            .map(|metadata| Vehicle::new(client.clone(), metadata.number_plate.clone()))
             .collect();
 
         let scripts = AutoScripts::new(client.clone());

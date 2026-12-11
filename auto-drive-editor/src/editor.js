@@ -1,9 +1,14 @@
-import { ENQUEUE_URL, AUTH_TOKEN, HOST_FUNCTIONS, BUILTIN_CODE } from "./api.js";
+import {
+  ENQUEUE_URL,
+  AUTH_TOKEN,
+  BUILTIN_CODE,
+  HOST_FUNCTIONS,
+} from "./api.js";
 
 class EditorConsole {
   constructor(model, editorTabs, editor) {
     Module._cyth_wasm_set_result_callback(
-      Module.addFunction(this.upload.bind(this), "viiii")
+      Module.addFunction(this.upload.bind(this), "viiii"),
     );
 
     this.model = model;
@@ -23,10 +28,10 @@ class EditorConsole {
     this.consoleButton = document.getElementById("console-action");
     this.consoleButtonText = document.getElementById("console-action-text");
     this.consoleButtonStartIcon = document.getElementById(
-      "console-action-start-icon"
+      "console-action-start-icon",
     );
     this.consoleButtonStopIcon = document.getElementById(
-      "console-action-stop-icon"
+      "console-action-stop-icon",
     );
 
     this.consoleTopbar.style.visibility = "visible";
@@ -41,20 +46,25 @@ class EditorConsole {
     });
 
     this.consoleDragger.addEventListener("pointermove", (event) => {
-      if (!this.consoleDragger.hasPointerCapture(event.pointerId))
-        return;
+      if (!this.consoleDragger.hasPointerCapture(event.pointerId)) return;
 
-      const leftRatio = (event.clientX - this.draggingDelta) / document.body.clientWidth * 100;
-      const rightRatio = (event.clientX - this.draggingDelta + this.consoleDragger.clientWidth) / document.body.clientWidth * 100;
+      const leftRatio =
+        ((event.clientX - this.draggingDelta) / document.body.clientWidth) *
+        100;
+      const rightRatio =
+        ((event.clientX -
+          this.draggingDelta +
+          this.consoleDragger.clientWidth) /
+          document.body.clientWidth) *
+        100;
 
-      if (leftRatio < 10 || rightRatio > 90)
-        return;
+      if (leftRatio < 10 || rightRatio > 90) return;
 
       this.consoleLeftPanel.style.width = leftRatio + "%";
-      this.consoleRightPanel.style.width = (100 - rightRatio) + "%";
+      this.consoleRightPanel.style.width = 100 - rightRatio + "%";
     });
 
-    this.consoleDragger.addEventListener("pointerup", () => {
+    this.consoleDragger.addEventListener("pointerup", (event) => {
       this.consoleDragger.releasePointerCapture(event.pointerId);
     });
   }
@@ -70,7 +80,7 @@ class EditorConsole {
     }
 
     const bytecode = Module.HEAPU8.slice(data, data + size);
-    WebAssembly.compile(bytecode).then(); 
+    WebAssembly.compile(bytecode).then();
 
     Module._free(data);
     Module._free(sourceMap);
@@ -97,7 +107,11 @@ class EditorConsole {
 
   async enqueueAndStream(bytecode, controller) {
     const formData = new FormData();
-    formData.append("file", new Blob([bytecode], { type: "application/wasm" }), "upload.wasm");
+    formData.append(
+      "file",
+      new Blob([bytecode], { type: "application/wasm" }),
+      "upload.wasm",
+    );
     formData.append("args", "");
 
     try {
@@ -122,7 +136,9 @@ class EditorConsole {
 
       this.onStart();
 
-      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+      const reader = response.body
+        .pipeThrough(new TextDecoderStream())
+        .getReader();
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
@@ -145,11 +161,14 @@ class EditorConsole {
 
       for (const error of this.editor.errors) {
         if (error.startLineNumber && error.startColumn)
-          buffer += `<a onclick='Module.editor.goto(${error.startLineNumber}, ${error.startColumn})' href='#'>` +
+          buffer +=
+            `<a onclick='Module.editor.goto(${error.startLineNumber}, ${error.startColumn})' href='#'>` +
             this.editorTabs.getTabName() +
             ".cy:" +
             error.startLineNumber +
-            ":" + error.startColumn + "</a>: ";
+            ":" +
+            error.startColumn +
+            "</a>: ";
 
         buffer +=
           "<span style='color:red'>error: </span>" +
@@ -169,8 +188,7 @@ class EditorConsole {
 
     try {
       this.editor.compile(true);
-    }
-    catch (error) {
+    } catch (error) {
       this.clear();
       this.error("Internal compiler error:\n\n" + this.stderr + error.stack);
       this.stderr = "";
@@ -200,8 +218,8 @@ class EditorConsole {
 
     this.setStatus(
       `Press "Run" to start a program. <br><span>(Program ran for ${this.executionTime.toFixed(
-        3
-      )} seconds.)</span>`
+        3,
+      )} seconds.)</span>`,
     );
   }
 
@@ -211,18 +229,21 @@ class EditorConsole {
   }
 
   error(text) {
-    const escaped = String(text).replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    const escaped = String(text)
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;");
     this.print("<span style='color:red'>error: </span>" + escaped + "\n");
   }
 
   print(text, isTextOnly) {
     const shouldScrollToBottom =
       this.consoleOutput.scrollTop +
-      this.consoleOutput.clientHeight -
-      this.consoleOutput.scrollHeight >=
+        this.consoleOutput.clientHeight -
+        this.consoleOutput.scrollHeight >=
       -5;
 
-    if (isTextOnly) this.consoleOutput.appendChild(document.createTextNode(text));
+    if (isTextOnly)
+      this.consoleOutput.appendChild(document.createTextNode(text));
     else this.consoleOutput.innerHTML += text;
 
     if (shouldScrollToBottom) {
@@ -271,7 +292,7 @@ class EditorTabs {
 
   load() {
     const json = JSON.parse(
-      window.localStorage.getItem(this.#LOCAL_STORAGE_KEY)
+      window.localStorage.getItem(this.#LOCAL_STORAGE_KEY),
     );
 
     if (!json) {
@@ -352,7 +373,7 @@ class EditorTabs {
   removeTab() {
     if (
       confirm(
-        `Are you sure you want to delete '${this.tabs[this.tabIndex].name}'?`
+        `Are you sure you want to delete '${this.tabs[this.tabIndex].name}'?`,
       )
     ) {
       this.tabs.splice(this.tabIndex, 1);
@@ -449,7 +470,7 @@ class Editor {
 
     this.editor.addCommand(
       monaco.KeyMod.CtrlCmd | monaco.KeyCode.KEY_S,
-      () => { }
+      () => {},
     );
 
     this.editorTabs = new EditorTabs(this);
@@ -458,11 +479,11 @@ class Editor {
 
   init() {
     Module._cyth_wasm_set_error_callback(
-      Module.addFunction(this.onError.bind(this), "viiiiii")
+      Module.addFunction(this.onError.bind(this), "viiiiii"),
     );
 
     Module._cyth_wasm_set_link_callback(
-      Module.addFunction(this.onLink.bind(this), "viiiiiii")
+      Module.addFunction(this.onLink.bind(this), "viiiiiii"),
     );
 
     monaco.languages.setLanguageConfiguration("cyth", {
@@ -490,7 +511,8 @@ class Editor {
           action: { indentAction: monaco.languages.IndentAction.None },
         },
         {
-          beforeText: /^\s*[a-zA-Z_][a-zA-Z_0-9]*\s+[a-zA-Z_][a-zA-Z_0-9]*\(.*\)\s*$/,
+          beforeText:
+            /^\s*[a-zA-Z_][a-zA-Z_0-9]*\s+[a-zA-Z_][a-zA-Z_0-9]*\(.*\)\s*$/,
           action: { indentAction: monaco.languages.IndentAction.Indent },
         },
         {
@@ -529,7 +551,21 @@ class Editor {
         "inf",
         "nan",
       ],
-      keywords: ["import", "return", "for", "while", "break", "continue", "if", "else", "in", "is", "default", "match", "case"],
+      keywords: [
+        "import",
+        "return",
+        "for",
+        "while",
+        "break",
+        "continue",
+        "if",
+        "else",
+        "in",
+        "is",
+        "default",
+        "match",
+        "case",
+      ],
       operators: [
         "=",
         ">",
@@ -658,11 +694,128 @@ class Editor {
               link.defLineNumber,
               link.defColumn,
               link.defLineNumber,
-              link.defColumn
-            )
+              link.defColumn,
+            ),
+          };
+        }
+      },
+    });
+
+    monaco.languages.registerCompletionItemProvider("cyth", {
+      provideCompletionItems: (model, position) => {
+        const word = model.getWordUntilPosition(position);
+        const range = {
+          startLineNumber: position.lineNumber,
+          endLineNumber: position.lineNumber,
+          startColumn: word.startColumn,
+          endColumn: word.endColumn,
+        };
+
+        const suggestions = [];
+        const seen = new Set();
+
+        for (const fn of HOST_FUNCTIONS) {
+          const match = fn.signature.match(/\b([a-zA-Z_]\w*)\s*\(([^)]*)\)/);
+          const name = match ? match[1] : fn.importName;
+          const params = match ? match[2].trim() : "";
+
+          if (!seen.has(name)) {
+            seen.add(name);
+            suggestions.push({
+              label: name,
+              kind: monaco.languages.CompletionItemKind.Function,
+              detail: fn.signature,
+              insertText: params ? `${name}($0)` : `${name}()`,
+              insertTextRules:
+                monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+              range,
+            });
           }
         }
-      }
+
+        const fnRegex =
+          /^[ \t]*[a-zA-Z_][\w<>\[\]]*\s+([a-zA-Z_]\w*)\s*\(([^)]*)\)/gm;
+
+        for (const match of BUILTIN_CODE.matchAll(fnRegex)) {
+          const [fullSig, name, params] = match;
+          if (!seen.has(name)) {
+            seen.add(name);
+            suggestions.push({
+              label: name,
+              kind: monaco.languages.CompletionItemKind.Function,
+              detail: fullSig.trim(),
+              insertText: params.trim() ? `${name}($0)` : `${name}()`,
+              insertTextRules:
+                monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+              range,
+            });
+          }
+        }
+
+        for (const match of model.getValue().matchAll(fnRegex)) {
+          const [fullSig, name, params] = match;
+          if (!seen.has(name)) {
+            seen.add(name);
+            suggestions.push({
+              label: name,
+              kind: monaco.languages.CompletionItemKind.Function,
+              detail: fullSig.trim(),
+              insertText: params.trim() ? `${name}($0)` : `${name}()`,
+              insertTextRules:
+                monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+              range,
+            });
+          }
+        }
+
+        const keywords = [
+          "import",
+          "return",
+          "for",
+          "while",
+          "break",
+          "continue",
+          "if",
+          "else",
+          "in",
+          "is",
+          "default",
+          "match",
+          "case",
+          "class",
+          "alias",
+          "string",
+          "int",
+          "any",
+          "float",
+          "bool",
+          "char",
+          "void",
+          "null",
+          "true",
+          "false",
+          "this",
+          "and",
+          "or",
+          "not",
+          "inf",
+          "nan",
+        ];
+
+        for (const kw of keywords) {
+          if (!seen.has(kw)) {
+            seen.add(kw);
+            suggestions.push({
+              label: kw,
+              kind: monaco.languages.CompletionItemKind.Keyword,
+              insertText: kw,
+              range,
+            });
+          }
+        }
+
+        return { suggestions };
+      },
     });
 
     this.editorConsole = new EditorConsole(this.model, this.editorTabs, this);
@@ -679,7 +832,11 @@ class Editor {
   }
 
   findLinkAt(position, useCache) {
-    const links = this.links.length ? this.links : (useCache ? this.lastValidLinks : []);
+    const links = this.links.length
+      ? this.links
+      : useCache
+        ? this.lastValidLinks
+        : [];
     if (!links.length) return null;
 
     if (links === this.links && !this.linkSorted) {
@@ -703,12 +860,9 @@ class Editor {
       } else if (position.lineNumber > link.refLineNumber) {
         low = mid + 1;
       } else {
-        if (position.column < link.refColumn)
-          high = mid - 1;
-        else if (position.column > link.refColumn + link.length)
-          low = mid + 1;
-        else
-          return link;
+        if (position.column < link.refColumn) high = mid - 1;
+        else if (position.column > link.refColumn + link.length) low = mid + 1;
+        else return link;
       }
     }
 
@@ -733,11 +887,16 @@ class Editor {
 
     for (const hostFunction of HOST_FUNCTIONS) {
       Module._cyth_wasm_load_function_with_name(
-        this.encodeText(hostFunction.signature), module, this.encodeText(hostFunction.importName)
+        this.encodeText(hostFunction.signature),
+        module,
+        this.encodeText(hostFunction.importName),
       );
     }
 
-    Module._cyth_wasm_load_string(this.encodeText("builtin.cy"), this.encodeText(BUILTIN_CODE));
+    Module._cyth_wasm_load_string(
+      this.encodeText("builtin.cy"),
+      this.encodeText(BUILTIN_CODE),
+    );
     Module._cyth_wasm_load_string(0, text);
     Module._cyth_wasm_compile(generate, false);
   }
@@ -757,9 +916,16 @@ class Editor {
     this.editor.updateOptions({ readOnly: value });
   }
 
-  onLink(refFilename, refLineNumber, refColumn, defFilename, defLineNumber, defColumn, length) {
-    if (Module.HEAPU8[defFilename])
-      return;
+  onLink(
+    refFilename,
+    refLineNumber,
+    refColumn,
+    defFilename,
+    defLineNumber,
+    defColumn,
+    length,
+  ) {
+    if (Module.HEAPU8[defFilename]) return;
 
     this.links.push({
       refLineNumber,
@@ -770,7 +936,14 @@ class Editor {
     });
   }
 
-  onError(filename, startLineNumber, startColumn, endLineNumber, endColumn, message) {
+  onError(
+    filename,
+    startLineNumber,
+    startColumn,
+    endLineNumber,
+    endColumn,
+    message,
+  ) {
     this.errors.push({
       startLineNumber,
       startColumn,
@@ -787,14 +960,16 @@ class Editor {
 
     try {
       this.compile(false);
-    }
-    catch (error) {
+    } catch (error) {
       this.errors.push({
         startLineNumber: 0,
         startColumn: 0,
         endLineNumber: Infinity,
         endColumn: Infinity,
-        message: "Internal compiler error:\n\n" + this.editorConsole.stderr + error.stack,
+        message:
+          "Internal compiler error:\n\n" +
+          this.editorConsole.stderr +
+          error.stack,
       });
       this.editorConsole.stderr = "";
 

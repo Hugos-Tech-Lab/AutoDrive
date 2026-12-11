@@ -1,5 +1,9 @@
-import { HOST_FUNCTIONS } from "./host_functions.js";
-import { ENQUEUE_URL, AUTH_TOKEN, BUILTIN_CODE } from "./api.js";
+import {
+  ENQUEUE_URL,
+  AUTH_TOKEN,
+  BUILTIN_CODE,
+  HOST_FUNCTIONS,
+} from "./api.js";
 
 class EditorConsole {
   constructor(model, editorTabs, editor) {

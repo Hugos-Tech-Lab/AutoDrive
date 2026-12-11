@@ -1,3 +1,5 @@
+export { HOST_FUNCTIONS } from "./host_functions.js";
+
 export const ENQUEUE_URL =
   "https://cloud-autodrive.hugostechlab.com/autoscript/enqueue";
 export const AUTH_TOKEN = "your_secure_token_here";

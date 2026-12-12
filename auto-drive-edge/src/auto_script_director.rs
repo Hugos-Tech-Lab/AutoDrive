@@ -64,6 +64,7 @@ impl AutoScriptDirector {
         for car in vehicles.clone() {
             let mut rx = car.subscribe();
             let mut connection = car.connection();
+            let vehicle_number_plate = car.number_plate();
 
             vehicle_tasks.spawn({
                 let scripts = scripts.clone();
@@ -92,16 +93,20 @@ impl AutoScriptDirector {
                         let is_connected = *connection.borrow();
                         if !is_connected {
                             scripts.send_modify(|auto_scripts| {
-                                for auto_script in auto_scripts {
-                                    if matches!(
+                                for auto_script in auto_scripts.iter_mut().filter(|auto_script| {
+                                    auto_script.vehicle.as_ref().is_some_and(|vehicle| {
+                                        vehicle.number_plate() == vehicle_number_plate
+                                    }) && matches!(
                                         auto_script.metadata.lifecycle,
                                         AutoScriptLifecycle::Active(_)
-                                    ) {
-                                        auto_script.metadata.lifecycle =
-                                            AutoScriptLifecycle::Stopped(StopReason::Disconnect);
-                                    }
+                                    )
+                                }) {
+                                    auto_script.metadata.lifecycle =
+                                        AutoScriptLifecycle::Stopped(StopReason::Disconnect);
                                 }
                             });
+                        } else {
+                            // TODO: stop scripts and get into known state
                         }
                     }
 

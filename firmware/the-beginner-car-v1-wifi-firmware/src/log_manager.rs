@@ -4,15 +4,13 @@ use std::{
     time::Duration,
 };
 
-use auto_drive_common_types::LogMessage;
 use log::warn;
 use the_beginner_car_spi_protocol::{RequestToHardware, ResponseFromHardware};
-use the_beginner_car_tcp_protocol::TheBeginnerCarOutgoingMessages;
-
-use crate::{
-    HardwareMessage, edge_connection::tcp_server::TcpServer,
-    runtime_mcu_connection::RuntimeMcuConnection,
+use the_beginner_car_tcp_protocol::{
+    LogComponentOrigin, LogLevel, LogMessage, TheBeginnerCarOutgoingMessages,
 };
+
+use crate::{edge_connection::tcp_server::TcpServer, runtime_mcu_connection::RuntimeMcuConnection};
 
 #[derive(Default, Debug, Clone)]
 pub struct LocalPendingLogs {
@@ -72,8 +70,14 @@ impl LogManager {
                                 for mut log in logs {
                                     let mut local_pending_logs_lock =
                                         local_pending_logs.lock().unwrap();
-                                    log.run_uuid = local_pending_logs_lock.run_uuid.clone();
-                                    local_pending_logs_lock.logs.push(log);
+                                    let run_uuid = local_pending_logs_lock.run_uuid.clone();
+
+                                    local_pending_logs_lock.logs.push(LogMessage {
+                                        component_origin: LogComponentOrigin::RunnerMcu,
+                                        level: LogLevel::Info,
+                                        message: log.message,
+                                        run_uuid,
+                                    });
                                 }
                             }
                             _ => {

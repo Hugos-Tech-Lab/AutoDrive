@@ -83,10 +83,6 @@ fn get_device_info(ota: &EspOta) -> anyhow::Result<Device> {
 
     let id = format!("esp32-{:02X}{:02X}", mac[4], mac[5]);
     dbg!(&id);
-    dbg!(&id);
-    dbg!(&id);
-    dbg!(&id);
-
     let esp_idf_version = unsafe { std::ffi::CStr::from_ptr(sys::esp_get_idf_version()) }
         .to_string_lossy()
         .into_owned();

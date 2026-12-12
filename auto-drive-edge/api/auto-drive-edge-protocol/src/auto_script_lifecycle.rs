@@ -29,6 +29,16 @@ pub enum AutoScriptLifecycle {
     Stopped(StopReason),
 }
 
+impl AutoScriptLifecycle {
+    pub fn stop(&mut self, stop_reason: StopReason) {
+        if matches!(self, AutoScriptLifecycle::Stopped(_)) {
+            println!("warn: already stopped");
+            return;
+        }
+        *self = Self::Stopped(stop_reason);
+    }
+}
+
 impl From<AutoScriptLifecycle> for v1::AutoScriptLifecycle {
     fn from(value: AutoScriptLifecycle) -> Self {
         let state: v1::auto_script_lifecycle::State = match value {

@@ -72,7 +72,6 @@ impl AutoScriptDriver {
                                 else {
                                     continue;
                                 };
-                                dbg!(&current_auto_script.runner_state);
 
                                 if current_auto_script.auto_script.run_uuid != run_uuid {
                                     continue;
@@ -105,36 +104,21 @@ impl AutoScriptDriver {
             })
             .unwrap();
 
-        std::thread::Builder::new()
-            .stack_size(5_000)
-            .name("handle_incoming_message_from_edge".to_string())
-            .spawn({
-                let edge_connection = edge_connection.clone();
-                let current_auto_script = current_auto_script.clone();
-                let runtime_mcu_connection = runtime_mcu_connection.clone();
-                let log_manager = log_manager.clone();
-                move || {
-                    let receiver = edge_connection.receiver();
-
-                    loop {
-                        match receiver.recv() {
-                            Ok(message) => {
-                                Self::handle_incoming_message_from_edge(
-                                    message,
-                                    &current_auto_script,
-                                    &runtime_mcu_connection,
-                                    &edge_connection,
-                                    &log_manager,
-                                );
-                            }
-                            Err(err) => {
-                                warn!("failed to receive message from edge: {}", err);
-                            }
-                        }
-                    }
-                }
-            })
-            .unwrap();
+        edge_connection.on_message({
+            let edge_connection = edge_connection.clone();
+            let current_auto_script = current_auto_script.clone();
+            let runtime_mcu_connection = runtime_mcu_connection.clone();
+            let log_manager = log_manager.clone();
+            move |message| {
+                Self::handle_incoming_message_from_edge(
+                    message,
+                    &current_auto_script,
+                    &runtime_mcu_connection,
+                    &edge_connection,
+                    &log_manager,
+                );
+            }
+        });
 
         Self {
             runtime_mcu_connection,
@@ -145,7 +129,7 @@ impl AutoScriptDriver {
     }
 
     pub fn handle_incoming_message_from_edge(
-        message: TheBeginnerCarIncomingMessages,
+        message: &TheBeginnerCarIncomingMessages,
         current_auto_script: &Arc<Mutex<Option<AutoScriptState>>>,
         runtime_mcu_connection: &RuntimeMcuConnection,
         edge_connection: &TcpServer,
@@ -181,7 +165,7 @@ impl AutoScriptDriver {
                 }
 
                 let run_uuid = auto_script.run_uuid.clone();
-                *current_auto_script_lock = Some(AutoScriptState::new(auto_script));
+                *current_auto_script_lock = Some(AutoScriptState::new(auto_script.clone()));
                 edge_connection.send(
                     TheBeginnerCarOutgoingMessages::AutoScriptStartedCallingMainOnRunnerMcu {
                         // TODO: fix this naming
@@ -197,7 +181,7 @@ impl AutoScriptDriver {
                     return;
                 };
 
-                if current_auto_script.auto_script.run_uuid != run_uuid {
+                if &current_auto_script.auto_script.run_uuid != run_uuid {
                     warn!("run uuid does not match");
                     return;
                 }

@@ -1,5 +1,7 @@
-use std::sync::Arc;
-use std::sync::atomic::AtomicU32;
+use std::io;
+use std::net::{IpAddr, TcpListener, TcpStream, ToSocketAddrs};
+use std::str::FromStr;
+use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 
 pub mod error;
@@ -7,50 +9,62 @@ pub mod info;
 
 use anyhow::{Context, bail};
 use async_io::Async;
-use flume::{Receiver, Sender};
-use futures::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, FutureExt, try_join};
-use log::error;
-use log::info;
-use std::io;
-use std::net::{TcpListener, TcpStream, ToSocketAddrs};
+use futures::channel::mpsc::{self, UnboundedReceiver, UnboundedSender};
+use futures::executor::{LocalPool, LocalSpawner};
+use futures::task::LocalSpawnExt;
+use futures::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, FutureExt, StreamExt, try_join};
+use log::{error, info};
 use the_beginner_car_tcp_protocol::{
     TheBeginnerCarIncomingMessages, TheBeginnerCarOutgoingMessages,
 };
 
-use futures::executor::{LocalPool, LocalSpawner};
-use futures::task::LocalSpawnExt;
+type IncomingCallback = Arc<dyn Fn(&TheBeginnerCarIncomingMessages) + Send + Sync>;
+type ListenerList = Arc<Mutex<Vec<IncomingCallback>>>;
+type OutgoingSubscriberList = Arc<Mutex<Vec<UnboundedSender<TheBeginnerCarOutgoingMessages>>>>;
 
-#[derive(Debug, Clone)]
+pub const EDGE_IP: &str = "192.168.0.103";
+
+#[derive(Clone)]
 pub struct TcpServer {
-    sender: Sender<TheBeginnerCarOutgoingMessages>,
-    receiver: Receiver<TheBeginnerCarIncomingMessages>,
+    outgoing_subscribers: OutgoingSubscriberList,
+    listeners: ListenerList,
     thread_handle: Arc<JoinHandle<()>>,
+}
+
+impl std::fmt::Debug for TcpServer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TcpServer")
+            .field(
+                "outgoing_subscribers_count",
+                &self.outgoing_subscribers.lock().unwrap().len(),
+            )
+            .field("listeners_count", &self.listeners.lock().unwrap().len())
+            .field("thread_handle", &self.thread_handle)
+            .finish()
+    }
 }
 
 impl TcpServer {
     pub fn new() -> Self {
-        let (outgoing_messages_sender, outgoing_messages_receiver) = flume::unbounded();
-        let (incoming_messages_sender, incoming_messages_receiver) = flume::unbounded();
+        let outgoing_subscribers: OutgoingSubscriberList = Arc::new(Mutex::new(Vec::new()));
+        let listeners: ListenerList = Arc::new(Mutex::new(Vec::new()));
 
         let thread_handle = std::thread::Builder::new()
             .name("tcp_handle".to_string())
             .stack_size(40 * 1000)
             .spawn({
-                // let hardware_sender = hardware_sender.clone();
-                || {
+                let outgoing_subscribers = outgoing_subscribers.clone();
+                let listeners = listeners.clone();
+                move || {
                     let mut local_executor = LocalPool::new();
                     let spawner = local_executor.spawner();
                     local_executor
                         .spawner()
                         .spawn_local(
                             async move {
-                                accept(
-                                    spawner,
-                                    outgoing_messages_receiver,
-                                    incoming_messages_sender,
-                                )
-                                .await
-                                .unwrap();
+                                accept(spawner, outgoing_subscribers, listeners)
+                                    .await
+                                    .unwrap();
 
                                 Result::<_, anyhow::Error>::Ok(())
                             }
@@ -64,40 +78,51 @@ impl TcpServer {
             .unwrap();
 
         Self {
-            sender: outgoing_messages_sender,
-            receiver: incoming_messages_receiver,
+            outgoing_subscribers,
+            listeners,
             thread_handle: Arc::new(thread_handle),
         }
     }
 
+    /// Sends an outgoing message to all currently connected TCP clients.
     pub fn send(&self, message: TheBeginnerCarOutgoingMessages) {
-        self.sender.send(message).unwrap();
+        self.outgoing_subscribers
+            .lock()
+            .unwrap()
+            .retain(|tx| tx.unbounded_send(message.clone()).is_ok());
     }
 
-    pub fn receiver(&self) -> Receiver<TheBeginnerCarIncomingMessages> {
-        self.receiver.clone()
+    /// Registers a callback that will be invoked for every incoming message.
+    pub fn on_message<F>(&self, callback: F)
+    where
+        F: Fn(&TheBeginnerCarIncomingMessages) + Send + Sync + 'static,
+    {
+        self.listeners.lock().unwrap().push(Arc::new(callback));
+    }
+}
+
+impl Default for TcpServer {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
 async fn handle(
     stream: Async<TcpStream>,
-    outgoing_messages_receiver: Receiver<TheBeginnerCarOutgoingMessages>,
-    incoming_messages_sender: Sender<TheBeginnerCarIncomingMessages>,
+    outgoing_messages_receiver: UnboundedReceiver<TheBeginnerCarOutgoingMessages>,
+    listeners: ListenerList,
 ) {
     let (reader, writer) = stream.split();
 
     if let Err(err) = try_join!(
-        handle_incoming(reader, incoming_messages_sender),
+        handle_incoming(reader, listeners),
         handle_outgoing(writer, outgoing_messages_receiver),
     ) {
         error!("TCP connection ended: {err:#}");
     }
 }
 
-async fn handle_incoming<R>(
-    mut reader: R,
-    incoming_messages_sender: Sender<TheBeginnerCarIncomingMessages>,
-) -> anyhow::Result<()>
+async fn handle_incoming<R>(mut reader: R, listeners: ListenerList) -> anyhow::Result<()>
 where
     R: AsyncRead + Unpin,
 {
@@ -123,25 +148,21 @@ where
         let message: TheBeginnerCarIncomingMessages =
             postcard::from_bytes(&bytes).context("decoding incoming message")?;
 
-        // info!(message);
-
-        incoming_messages_sender.send_async(message).await.unwrap();
+        let callbacks: Vec<IncomingCallback> = listeners.lock().unwrap().clone();
+        for callback in callbacks {
+            callback(&message);
+        }
     }
 }
 
 async fn handle_outgoing<W>(
     mut writer: W,
-    outgoing_messages_receiver: Receiver<TheBeginnerCarOutgoingMessages>,
+    mut outgoing_messages_receiver: UnboundedReceiver<TheBeginnerCarOutgoingMessages>,
 ) -> anyhow::Result<()>
 where
     W: AsyncWrite + Unpin,
 {
-    loop {
-        let message = outgoing_messages_receiver
-            .recv_async()
-            .await
-            .map_err(|_| anyhow::anyhow!("outgoing message channel closed"))?;
-
+    while let Some(message) = outgoing_messages_receiver.next().await {
         let bytes = postcard::to_allocvec(&message).context("encoding outgoing message")?;
 
         let len =
@@ -157,77 +178,42 @@ where
             .await
             .context("writing outgoing frame payload")?;
     }
+
+    anyhow::bail!("outgoing message channel closed")
 }
-
-// async fn wait_for_hardware_response(
-//     receiver: mpsc::Receiver<Result<ResponseFromHardware, anyhow::Error>>,
-//     timeout: Duration,
-// ) -> anyhow::Result<ResponseFromHardware> {
-//     let deadline = Instant::now() + timeout;
-
-//     loop {
-//         match receiver.try_recv() {
-//             Ok(Ok(response)) => return Ok(response),
-//             Ok(Err(err)) => return Err(err).context("hardware request failed"),
-//             Err(std::sync::mpsc::TryRecvError::Disconnected) => {
-//                 bail!("hardware response channel disconnected");
-//             }
-//             Err(std::sync::mpsc::TryRecvError::Empty) => {}
-//         }
-
-//         if Instant::now() >= deadline {
-//             bail!("timed out waiting for hardware response");
-//         }
-
-//         Timer::after(Duration::from_millis(10)).await;
-//     }
-// }
 
 pub async fn accept(
     spawner: LocalSpawner,
-    outgoing_messages_receiver: Receiver<TheBeginnerCarOutgoingMessages>,
-    incoming_messages_sender: Sender<TheBeginnerCarIncomingMessages>,
+    outgoing_subscribers: OutgoingSubscriberList,
+    listeners: ListenerList,
 ) -> Result<(), io::Error> {
     info!("Binding to port 8080");
 
     let addr = "0.0.0.0:8080".to_socket_addrs()?.next().unwrap();
     let listener = Async::<TcpListener>::bind(addr)?;
-    let edge_connection_len = AtomicU32::new(0);
-
-    // if edge_connection_len.load(Ordering::Relaxed) > 0 {
-    //     bail!("too many edge connections");
-    // }
-
-    // edge_connection_len.fetch_add(1, Ordering::Relaxed);
-    // // let mut bytes = [0u8; 1];
-    // // reader
-    // //     .read_exact(&mut bytes)
-    // //     .await
-    // //     .context("reading incoming frame length")?;
-
-    // // let authentication_id = u8::from_be_bytes(bytes);
-    // // if authentication_id == 3 {
-
-    // // }
+    let Ok(edge_ip) = IpAddr::from_str(EDGE_IP) else {
+        error!("EDGE_IP {EDGE_IP} is not valid");
+        return Ok(());
+    };
 
     loop {
         let stream = listener.accept().await;
-        let outgoing_messages_receiver = outgoing_messages_receiver.clone();
-        let incoming_messages_sender = incoming_messages_sender.clone();
         match stream {
             Ok((stream, addr)) => {
-                info!("Accepted client {addr}");
+                if addr.ip() == edge_ip {
+                    info!("Accepted the edge client ({addr})");
+                } else {
+                    info!("Accepted an unknown client ({addr})");
+                }
 
-                spawner
-                    .spawn_local(handle(
-                        stream,
-                        outgoing_messages_receiver,
-                        incoming_messages_sender,
-                    ))
-                    .unwrap();
+                let (tx, rx) = mpsc::unbounded();
+                outgoing_subscribers.lock().unwrap().push(tx);
+
+                let listeners = listeners.clone();
+                spawner.spawn_local(handle(stream, rx, listeners)).unwrap();
             }
             Err(e) => {
-                error!("Error: {e}");
+                error!("Error in tcp_server: {e}");
             }
         }
     }

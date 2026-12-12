@@ -95,69 +95,45 @@ impl OfficialPosition {
             handles.push(handle);
         }
 
-        // Thread 2: Camera measurements.
+        // Camera measurements
         {
-            let edge_connection = self.edge_connection.clone();
             let tracker = Arc::clone(&self.position_tracker);
 
-            let handle = thread::Builder::new()
-                .name("camera_position_reader".to_string())
-                .spawn(move || {
-                    let receiver = edge_connection.receiver();
+            self.edge_connection.on_message(move |message| {
+                if let TheBeginnerCarIncomingMessages::NotifyPositionFromCamera {
+                    x_cm,
+                    y_cm,
+                    time_since_month_start_ms,
+                    rotation_radians,
+                } = *message
+                {
+                    let measurement = CameraMeasurement {
+                        x_cm,
+                        y_cm,
+                        heading_radians: rotation_radians,
+                        timestamp_ms: time_since_month_start_ms as u32,
+                    };
 
-                    loop {
-                        match receiver.recv() {
-                            Ok(message) => {
-                                if let TheBeginnerCarIncomingMessages::NotifyPositionFromCamera {
-                                    x_cm,
-                                    y_cm,
-                                    time_since_month_start_ms,
-                                    rotation_radians,
-                                } = message
-                                {
-                                    let measurement = CameraMeasurement {
-                                        x_cm,
-                                        y_cm,
-                                        heading_radians: rotation_radians,
-                                        timestamp_ms: time_since_month_start_ms as u32,
-                                    };
+                    match tracker.lock() {
+                        Ok(mut tracker) => {
+                            tracker.update_camera(measurement);
 
-                                    match tracker.lock() {
-                                        Ok(mut tracker) => {
-                                            tracker.update_camera(measurement);
+                            let position = tracker.position();
 
-                                            let position = tracker.position();
-
-                                            info!(
-                                                "Estimated position: x={:.1} cm, y={:.1} cm, heading={:.3} rad (±{:.1} cm)",
-                                                position.x_cm,
-                                                position.y_cm,
-                                                position.rotation_radians,
-                                                position.uncertainty_radius_cm
-                                            );
-                                        }
-                                        Err(err) => {
-                                            warn!(
-                                                "Position tracker mutex poisoned: {}",
-                                                err
-                                            );
-                                            break;
-                                        }
-                                    }
-                                }
-                            }
-                            Err(err) => {
-                                warn!(
-                                    "Edge connection receiver disconnected: {}",
-                                    err
-                                );
-                                break;
-                            }
+                            info!(
+                                "Estimated position: x={:.1} cm, y={:.1} cm, heading={:.3} rad (±{:.1} cm)",
+                                position.x_cm,
+                                position.y_cm,
+                                position.rotation_radians,
+                                position.uncertainty_radius_cm
+                            );
+                        }
+                        Err(err) => {
+                            warn!("Position tracker mutex poisoned: {}", err);
                         }
                     }
-                })?;
-
-            handles.push(handle);
+                }
+            });
         }
 
         Ok(handles)

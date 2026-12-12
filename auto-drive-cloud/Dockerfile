@@ -8,6 +8,7 @@ RUN apt-get update && apt-get install -y protobuf-compiler && rm -rf /var/lib/ap
 COPY auto-drive-edge/api /auto-drive-edge/api
 COPY firmware/the-beginner-car-v1-wasm-firmware/api/auto-drive-common-types firmware/the-beginner-car-v1-wasm-firmware/api/auto-drive-common-types
 COPY firmware/the-beginner-car-v1-wifi-firmware/api/the-beginner-car-tcp-protocol firmware/the-beginner-car-v1-wifi-firmware/api/the-beginner-car-tcp-protocol
+COPY auto-drive-editor auto-drive-editor
 
 WORKDIR /workspace
 COPY auto-drive-cloud .

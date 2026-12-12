@@ -1,5 +1,6 @@
 use std::io;
-use std::net::{TcpListener, TcpStream, ToSocketAddrs};
+use std::net::{IpAddr, TcpListener, TcpStream, ToSocketAddrs};
+use std::str::FromStr;
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 
@@ -20,6 +21,8 @@ use the_beginner_car_tcp_protocol::{
 type IncomingCallback = Arc<dyn Fn(&TheBeginnerCarIncomingMessages) + Send + Sync>;
 type ListenerList = Arc<Mutex<Vec<IncomingCallback>>>;
 type OutgoingSubscriberList = Arc<Mutex<Vec<UnboundedSender<TheBeginnerCarOutgoingMessages>>>>;
+
+pub const EDGE_IP: &str = "192.168.0.103";
 
 #[derive(Clone)]
 pub struct TcpServer {
@@ -188,12 +191,20 @@ pub async fn accept(
 
     let addr = "0.0.0.0:8080".to_socket_addrs()?.next().unwrap();
     let listener = Async::<TcpListener>::bind(addr)?;
+    let Ok(edge_ip) = IpAddr::from_str(EDGE_IP) else {
+        error!("EDGE_IP {EDGE_IP} is not valid");
+        return Ok(());
+    };
 
     loop {
         let stream = listener.accept().await;
         match stream {
             Ok((stream, addr)) => {
-                info!("Accepted client {addr}");
+                if addr.ip() == edge_ip {
+                    info!("Accepted the edge client ({addr})");
+                } else {
+                    info!("Accepted an unknown client ({addr})");
+                }
 
                 let (tx, rx) = mpsc::unbounded();
                 outgoing_subscribers.lock().unwrap().push(tx);

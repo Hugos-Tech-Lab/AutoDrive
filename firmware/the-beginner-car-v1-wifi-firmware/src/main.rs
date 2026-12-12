@@ -15,9 +15,12 @@ use the_beginner_car_spi_protocol::{RequestToHardware, ResponseFromHardware};
 use the_beginner_car_tcp_protocol::TheBeginnerCarOutgoingMessages;
 
 use crate::{
-    auto_script_driver::AutoScriptDriver, connect_to_wifi::connect_to_wifi,
-    edge_connection::tcp_server::TcpServer, log_manager::LogManager,
-    official_position::OfficialPosition, runtime_mcu_connection::RuntimeMcuConnection,
+    auto_script_driver::AutoScriptDriver,
+    connect_to_wifi::connect_to_wifi,
+    edge_connection::tcp_server::{EDGE_IP, TcpServer},
+    log_manager::LogManager,
+    official_position::OfficialPosition,
+    runtime_mcu_connection::RuntimeMcuConnection,
 };
 
 use esp_idf_sys::esp_reset_reason;
@@ -92,7 +95,7 @@ pub fn main() -> anyhow::Result<()> {
     )?;
 
     let sntp_conf = SntpConf {
-        servers: ["192.168.0.103"], // Replace with your NTP server IP
+        servers: [EDGE_IP],
         operating_mode: OperatingMode::Poll,
         sync_mode: SyncMode::Immediate,
     };

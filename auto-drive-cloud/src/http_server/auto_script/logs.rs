@@ -1,8 +1,9 @@
 use std::convert::Infallible;
 use std::time::Duration;
 
-use crate::{auto_drive_edge_service::format_log, edge_client::EdgeClient};
+use crate::edge_client::EdgeClient;
 use futures_util::StreamExt;
+use log::warn;
 use serde::Deserialize;
 use warp::{Filter, Reply, http::StatusCode};
 
@@ -43,7 +44,13 @@ pub fn auto_script_logs(
 
                 let logs_stream = logs_stream.filter_map(|auto_script_event| async move {
                     let log = auto_script_event.unwrap();
-                    let formatted_log = format_log(&log.into());
+                    let formatted_log = match serde_json::to_string(&log) {
+                        Ok(log) => log,
+                        Err(err) => {
+                            warn!("error ({:?}) serializing log", err);
+                            format!("error ({:?}) serializing log", err)
+                        }
+                    };
                     Some(Ok::<_, Infallible>(
                         warp::sse::Event::default().event("log").data(formatted_log),
                     ))

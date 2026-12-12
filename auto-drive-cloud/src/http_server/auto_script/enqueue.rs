@@ -1,9 +1,11 @@
 use std::convert::Infallible;
 use std::time::Duration;
 
-use crate::{auto_drive_edge_service::format_log, edge_client::EdgeClient};
+use crate::edge_client::EdgeClient;
+
 use bytes::Buf;
 use futures_util::{StreamExt, stream};
+use log::warn;
 use warp::{Filter, Rejection, Reply, http::StatusCode};
 
 pub fn auto_script_enqueue(
@@ -139,27 +141,38 @@ async fn handle_enqueue(
     let logs = auto_script.logs.stream_with_history().await;
 
     let confirmation = stream::once(async {
-        Ok::<_, Infallible>(warp::sse::Event::default().event("log").data(
-            "[INFO] [AUTO_DRIVE_CLOUD] Got the run WASM request and sent to the edge (PC in lab)",
-        ))
+        Ok::<_, Infallible>(
+            warp::sse::Event::default()
+                .event("cloud")
+                .data("Cloud server received the script and sent to the edge (PC in lab)"),
+        )
     });
 
     let exit = stream::once(async {
         Ok::<_, Infallible>(
             warp::sse::Event::default()
-                .event("log")
-                .data("[INFO] [AUTO_DRIVE_CLOUD] Exiting. Bye."),
+                .event("cloud")
+                .data("Cloud server no longer listening to logs. Bye"),
         )
     });
 
     let run_uuid_stream = confirmation.chain(stream::once(async move {
-        let run_uuid = serde_json::json!({ "run_uuid": run_uuid.clone() }).to_string();
-        Ok::<_, Infallible>(warp::sse::Event::default().event("log").data(run_uuid))
+        Ok::<_, Infallible>(
+            warp::sse::Event::default()
+                .event("run_uuid")
+                .data(run_uuid.clone()),
+        )
     }));
 
     let event_stream = run_uuid_stream.chain(logs.filter_map(|auto_script_event| async move {
         let log = auto_script_event.unwrap();
-        let formatted_log = format_log(&log.into());
+        let formatted_log = match serde_json::to_string(&log) {
+            Ok(log) => log,
+            Err(err) => {
+                warn!("error ({:?}) serializing log", err);
+                format!("error ({:?}) serializing log", err)
+            }
+        };
         Some(Ok::<_, Infallible>(
             warp::sse::Event::default().event("log").data(formatted_log),
         ))

@@ -1,9 +1,11 @@
 use std::sync::Arc;
 
-use auto_drive_common_types::LogMessage;
-use auto_drive_edge_protocol::auto_drive_edge_service::v1::{
-    WatchAutoScriptLogsRequest, WatchVehicleLogsRequest,
-    auto_drive_edge_service_client::AutoDriveEdgeServiceClient,
+use auto_drive_edge_protocol::{
+    auto_drive_edge_service::v1::{
+        WatchAutoScriptLogsRequest, WatchVehicleLogsRequest,
+        auto_drive_edge_service_client::AutoDriveEdgeServiceClient,
+    },
+    log_message::LogMessage,
 };
 use futures_util::{
     Stream, StreamExt,

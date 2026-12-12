@@ -24,7 +24,7 @@ use crate::edge_client::{auto_script::AutoScript, grpc_connect::grpc_connect};
 #[derive(Debug, Clone)]
 pub struct AutoScripts {
     auto_scripts: watch::Receiver<Vec<AutoScript>>,
-    watch_auto_scripts_task: Arc<JoinHandle<()>>,
+    _watch_auto_scripts_task: Arc<JoinHandle<()>>,
     client: AutoDriveEdgeServiceClient<Channel>,
 }
 
@@ -37,7 +37,7 @@ impl AutoScripts {
 
         Self {
             auto_scripts,
-            watch_auto_scripts_task: Arc::new(watch_auto_scripts_task),
+            _watch_auto_scripts_task: Arc::new(watch_auto_scripts_task),
             client,
         }
     }

@@ -34,8 +34,9 @@ pub struct VehiclePosition {
 pub struct Vehicle {
     pub number_plate: String,
     pub logs: Logs,
-    vehicle_position: watch::Receiver<Option<VehiclePosition>>,
-    watch_vehicle_position_task: Arc<JoinHandle<()>>,
+    // TODO: use vehicle position
+    _vehicle_position: watch::Receiver<Option<VehiclePosition>>,
+    _watch_vehicle_position_task: Arc<JoinHandle<()>>,
     // status: watch::Receiver<Option<Status>>,
 }
 
@@ -55,8 +56,8 @@ impl Vehicle {
         Self {
             number_plate,
             logs,
-            vehicle_position: vehicle_position_rx,
-            watch_vehicle_position_task: Arc::new(watch_vehicle_position_task),
+            _vehicle_position: vehicle_position_rx,
+            _watch_vehicle_position_task: Arc::new(watch_vehicle_position_task),
         }
     }
 }

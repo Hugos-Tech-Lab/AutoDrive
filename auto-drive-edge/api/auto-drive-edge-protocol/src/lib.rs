@@ -7,7 +7,7 @@ pub mod auto_drive_edge_service {
 pub mod auto_script_lifecycle;
 pub mod auto_script_metadata;
 pub mod auto_script_permission_level;
+pub mod log_component_origin;
 pub mod log_level;
 pub mod log_message;
-pub mod log_system_origin;
 pub mod the_beginner_car_metadata;

@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
-use auto_drive_common_types::LogMessage;
-
-use auto_drive_edge_protocol::auto_script_lifecycle::StopReason;
+use auto_drive_edge_protocol::{
+    auto_script_lifecycle::StopReason, log_component_origin::LogComponentOrigin,
+    log_level::LogLevel, log_message::LogMessage,
+};
 use futures_util::{
     Stream, StreamExt,
     stream::{self},
@@ -56,11 +57,9 @@ impl Logs {
         task::spawn(async move {
             let message = format!("Stopping logs because of ({:?}).", stop_reason);
             let log_message = LogMessage {
-                system_origin: auto_drive_common_types::LogSystemOrigin::EdgeServer,
-                level: auto_drive_common_types::LogLevel::Info,
-                target: String::new(),
+                component_origin: LogComponentOrigin::EdgeServer,
+                level: LogLevel::Info,
                 message,
-                run_uuid: None,
             };
 
             let mut history_lock = history.write().await;

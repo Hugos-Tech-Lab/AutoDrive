@@ -1,4 +1,3 @@
-use auto_drive_common_types::LogMessage;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use std::error::Error;
@@ -20,6 +19,29 @@ pub enum AutoScriptState {
     PreparingToRunWasmMain,
     FindingWasmMain,
     RunningWasmMain,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub enum LogComponentOrigin {
+    CoreMcu,
+    RunnerMcu,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub enum LogLevel {
+    Error,
+    Warn,
+    Info,
+    Debug,
+    Trace,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct LogMessage {
+    pub component_origin: LogComponentOrigin,
+    pub level: LogLevel,
+    pub message: String,
+    pub run_uuid: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

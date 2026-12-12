@@ -157,7 +157,7 @@ impl AutoScriptDirector {
 
                     logs = script.payload.logs.clone();
                 }
-                logs.push(log).await;
+                logs.push(log.into()).await;
             }
             TheBeginnerCarOutgoingMessages::AutoScriptReceivedByCoreMcu { run_uuid } => scripts
                 .modify_auto_script(run_uuid.clone(), |auto_script| {

@@ -213,8 +213,27 @@ impl WasmExports for TheBeginnerCarExports {
         todo!()
     }
 
-    unsafe extern "C" fn putchar(_exec_env: *mut c_void, value: u8) {
-        print!("{}", char::from(value));
+    unsafe extern "C" fn putchar(exec_env: *mut c_void, value: u8) {
+        let wasm_data = wasm_hardware_lock!(exec_env);
+
+        match value {
+            b'\n' => {
+                let line = String::from_utf8_lossy(&wasm_data.putchar_stdout_buf);
+                info!("{}", line);
+                wasm_data.putchar_stdout_buf.clear();
+            }
+            b'\r' => {} // Ignore carriage returns so \r\n doesn't leave stray \r
+            _ => {
+                wasm_data.putchar_stdout_buf.push(value);
+
+                // Prevent unbounded RAM growth if the WASM guest prints without newlines
+                if wasm_data.putchar_stdout_buf.len() >= 256 {
+                    let line = String::from_utf8_lossy(&wasm_data.putchar_stdout_buf);
+                    info!("{}", line);
+                    wasm_data.putchar_stdout_buf.clear();
+                }
+            }
+        }
     }
 
     unsafe extern "C" fn get_i32(exec_env: *mut c_void, key: u32, user: u32) -> i32 {

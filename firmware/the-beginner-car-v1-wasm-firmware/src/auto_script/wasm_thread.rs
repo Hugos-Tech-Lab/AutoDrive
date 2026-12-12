@@ -34,6 +34,7 @@ pub struct WasmData {
     pub ct: CancellationToken,
     pub hardware: Arc<TheBeginnerCarHardware>,
     pub last_host_fn_call_ticks_ms: Arc<AtomicU32>,
+    pub putchar_stdout_buf: Vec<u8>,
 }
 
 impl Drop for WasmData {
@@ -135,6 +136,7 @@ impl WasmThread {
             ct,
             hardware: self.hardware.clone(),
             last_host_fn_call_ticks_ms: self.last_host_fn_call_ticks_ms.clone(),
+            putchar_stdout_buf: vec![],
         });
 
         unsafe {

@@ -11,6 +11,7 @@ RUN apt-get update && apt-get install -y \
 
 COPY firmware/the-beginner-car-v1-wifi-firmware/api firmware/the-beginner-car-v1-wifi-firmware/api
 COPY firmware/the-beginner-car-v1-wasm-firmware/api/auto-drive-common-types firmware/the-beginner-car-v1-wasm-firmware/api/auto-drive-common-types
+COPY auto-drive-editor auto-drive-editor
 
 WORKDIR /workspace
 COPY auto-drive-edge .

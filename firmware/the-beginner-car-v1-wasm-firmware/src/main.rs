@@ -1,15 +1,15 @@
 use std::sync::{Arc, Mutex};
 
-use auto_drive_common_types::{LogMessage, LogSystemOrigin};
-use common_firmware::{logger::init_logging, spi_slave::SpiSlaveHardware};
+use common_firmware::spi_slave::SpiSlaveHardware;
 #[cfg(all(esp_idf_app_compile_time_date, not(esp_idf_app_reproducible_build)))]
 use esp_idf_svc::hal::peripherals::Peripherals;
 use esp_idf_svc::hal::{delay::FreeRtos, task::thread::ThreadSpawnConfiguration};
-use the_beginner_car_spi_protocol::AutoScriptRunnerState;
+use the_beginner_car_spi_protocol::{AutoScriptRunnerState, LogMessage};
 
 use crate::{
     auto_script::{AutoScript, atomic_auto_script_state::AtomicAutoScriptState},
     hardware_config::load_hardware_config,
+    logger::init_logging,
     server_spi::ServerSpi,
     the_beginner_car_hardware::{
         TheBeginnerCarHardware,
@@ -23,6 +23,7 @@ use log::info;
 pub mod auto_script;
 pub mod get_fw_sha256;
 pub mod hardware_config;
+pub mod logger;
 pub mod server_spi;
 pub mod spawn_thread;
 pub mod the_beginner_car_hardware;
@@ -42,7 +43,7 @@ pub fn main() -> anyhow::Result<()> {
     let reason = unsafe { esp_reset_reason() };
     println!("Last reset reason: {:?}", reason);
 
-    let log_receiver = init_logging(LogSystemOrigin::WasmMcu);
+    let log_receiver = init_logging();
 
     info!("starting");
     let peripherals = Peripherals::take()?;

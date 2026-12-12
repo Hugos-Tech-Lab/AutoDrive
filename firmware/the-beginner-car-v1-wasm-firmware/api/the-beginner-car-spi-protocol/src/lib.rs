@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 
-use auto_drive_common_types::LogMessage;
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize)]
@@ -66,6 +65,11 @@ pub enum RequestToHardware {
     StopAutoScript,
     Uptime,
     GetWheelEncoderCounts,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct LogMessage {
+    pub message: String,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

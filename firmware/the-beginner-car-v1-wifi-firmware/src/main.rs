@@ -1,8 +1,6 @@
 use std::{sync::mpsc::SyncSender, thread, time::Duration};
 pub mod battery_monitor;
 
-use auto_drive_common_types::LogSystemOrigin;
-use common_firmware::logger::init_logging;
 use esp_idf_svc::{
     eventloop::EspSystemEventLoop,
     hal::gpio::{PinDriver, Pull},
@@ -19,6 +17,7 @@ use crate::{
     connect_to_wifi::connect_to_wifi,
     edge_connection::tcp_server::{EDGE_IP, TcpServer},
     log_manager::LogManager,
+    logger::init_logging,
     official_position::OfficialPosition,
     runtime_mcu_connection::RuntimeMcuConnection,
 };
@@ -31,6 +30,7 @@ pub mod edge_connection;
 pub mod health_monitor;
 pub mod inter_thread;
 pub mod log_manager;
+pub mod logger;
 pub mod official_position;
 pub mod position_tracker;
 pub mod runtime_mcu_connection;
@@ -72,7 +72,7 @@ pub fn main() -> anyhow::Result<()> {
     let reason = unsafe { esp_reset_reason() };
     println!("Last reset reason: {:?}", reason);
 
-    let log_receiver = init_logging(LogSystemOrigin::WifiMcu);
+    let log_receiver = init_logging();
     info!("starting");
     let peripherals = Peripherals::take()?;
     let sys_loop = EspSystemEventLoop::take()?;

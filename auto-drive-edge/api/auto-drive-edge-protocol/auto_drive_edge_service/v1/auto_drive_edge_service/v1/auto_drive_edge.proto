@@ -247,14 +247,15 @@ enum LogLevel {
   LOG_LEVEL_TRACE = 5;
 }
 
-enum LogSystemOrigin {
-  LOG_SYSTEM_ORIGIN_WASM_UNSPECIFIED = 0;
-  LOG_SYSTEM_ORIGIN_WASM_MCU = 1;
-  LOG_SYSTEM_ORIGIN_WIFI_MCU = 2;
+enum LogComponentOrigin {
+  LOG_COMPONENT_ORIGIN_UNSPECIFIED = 0;
+  LOG_COMPONENT_ORIGIN_EDGE_SERVER = 1;
+  LOG_COMPONENT_ORIGIN_CORE_MCU = 2;
+  LOG_COMPONENT_ORIGIN_RUNNER_MCU = 3;
 }
 
 message LogMessage {
-  LogSystemOrigin system_origin = 1;
+  LogComponentOrigin component_origin = 1;
   LogLevel level = 2;
   string message = 3;
 }

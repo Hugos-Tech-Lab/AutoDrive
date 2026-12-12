@@ -55,51 +55,48 @@ impl AutoScriptDriver {
                 let current_auto_script = current_auto_script.clone();
                 let runtime_mcu_connection = runtime_mcu_connection.clone();
                 let edge_connection = edge_connection.clone();
-                move || {
-                    loop {
-                        let Ok(receive) =
-                            runtime_mcu_connection.send(RequestToHardware::GetAutoScriptState)
-                        else {
-                            warn!("could not get runtime mcu connection");
-                            thread::sleep(Duration::from_millis(500));
-                            continue;
-                        };
-                        match receive {
-                            ResponseFromHardware::AutoScriptRunnerState { run_uuid, state } => {
-                                let mut current_auto_script_lock =
-                                    current_auto_script.lock().unwrap();
-                                let Some(current_auto_script) = current_auto_script_lock.as_mut()
-                                else {
-                                    continue;
-                                };
+                move || loop {
+                    let Ok(receive) =
+                        runtime_mcu_connection.send(RequestToHardware::GetAutoScriptState)
+                    else {
+                        warn!("could not get runtime mcu connection");
+                        thread::sleep(Duration::from_millis(500));
+                        continue;
+                    };
+                    match receive {
+                        ResponseFromHardware::AutoScriptRunnerState { run_uuid, state } => {
+                            let mut current_auto_script_lock = current_auto_script.lock().unwrap();
+                            let Some(current_auto_script) = current_auto_script_lock.as_mut()
+                            else {
+                                continue;
+                            };
 
-                                if current_auto_script.auto_script.run_uuid != run_uuid {
-                                    continue;
-                                }
-
-                                current_auto_script.runner_state = state;
-                                if matches!(
-                                    current_auto_script.runner_state,
-                                    AutoScriptRunnerState::Exited
-                                ) {
-                                    let run_uuid = current_auto_script.auto_script.run_uuid.clone();
-                                    *current_auto_script_lock = None;
-                                    edge_connection.send(
-                                        TheBeginnerCarOutgoingMessages::AutoScriptStopped {
-                                            run_uuid,
-                                            script_stop_time_utc_ms: 0,
-                                            time_trials_dnf: false,
-                                        },
-                                    );
-                                }
+                            if current_auto_script.auto_script.run_uuid != run_uuid {
+                                continue;
                             }
-                            _ => {
-                                warn!("unexpected response");
+
+                            current_auto_script.runner_state = state;
+                            if matches!(
+                                current_auto_script.runner_state,
+                                AutoScriptRunnerState::Exited
+                            ) {
+                                let run_uuid = current_auto_script.auto_script.run_uuid.clone();
+                                *current_auto_script_lock = None;
+                                edge_connection.send(
+                                    TheBeginnerCarOutgoingMessages::AutoScriptStopped {
+                                        run_uuid,
+                                        script_stop_time_utc_ms: 0,
+                                        time_trials_dnf: false,
+                                    },
+                                );
                             }
                         }
-
-                        thread::sleep(Duration::from_millis(500));
+                        _ => {
+                            warn!("unexpected response");
+                        }
                     }
+
+                    thread::sleep(Duration::from_millis(500));
                 }
             })
             .unwrap();

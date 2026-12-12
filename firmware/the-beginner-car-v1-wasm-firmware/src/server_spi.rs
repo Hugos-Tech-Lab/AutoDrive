@@ -3,11 +3,10 @@ use std::{
     thread::JoinHandle,
 };
 
-use auto_drive_common_types::LogMessage;
 use common_firmware::spi_slave::{SpiSlave, SpiSlaveHardware};
 use esp_idf_svc::hal::gpio::{InputPin, OutputPin};
 use log::info;
-use the_beginner_car_spi_protocol::{RequestToHardware, ResponseFromHardware};
+use the_beginner_car_spi_protocol::{LogMessage, RequestToHardware, ResponseFromHardware};
 
 use crate::{
     auto_script::{AutoScript, atomic_auto_script_state::AtomicAutoScriptState},

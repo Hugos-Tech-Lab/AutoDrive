@@ -147,6 +147,7 @@ dependencies = [
  "hardware-config",
  "prost",
  "serde",
+ "the-beginner-car-tcp-protocol",
  "tonic",
  "tonic-prost",
  "tonic-prost-build",

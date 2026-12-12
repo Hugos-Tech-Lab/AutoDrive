@@ -435,7 +435,6 @@ impl AutoScriptDirector {
             })
             .await;
         info!("sent to vehicle!");
-        info!("{:?}, ", vehicle);
 
         if !sent {
             info!("not sent, reverting");

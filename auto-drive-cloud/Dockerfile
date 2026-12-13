@@ -8,7 +8,6 @@ WORKDIR /workspace
 
 FROM chef AS planner
 
-# local dependencies
 COPY auto-drive-edge/api /auto-drive-edge/api
 COPY firmware/the-beginner-car-v1-wifi-firmware/api/the-beginner-car-tcp-protocol /firmware/the-beginner-car-v1-wifi-firmware/api/the-beginner-car-tcp-protocol
 COPY auto-drive-editor /auto-drive-editor
@@ -20,16 +19,13 @@ RUN cargo chef prepare --recipe-path recipe.json
 FROM chef AS builder
 
 ARG GIT_HASH
-
 ENV GIT_HASH=${GIT_HASH}
 
 COPY --from=planner /workspace/recipe.json recipe.json
-
 COPY auto-drive-edge/api /auto-drive-edge/api
-
 COPY firmware/the-beginner-car-v1-wifi-firmware/api/the-beginner-car-tcp-protocol /firmware/the-beginner-car-v1-wifi-firmware/api/the-beginner-car-tcp-protocol
-
 COPY auto-drive-editor /auto-drive-editor
+COPY auto-drive-cloud/api ./api
 
 RUN cargo chef cook --release --locked --no-default-features --features production --recipe-path recipe.json
 

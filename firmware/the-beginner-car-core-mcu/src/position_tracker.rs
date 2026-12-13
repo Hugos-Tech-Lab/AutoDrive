@@ -21,7 +21,7 @@ const WHEEL_BASE_METERS: f64 = 0.153;
 
 // Effective counts per wheel revolution, AFTER quadrature
 // decoding and including any gearbox ratio.
-const COUNTS_PER_REVOLUTION: f64 = 12.0;
+const COUNTS_PER_REVOLUTION: f64 = 48.0;
 
 // Process noise (in meters^2/s and radians^2/s). Tune experimentally.
 const PROCESS_NOISE_POSITION: f64 = 0.01;

@@ -1,0 +1,131 @@
+name: Verify Projects (PR)
+
+on:
+  pull_request:
+    branches: [main]
+
+env:
+  PROJECTS: '["auto-drive-sdk-rust"]'
+
+jobs:
+  prepare:
+    name: Prepare Matrix & Detect Ecosystems
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.build-matrix.outputs.matrix }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inspect Project Paths
+        id: build-matrix
+        run: |
+          MATRIX="[]"
+
+          # Iterate over the PROJECTS array
+          for PROJECT_PATH in $(echo '${{ env.PROJECTS }}' | jq -r '.[]'); do
+            if [ ! -d "$PROJECT_PATH" ]; then
+              echo "::error::Configured project path '$PROJECT_PATH' does not exist."
+              exit 1
+            fi
+
+            IS_RUST="false"
+            IS_NODE="false"
+
+            [ -f "$PROJECT_PATH/Cargo.toml" ] && IS_RUST="true"
+            [ -f "$PROJECT_PATH/package.json" ] && IS_NODE="true"
+
+            if [ "$IS_RUST" = "false" ] && [ "$IS_NODE" = "false" ]; then
+              echo "::error::Neither Cargo.toml nor package.json found in '$PROJECT_PATH'."
+              exit 1
+            fi
+
+            # Append project config to the JSON matrix
+            MATRIX=$(echo "$MATRIX" | jq -c \
+              --arg path "$PROJECT_PATH" \
+              --argjson rust "$IS_RUST" \
+              --argjson node "$IS_NODE" \
+              '. + [{"path": $path, "is_rust": $rust, "is_node": $node}]')
+          done
+
+          echo "Generated Matrix: $MATRIX"
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+
+  verify-rust:
+    name: Verify Rust (${{ matrix.project.path }})
+    needs: prepare
+    if: contains(fromJSON(needs.prepare.outputs.matrix).*.is_rust, true)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.project.path }}
+    steps:
+      - name: Checkout repository
+        if: matrix.project.is_rust
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        if: matrix.project.is_rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+
+      - name: Cache cargo registry & build
+        if: matrix.project.is_rust
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            ${{ matrix.project.path }}/target/
+          key: ${{ runner.os }}-cargo-${{ matrix.project.path }}-${{ hashFiles(format('{0}/**/Cargo.lock', matrix.project.path)) }}
+
+      - name: Check formatting (rustfmt)
+        if: matrix.project.is_rust
+        run: cargo fmt --all -- --check
+
+      - name: Lint (clippy - wasm)
+        if: matrix.project.is_rust
+        run: cargo clippy --target wasm32-unknown-unknown -- -D warnings
+
+  verify-typescript:
+    name: Verify Node/TS (${{ matrix.project.path }})
+    needs: prepare
+    if: contains(fromJSON(needs.prepare.outputs.matrix).*.is_node, true)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.project.path }}
+    steps:
+      - name: Checkout repository
+        if: matrix.project.is_node
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        if: matrix.project.is_node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: ${{ matrix.project.path }}/package-lock.json
+
+      - name: Install dependencies
+        if: matrix.project.is_node
+        run: npm ci
+
+      - name: Build & Test
+        if: matrix.project.is_node
+        run: |
+          npm run build --if-present
+          npm test --if-present

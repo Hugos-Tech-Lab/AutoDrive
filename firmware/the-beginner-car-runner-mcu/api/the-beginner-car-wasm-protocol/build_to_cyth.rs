@@ -57,21 +57,39 @@ pub fn generate_host_functions(functions: &[ApiFunction]) -> Result<String> {
         let signature_name = to_camel_case(&name);
 
         let return_type = match &function.return_type {
-            Some(ty) => rust_type_to_cyth_signature(ty)?,
+            Some(Type::Tuple(tuple)) if tuple.elems.is_empty() => "void",
+            Some(ty) => match rust_type_to_cyth_signature(ty) {
+                Ok(t) => t,
+                Err(err) => {
+                    println!("cargo:warning=Skipping Cyth host function '{name}': {err}");
+                    continue;
+                }
+            },
             None => "void",
         };
 
-        let args = function
-            .args
-            .iter()
-            .map(|(arg_name, ty)| {
-                let arg_type = rust_type_to_cyth_signature(ty)?;
-                Ok(format!("{arg_type} {arg_name}"))
-            })
-            .collect::<Result<Vec<_>>>()?
-            .join(", ");
+        let mut args = Vec::with_capacity(function.args.len());
+        let mut unsupported_arg = false;
 
-        let signature = format!("{return_type} {signature_name}({args})");
+        for (arg_name, ty) in &function.args {
+            match rust_type_to_cyth_signature(ty) {
+                Ok(arg_type) => args.push(format!("{arg_type} {arg_name}")),
+                Err(err) => {
+                    println!(
+                        "cargo:warning=Skipping Cyth host function '{name}' (arg '{arg_name}'): {err}"
+                    );
+                    unsupported_arg = true;
+                    break;
+                }
+            }
+        }
+
+        if unsupported_arg {
+            continue;
+        }
+
+        let args_str = args.join(", ");
+        let signature = format!("{return_type} {signature_name}({args_str})");
 
         writeln!(
             output,

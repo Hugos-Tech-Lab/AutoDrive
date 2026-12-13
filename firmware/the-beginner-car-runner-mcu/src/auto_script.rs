@@ -18,11 +18,12 @@ use crate::{
     the_beginner_car_hardware::TheBeginnerCarHardware,
     uptime_in_ms::uptime_in_ms,
 };
-use anyhow::{Result, bail};
+use anyhow::{Context, Result, bail};
 use esp_idf_svc::hal::delay::FreeRtos;
 use log::{error, info, warn};
 use the_beginner_car_spi_protocol::AutoScriptRunnerState;
 use wamr_rust_sdk::sys::{WASMModuleInstanceCommon, wasm_runtime_terminate};
+
 pub mod atomic_auto_script_state;
 pub mod cancellation_token;
 pub mod exposed_functions;
@@ -63,28 +64,30 @@ impl AutoScript {
             let active_wasm_instance = active_wasm_instance.clone();
             move || {
                 loop {
-                    let current_ticks_ms = uptime_in_ms();
-                    let last_host_fn_call_ticks_ms =
-                        last_host_fn_call_ticks_ms.load(Ordering::Relaxed);
-                    let time_since_last_host_fn_call_ms =
-                        current_ticks_ms.wrapping_sub(last_host_fn_call_ticks_ms);
+                    if active_wasm_instance.load(Ordering::Acquire) != 0 {
+                        let current_ticks_ms = uptime_in_ms();
+                        let last_ticks = last_host_fn_call_ticks_ms.load(Ordering::Acquire);
+                        let elapsed_ms = current_ticks_ms.wrapping_sub(last_ticks);
 
-                    if time_since_last_host_fn_call_ms > 2000 {
-                        let inst_ptr = active_wasm_instance.load(Ordering::Relaxed);
-                        if inst_ptr != 0 {
-                            warn!("Timeout! Terminate runtime");
-                            unsafe {
-                                wasm_runtime_terminate(inst_ptr as *mut WASMModuleInstanceCommon)
-                            };
+                        if elapsed_ms > 2000 {
+                            let inst_ptr = active_wasm_instance.swap(0, Ordering::AcqRel);
+                            if inst_ptr != 0 {
+                                warn!("Timeout! Terminate runtime");
+                                unsafe {
+                                    wasm_runtime_terminate(
+                                        inst_ptr as *mut WASMModuleInstanceCommon,
+                                    );
+                                }
+                            }
                         }
                     }
                     FreeRtos::delay_ms(1000);
                 }
             }
         })
-        .unwrap();
+        .context("Failed to spawn wasm_supervisor thread")?;
 
-        let wasm_thread = spawn_thread(c"wasm", 5, 8 * 1024, {
+        let wasm_thread = spawn_thread(c"wasm", 5, 20 * 1024, {
             let ct = ct.clone();
             let running = running.clone();
             let auto_script_state = auto_script_state.clone();
@@ -146,11 +149,11 @@ impl AutoScript {
 
         self.ct.reset();
 
-        let res = self.sender.send(WasmThreadCommand::Run { data });
-        if let Err(err) = res {
+        if let Err(err) = self.sender.send(WasmThreadCommand::Run { data }) {
             *running_guard = false;
             error!("Error running script: {}", err);
-        };
+            return Err(err).context("Failed to send script to wasm thread");
+        }
 
         self.auto_script_state
             .store(AutoScriptRunnerState::ReceivedByWasmMcu);

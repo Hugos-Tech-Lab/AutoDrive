@@ -8,13 +8,16 @@ use the_beginner_car_spi_protocol::Position;
 use crate::{
     auto_script::cancellation_token::CancellationToken,
     hardware_config::HardwareConfig,
-    the_beginner_car_hardware::{ir_sensor_array::IrSensorArray, wheel::Wheel},
+    the_beginner_car_hardware::{
+        ir_sensor_array::IrSensorArray, official_position::OfficialPosition, wheel::Wheel,
+    },
     user_storage::UserStorage,
 };
 
 pub mod ir_sensor_array;
 pub mod kalman_filter;
 pub mod led;
+pub mod official_position;
 pub mod wheel;
 
 // #[derive(Debug, PartialEq)]
@@ -40,6 +43,7 @@ pub struct TheBeginnerCarHardware {
     battery_voltage: AtomicU32,
     hardware_config: HardwareConfig,
     user_storage: UserStorage,
+    official_position: OfficialPosition,
 }
 
 impl TheBeginnerCarHardware {
@@ -63,6 +67,7 @@ impl TheBeginnerCarHardware {
             emergency_stop: EmergencyStop {},
             hardware_config,
             user_storage: UserStorage::new().unwrap(),
+            official_position: OfficialPosition::default(),
         }
     }
 
@@ -124,6 +129,14 @@ impl TheBeginnerCarHardware {
         // self.allowed_controller = controller;
     }
 
+    pub fn set_official_position(&self, x_cm: f32, y_cm: f32, heading_radians: f32) {
+        self.official_position.set(x_cm, y_cm, heading_radians);
+    }
+
+    pub fn get_official_position(&self) -> u32 {
+        self.official_position.get_raw()
+    }
+
     pub fn notify_position_from_camera(&self, position: Position) {
         // self.kalman_filter.update(Position {
         //     x: position.x,
@@ -177,10 +190,10 @@ impl TheBeginnerCarHardware {
         0
     }
 
-    pub fn get_position(&self) -> Option<Position> {
-        // self.kalman_filter.position()
-        None
-    }
+    // pub fn get_official_position(&self) -> Option<Position> {
+    //     // self.kalman_filter.position()
+    //     self.official_position.get()
+    // }
 
     pub fn stop_all(&self) {
         self.wheel_left.motor().stop().unwrap();

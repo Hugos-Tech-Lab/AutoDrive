@@ -1,4 +1,8 @@
-use std::{sync::mpsc::SyncSender, thread, time::Duration};
+use std::{
+    sync::{Arc, atomic::AtomicBool, mpsc::SyncSender},
+    thread,
+    time::Duration,
+};
 pub mod battery_monitor;
 
 use esp_idf_svc::{
@@ -130,14 +134,20 @@ pub fn main() -> anyhow::Result<()> {
         log_receiver,
     );
 
+    let is_inside_boundaries: Arc<AtomicBool> = Arc::new(AtomicBool::new(false));
+
     let auto_script_driver = AutoScriptDriver::new(
         runtime_mcu_connection.clone(),
         edge_connection.clone(),
         log_manager,
+        is_inside_boundaries.clone(),
     );
 
-    let official_position =
-        OfficialPosition::new(runtime_mcu_connection.clone(), edge_connection.clone());
+    let official_position = OfficialPosition::new(
+        runtime_mcu_connection.clone(),
+        edge_connection.clone(),
+        is_inside_boundaries,
+    );
     official_position.start().unwrap();
 
     // let auto_script_offical_position

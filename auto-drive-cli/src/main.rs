@@ -91,7 +91,7 @@ async fn main() {
 
     // --- Read File and Prepare Request ---
     let wasm_bytes = fs::read(&wasm_file).expect("Failed to read WASM file");
-    
+
     let file_part = multipart::Part::bytes(wasm_bytes)
         .file_name(wasm_file.file_name().unwrap().to_string_lossy().to_string())
         .mime_str("application/wasm")
@@ -126,13 +126,13 @@ async fn main() {
                 match chunk {
                     Ok(bytes) => {
                         buffer.push_str(&String::from_utf8_lossy(&bytes));
-                        
+
                         // Process complete lines
                         while let Some(pos) = buffer.find('\n') {
                             let line = buffer[..pos].to_string();
                             buffer = buffer[pos + 1..].to_string();
                             let line = line.trim_end_matches('\r');
-                            
+
                             process_sse_line(&line, &run_uuid).await;
                         }
                     }
@@ -154,7 +154,7 @@ async fn process_sse_line(line: &str, run_uuid: &Arc<Mutex<Option<String>>>) {
 
     if line.starts_with("data:") {
         let data = line["data:".len()..].trim_start();
-        
+
         // Check for run_uuid
         if data.contains("\"run_uuid\"") {
             if let Ok(parsed) = serde_json::from_str::<Value>(data) {
@@ -189,7 +189,7 @@ async fn process_sse_line(line: &str, run_uuid: &Arc<Mutex<Option<String>>>) {
 
 fn load_auth_token() -> Option<String> {
     let mut check_paths = vec![PathBuf::from(".env")];
-    
+
     // Add executable directory to check paths
     if let Ok(exe_path) = env::current_exe() {
         if let Some(parent) = exe_path.parent() {
@@ -203,7 +203,11 @@ fn load_auth_token() -> Option<String> {
                 if line.starts_with("AUTH_TOKEN=") {
                     let token = line["AUTH_TOKEN=".len()..].trim();
                     // Strip quotes and carriage returns
-                    return Some(token.trim_matches(|c| c == '"' || c == '\'' || c == '\r').to_string());
+                    return Some(
+                        token
+                            .trim_matches(|c| c == '"' || c == '\'' || c == '\r')
+                            .to_string(),
+                    );
                 }
             }
         }
@@ -222,8 +226,10 @@ fn find_latest_wasm() -> Option<PathBuf> {
 
     for dir in search_dirs {
         let path = Path::new(dir);
-        if !path.exists() { continue; }
-        
+        if !path.exists() {
+            continue;
+        }
+
         if let Ok(entries) = fs::read_dir(path) {
             for entry in entries.flatten() {
                 let p = entry.path();
@@ -240,7 +246,7 @@ fn find_latest_wasm() -> Option<PathBuf> {
             }
         }
     }
-    
+
     latest_path
 }
 
@@ -258,17 +264,25 @@ fn setup_ctrl_c_handler(run_uuid: Arc<Mutex<Option<String>>>, auth_token: String
 
         let res = if let Some(id) = uuid {
             println!("{GREEN}[INFO]{RESET} Sending cancel for run: {}", id);
-            req.json(&serde_json::json!({ "run_uuid": id })).send().await
+            req.json(&serde_json::json!({ "run_uuid": id }))
+                .send()
+                .await
         } else {
             println!("{GREEN}[INFO]{RESET} No run_uuid received yet, sending general cancel.");
             req.send().await
         };
 
         if let Err(e) = res {
-            println!("{YELLOW}[WARN]{RESET} Warning: cancel request failed: {}", e);
+            println!(
+                "{YELLOW}[WARN]{RESET} Warning: cancel request failed: {}",
+                e
+            );
         } else if let Ok(r) = res {
             if !r.status().is_success() {
-                println!("{YELLOW}[WARN]{RESET} Warning: cancel request returned status: {}", r.status());
+                println!(
+                    "{YELLOW}[WARN]{RESET} Warning: cancel request returned status: {}",
+                    r.status()
+                );
             }
         }
 

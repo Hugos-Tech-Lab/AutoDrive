@@ -144,15 +144,7 @@ impl SpiSlave {
         self.wait_until_master_ready_pin(false)
     }
 
-    fn read(&mut self) -> anyhow::Result<Box<[u8; PACKET_SIZE]>> {
-        let mut rx = [0u8; PACKET_SIZE];
-        let tx = [0u8; PACKET_SIZE];
-
-        assert!(
-            tx.len() >= rx.len(),
-            "TX buffer must be at least as large as RX buffer"
-        );
-
+    fn read(&mut self, rx: &mut [u8; PACKET_SIZE], tx: &[u8; PACKET_SIZE]) -> anyhow::Result<()> {
         let mut transaction = spi_slave_transaction_t {
             length: (tx.len() * 8) as usize,
             trans_len: 0,
@@ -171,17 +163,14 @@ impl SpiSlave {
 
         self.slave_wants_data.set_low()?;
 
-        Ok(Box::new(rx))
+        Ok(())
     }
 
-    fn write(&mut self, data: Box<[u8; PACKET_SIZE]>) -> anyhow::Result<()> {
-        let mut rx = [0u8; PACKET_SIZE];
-
-        assert!(
-            data.len() >= rx.len(),
-            "TX buffer must be at least as large as RX buffer"
-        );
-
+    fn write(
+        &mut self,
+        data: &[u8; PACKET_SIZE],
+        rx: &mut [u8; PACKET_SIZE],
+    ) -> anyhow::Result<()> {
         let mut transaction = spi_slave_transaction_t {
             length: (data.len() * 8) as usize,
             trans_len: 0,
@@ -210,19 +199,19 @@ impl SpiSlave {
         F: FnMut(TReq) -> TRes,
     {
         let mut connection_maybe_lost = false;
+        let mut rx_buf = Box::new([0u8; PACKET_SIZE]);
+        let zero_tx = Box::new([0u8; PACKET_SIZE]);
+        let mut tx_buf = Box::new([0u8; PACKET_SIZE]);
 
         'requests: loop {
             let mut request = Vec::<SpiPacket>::new();
             loop {
-                let packet = match self.read() {
-                    Ok(packet) => packet,
-                    Err(e) => {
-                        log::error!("Cannot read packet: {}", e);
-                        connection_maybe_lost = true;
-                        continue 'requests;
-                    }
-                };
-                let packet = match SpiPacket::from_bytes(packet.as_ref()) {
+                if let Err(e) = self.read(&mut rx_buf, &zero_tx) {
+                    log::error!("Cannot read packet: {}", e);
+                    connection_maybe_lost = true;
+                    continue 'requests;
+                }
+                let packet = match SpiPacket::from_bytes(rx_buf.as_ref()) {
                     Ok(packet) => packet,
                     Err(e) => {
                         log::error!("Cannot decode packet: '{:?}'. Is the SPI bridge OKAY?", e);
@@ -232,8 +221,9 @@ impl SpiSlave {
                     }
                 };
 
-                let packet = request.push_mut(packet);
-                if packet.is_last() {
+                let is_last = packet.is_last();
+                request.push(packet);
+                if is_last {
                     break;
                 }
             }
@@ -242,14 +232,19 @@ impl SpiSlave {
                 connection_maybe_lost = false;
             }
 
-            let request = SpiPackets::from_vec(request);
-            let request: TReq = match postcard::from_bytes(&request.payload()) {
+            let payload = {
+                let packets = SpiPackets::from_vec(request);
+                packets.payload()
+            };
+
+            let request: TReq = match postcard::from_bytes(&payload) {
                 Ok(packet) => packet,
                 Err(e) => {
                     log::error!("Cannot get request from bytes: {:?}", e);
                     continue 'requests;
                 }
             };
+            drop(payload);
 
             let response = handler(request);
 
@@ -268,9 +263,11 @@ impl SpiSlave {
                     continue 'requests;
                 }
             };
+            drop(response);
 
             for packet in packets.iter() {
-                if let Err(err) = self.write(Box::new(packet.to_bytes())) {
+                *tx_buf = packet.to_bytes();
+                if let Err(err) = self.write(&tx_buf, &mut rx_buf) {
                     log::error!("Cannot write packet: {:?}", err);
                     continue 'requests;
                 }

@@ -12,7 +12,7 @@ pub struct CalibrationReadings {
 pub struct Position {
     pub x_cm: f32,
     pub y_cm: f32,
-    pub rotation_radians: f32,
+    pub heading_radians: f32,
     pub time_since_month_start_ms: u32,
 }
 
@@ -20,7 +20,7 @@ impl Position {
     pub fn add(&mut self, other: Self) {
         self.x_cm += other.x_cm;
         self.y_cm += other.y_cm;
-        self.rotation_radians += other.rotation_radians;
+        self.heading_radians += other.heading_radians;
         self.time_since_month_start_ms = other.time_since_month_start_ms;
     }
 }
@@ -56,12 +56,13 @@ pub enum RequestToHardware {
     LightOn,
     LightOff,
     FlushLogs,
-    GetPosition,
     GetAutoScriptState,
     NotifyPositionFromCamera { position: Position },
+    NotifyOfficialPosition { position: Position },
     NotifyBatteryReadings { voltage: f32 },
     NotifyIrSensorReadings { readings: IrSensorArray },
     RunAutoScript { run_uuid: String, data: Vec<u8> },
+    EmergencyStop { heading_decidegrees: u16 },
     StopAutoScript,
     Uptime,
     GetWheelEncoderCounts,
@@ -97,9 +98,6 @@ pub enum ResponseFromHardware {
         state: AutoScriptRunnerState,
     },
     CalibrationReadings {},
-    Position {
-        position: Option<Position>,
-    },
     Uptime {
         ms: u32,
     },

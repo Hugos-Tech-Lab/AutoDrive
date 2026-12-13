@@ -2,7 +2,7 @@ use std::{
     io,
     sync::{
         Arc, Mutex,
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicU32, Ordering},
     },
     thread::{self, JoinHandle},
     time::Duration,
@@ -22,22 +22,35 @@ use crate::{
     runtime_mcu_connection::RuntimeMcuConnection,
 };
 
+const CAMERA_EXPIRATION_MS: u32 = 5_000;
+
 #[derive(Debug, Clone)]
 pub struct OfficialPosition {
     runtime_mcu_connection: RuntimeMcuConnection,
     edge_connection: TcpServer,
     position_tracker: Arc<Mutex<PositionTracker>>,
-    received_position_from_camera: Arc<AtomicBool>,
+    last_camera_timestamp_ms: Arc<AtomicU32>,
+    is_inside_boundaries: Arc<AtomicBool>,
 }
 
 impl OfficialPosition {
-    pub fn new(runtime_mcu_connection: RuntimeMcuConnection, edge_connection: TcpServer) -> Self {
+    pub fn new(
+        runtime_mcu_connection: RuntimeMcuConnection,
+        edge_connection: TcpServer,
+        is_inside_boundaries: Arc<AtomicBool>,
+    ) -> Self {
         Self {
             runtime_mcu_connection,
             edge_connection,
             position_tracker: Arc::new(Mutex::new(PositionTracker::new())),
-            received_position_from_camera: Arc::new(AtomicBool::new(false)),
+            last_camera_timestamp_ms: Arc::new(AtomicU32::new(0)),
+            is_inside_boundaries,
         }
+    }
+
+    /// Returns whether the vehicle is currently inside the boundaries (false if camera fix expired).
+    pub fn is_inside(&self) -> bool {
+        self.is_inside_boundaries.load(Ordering::Acquire)
     }
 
     pub fn start(&self) -> io::Result<Vec<JoinHandle<()>>> {
@@ -47,7 +60,8 @@ impl OfficialPosition {
             let runtime = self.runtime_mcu_connection.clone();
             let edge_connection = self.edge_connection.clone();
             let tracker = Arc::clone(&self.position_tracker);
-            let received_position_from_camera = Arc::clone(&self.received_position_from_camera);
+            let last_camera_ts = Arc::clone(&self.last_camera_timestamp_ms);
+            let is_inside_atomic = Arc::clone(&self.is_inside_boundaries);
 
             let handle = thread::Builder::new()
                 .name("wheel_encoder_reader".to_string())
@@ -57,8 +71,7 @@ impl OfficialPosition {
                     let mut previous_position_x_cm: f32 = 0.0;
                     let mut previous_position_y_cm: f32 = 0.0;
                     let mut previous_position_heading_radians: f32 = 0.0;
-                    let mut was_inside = true;
-
+                    let mut was_in_bounds = false;
                     loop {
                         next_tick += ENCODER_INTERVAL;
 
@@ -71,7 +84,7 @@ impl OfficialPosition {
 
                                 let position = match tracker.lock() {
                                     Ok(mut tracker) => {
-                                        tracker.update_wheels(left_wheel, right_wheel, timestamp);
+                                        tracker.update_wheels(0, 0, timestamp);
                                         tracker.position()
                                     }
                                     Err(err) => {
@@ -79,6 +92,18 @@ impl OfficialPosition {
                                         break;
                                     }
                                 };
+
+                                let last_cam = last_camera_ts.load(Ordering::Acquire);
+                                let has_valid_camera = last_cam != 0
+                                    && timestamp.saturating_sub(last_cam) <= CAMERA_EXPIRATION_MS;
+
+                                let is_in_bounds = has_valid_camera
+                                    && Self::check_coordinates_in_boundaries(
+                                        position.x_cm,
+                                        position.y_cm,
+                                    );
+
+                                is_inside_atomic.store(is_in_bounds, Ordering::Relaxed);
 
                                 if !(position.x_cm == previous_position_x_cm
                                     && position.y_cm == previous_position_y_cm
@@ -89,24 +114,21 @@ impl OfficialPosition {
                                     previous_position_y_cm = position.y_cm;
                                     previous_position_heading_radians = position.rotation_radians;
 
-                                    let should_stop =
-                                        if received_position_from_camera.load(Ordering::Acquire) {
-                                            let is_inside = Self::is_inside_boundaries(
-                                                position.x_cm,
-                                                position.y_cm,
-                                            );
-                                            let exited_room = was_inside && !is_inside;
-                                            was_inside = is_inside;
-                                            exited_room
-                                        } else {
-                                            false
-                                        };
+                                    dbg!(is_in_bounds);
+                                    let should_emergency_stop;
+                                    if was_in_bounds && !is_in_bounds {
+                                        should_emergency_stop = true;
+                                    } else {
+                                        should_emergency_stop = false;
+                                    }
 
-                                    Self::on_position(
+                                    was_in_bounds = is_in_bounds;
+
+                                    Self::on_official_position(
                                         &edge_connection,
                                         &runtime,
                                         &position,
-                                        should_stop,
+                                        should_emergency_stop,
                                     );
                                 }
                             }
@@ -138,7 +160,8 @@ impl OfficialPosition {
         // Camera measurements
         {
             let tracker = Arc::clone(&self.position_tracker);
-            let received_position_from_camera = Arc::clone(&self.received_position_from_camera);
+            let last_camera_ts = Arc::clone(&self.last_camera_timestamp_ms);
+            let is_inside_atomic = Arc::clone(&self.is_inside_boundaries);
 
             self.edge_connection.on_message(move |message| {
                 if let TheBeginnerCarIncomingMessages::NotifyPositionFromCamera {
@@ -158,17 +181,21 @@ impl OfficialPosition {
                     match tracker.lock() {
                         Ok(mut tracker) => {
                             tracker.update_camera(measurement);
-                            received_position_from_camera.store(true, Ordering::Release);
-
                             let position = tracker.position();
 
-                            info!(
-                                "Estimated position: x={:.1} cm, y={:.1} cm, heading={:.3} rad (±{:.1} cm)",
-                                position.x_cm,
-                                position.y_cm,
-                                position.rotation_radians,
-                                position.uncertainty_radius_cm
-                            );
+                            // Record local receipt time and immediately update boundary state
+                            last_camera_ts.store(current_timestamp_ms(), Ordering::Release);
+                            let inside =
+                                Self::check_coordinates_in_boundaries(position.x_cm, position.y_cm);
+                            is_inside_atomic.store(inside, Ordering::Release);
+
+                            // info!(
+                            //     "Estimated position: x={:.1} cm, y={:.1} cm, heading={:.3} rad (±{:.1} cm)",
+                            //     position.x_cm,
+                            //     position.y_cm,
+                            //     position.rotation_radians,
+                            //     position.uncertainty_radius_cm
+                            // );
                         }
                         Err(err) => {
                             warn!("Position tracker mutex poisoned: {}", err);
@@ -181,11 +208,11 @@ impl OfficialPosition {
         Ok(handles)
     }
 
-    fn on_position(
+    fn on_official_position(
         edge_connection: &TcpServer,
         runtime_mcu_connection: &RuntimeMcuConnection,
         position: &Position,
-        should_stop: bool,
+        should_emergency_stop: bool,
     ) {
         edge_connection.send(TheBeginnerCarOutgoingMessages::Position {
             x_cm: position.x_cm,
@@ -195,8 +222,11 @@ impl OfficialPosition {
             time_since_month_start_ms: position.time_since_month_start_ms,
         });
 
-        if should_stop {
-            if let Err(err) = runtime_mcu_connection.send(RequestToHardware::StopAutoScript) {
+        if should_emergency_stop {
+            dbg!("e-stop");
+            if let Err(err) = runtime_mcu_connection.send(RequestToHardware::EmergencyStop {
+                heading_decidegrees: 0,
+            }) {
                 warn!("Failed to send StopAutoScript: {:?}", err);
             }
         }
@@ -209,7 +239,7 @@ impl OfficialPosition {
             .map(|tracker| tracker.position())
     }
 
-    fn is_inside_boundaries(x: f32, y: f32) -> bool {
+    fn check_coordinates_in_boundaries(x: f32, y: f32) -> bool {
         const DOOR_STEP_CORNER_X: f32 = 455.0;
         const DOOR_STEP_CORNER_Y: f32 = 254.5;
 

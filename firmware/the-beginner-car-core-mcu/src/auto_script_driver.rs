@@ -1,5 +1,8 @@
 use std::{
-    sync::{Arc, Mutex},
+    sync::{
+        Arc, Mutex,
+        atomic::{AtomicBool, Ordering},
+    },
     thread,
     time::Duration,
 };
@@ -45,6 +48,7 @@ impl AutoScriptDriver {
         runtime_mcu_connection: RuntimeMcuConnection,
         edge_connection: TcpServer,
         log_manager: LogManager,
+        is_inside_boundaries: Arc<AtomicBool>,
     ) -> Self {
         let current_auto_script: Arc<Mutex<Option<AutoScriptState>>> = Arc::new(Mutex::new(None));
 
@@ -117,6 +121,7 @@ impl AutoScriptDriver {
                     &runtime_mcu_connection,
                     &edge_connection,
                     &log_manager,
+                    &is_inside_boundaries,
                 );
             }
         });
@@ -135,13 +140,22 @@ impl AutoScriptDriver {
         runtime_mcu_connection: &RuntimeMcuConnection,
         edge_connection: &TcpServer,
         log_manager: &LogManager,
+        is_inside_boundaries: &Arc<AtomicBool>,
     ) {
         match message {
             TheBeginnerCarIncomingMessages::StartAutoScript { auto_script } => {
                 info!("start auto script");
+                if !is_inside_boundaries.load(Ordering::Relaxed) {
+                    dbg!("exiting bc camera");
+                    edge_connection.send(TheBeginnerCarOutgoingMessages::AutoScriptStopped {
+                        run_uuid: auto_script.run_uuid.clone(),
+                        script_stop_time_utc_ms: 0,
+                        time_trials_dnf: false,
+                    });
+                    return; // TODO, error not in camera range
+                }
 
                 let mut current_auto_script_lock = current_auto_script.lock().unwrap();
-
                 if current_auto_script_lock.is_some() {
                     warn!("already has auto script running");
                     return; // TODO: Error already has script

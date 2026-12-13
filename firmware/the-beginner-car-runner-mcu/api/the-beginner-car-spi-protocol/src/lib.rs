@@ -62,6 +62,7 @@ pub enum RequestToHardware {
     NotifyBatteryReadings { voltage: f32 },
     NotifyIrSensorReadings { readings: IrSensorArray },
     RunAutoScript { run_uuid: String, data: Vec<u8> },
+    EmergencyStop { heading_decidegrees: u16 },
     StopAutoScript,
     Uptime,
     GetWheelEncoderCounts,

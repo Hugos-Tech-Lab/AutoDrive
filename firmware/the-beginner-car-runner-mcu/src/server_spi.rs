@@ -4,7 +4,10 @@ use std::{
 };
 
 use common_firmware::spi_slave::{SpiSlave, SpiSlaveHardware};
-use esp_idf_svc::hal::gpio::{InputPin, OutputPin};
+use esp_idf_svc::hal::{
+    delay::FreeRtos,
+    gpio::{InputPin, OutputPin},
+};
 use log::info;
 use the_beginner_car_spi_protocol::{RequestToHardware, ResponseFromHardware};
 
@@ -98,6 +101,19 @@ impl ServerSpi {
                     auto_script.cancel()
                 }
             } // TODO: RENAME TO CANCEL AutoScript
+            RequestToHardware::EmergencyStop {
+                heading_decidegrees: _,
+            } => {
+                if auto_script.is_running() {
+                    auto_script.cancel();
+                    the_beginner_car.wheel_left().motor().set_pwm(-127);
+                    the_beginner_car.wheel_right().motor().set_pwm(-127);
+                    FreeRtos::delay_ms(1000);
+                    the_beginner_car.wheel_left().motor().set_pwm(0);
+                    the_beginner_car.wheel_right().motor().set_pwm(0);
+                }
+            }
+
             RequestToHardware::Uptime => {
                 return ResponseFromHardware::Uptime { ms: uptime_in_ms() };
             }

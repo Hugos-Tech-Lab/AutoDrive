@@ -103,20 +103,11 @@ define_wasm_api! {
 
     ////////////////////////////////////////////
 
-    /// Sets the onboard LED color
-    fn set_onboard_led_color(r: u8, g: u8, b: u8);
-
-    fn set_led_left_on();
-
-    fn set_led_left_off();
-
-    fn set_led_right_on();
-
-    fn set_led_right_off();
-
     // ===================
     // = IR SENSOR ARRAY =
     // ===================
+
+    fn test_multi_return_values() -> (u32, u32);
 
     fn get_ir_front_far_left_value() -> u16;
 

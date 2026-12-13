@@ -80,28 +80,6 @@ impl WasmExports for TheBeginnerCarExports {
     /// # Safety
     ///
     /// Must be called from within a WASM runtime with a valid exec_env.
-    #[unsafe(no_mangle)]
-    unsafe extern "C" fn set_onboard_led_color(exec_env: *mut c_void, _r: u8, _g: u8, _b: u8) {
-        let _ = wasm_hardware_lock!(exec_env);
-        unimplemented!();
-    }
-
-    unsafe extern "C" fn set_led_left_on(exec_env: *mut c_void) {
-        let _ = wasm_hardware_lock!(exec_env);
-    }
-
-    unsafe extern "C" fn set_led_left_off(exec_env: *mut c_void) {
-        let _ = wasm_hardware_lock!(exec_env);
-    }
-
-    unsafe extern "C" fn set_led_right_on(exec_env: *mut c_void) {
-        let _ = wasm_hardware_lock!(exec_env);
-    }
-
-    unsafe extern "C" fn set_led_right_off(exec_env: *mut c_void) {
-        let _ = wasm_hardware_lock!(exec_env);
-    }
-
     unsafe extern "C" fn get_ir_back_center_value(exec_env: *mut c_void) -> u16 {
         let hardware = &wasm_hardware_lock!(exec_env).hardware;
         hardware.get_ir_back_center_value()
@@ -256,6 +234,10 @@ impl WasmExports for TheBeginnerCarExports {
         let user_storage = hardware.user_storage();
         let current_user = user_storage.get_current_user();
         user_storage.set_i32(key, current_user, value);
+    }
+
+    unsafe extern "C" fn test_multi_return_values(exec_env: *mut c_void) -> (u32, u32) {
+        (6, 7)
     }
 }
 

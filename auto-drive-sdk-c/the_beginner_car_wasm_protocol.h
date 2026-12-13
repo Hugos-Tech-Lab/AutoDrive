@@ -106,21 +106,8 @@ extern int32_t get_right_wheel_encoder_total_pulses(void);
 __attribute__((import_module("host"), import_name("set_right_motor_pwm")))
 extern void set_right_motor_pwm(int8_t duty_cycle);
 
-/** Sets the onboard LED color */
-__attribute__((import_module("host"), import_name("set_onboard_led_color")))
-extern void set_onboard_led_color(uint8_t r, uint8_t g, uint8_t b);
-
-__attribute__((import_module("host"), import_name("set_led_left_on")))
-extern void set_led_left_on(void);
-
-__attribute__((import_module("host"), import_name("set_led_left_off")))
-extern void set_led_left_off(void);
-
-__attribute__((import_module("host"), import_name("set_led_right_on")))
-extern void set_led_right_on(void);
-
-__attribute__((import_module("host"), import_name("set_led_right_off")))
-extern void set_led_right_off(void);
+__attribute__((import_module("host"), import_name("test_multi_return_values")))
+extern void test_multi_return_values(uint32_t *out_0, uint32_t *out_1);
 
 __attribute__((import_module("host"), import_name("get_ir_front_far_left_value")))
 extern uint16_t get_ir_front_far_left_value(void);

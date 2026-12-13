@@ -76,12 +76,8 @@ pub fn generate_header(functions: &[ApiFunction]) -> Result<String> {
 
         let name = function.name.to_string();
 
-        let return_type = match &function.return_type {
-            Some(ty) => rust_type_to_c(ty)?,
-            None => "void",
-        };
-
-        let args = function
+        // Collect standard input arguments
+        let mut args = function
             .args
             .iter()
             .map(|(arg_name, ty)| {
@@ -95,7 +91,24 @@ pub fn generate_header(functions: &[ApiFunction]) -> Result<String> {
             })
             .collect::<Result<Vec<_>>>()?;
 
-        let args = if args.is_empty() {
+        // Handle return type (converting tuples into out-pointer parameters)
+        let return_type = match &function.return_type {
+            Some(Type::Tuple(tuple)) => {
+                if tuple.elems.is_empty() {
+                    "void"
+                } else {
+                    for (idx, elem_ty) in tuple.elems.iter().enumerate() {
+                        let c_type = rust_type_to_c(elem_ty)?;
+                        args.push(format!("{c_type} *out_{idx}"));
+                    }
+                    "void"
+                }
+            }
+            Some(ty) => rust_type_to_c(ty)?,
+            None => "void",
+        };
+
+        let args_str = if args.is_empty() {
             "void".to_string()
         } else {
             args.join(", ")
@@ -107,7 +120,7 @@ pub fn generate_header(functions: &[ApiFunction]) -> Result<String> {
         )
         .unwrap();
 
-        writeln!(output, "extern {return_type} {name}({args});\n").unwrap();
+        writeln!(output, "extern {return_type} {name}({args_str});\n").unwrap();
     }
 
     writeln!(output, "#ifdef __cplusplus").unwrap();

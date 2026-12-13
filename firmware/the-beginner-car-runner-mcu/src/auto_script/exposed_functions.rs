@@ -240,8 +240,24 @@ impl WasmExports for TheBeginnerCarExports {
         exec_env: *mut core::ffi::c_void,
         out: *mut (u32, u32),
     ) {
+        let app_offset = out as u32;
+        let len = core::mem::size_of::<(u32, u32)>() as u64;
+
         unsafe {
-            out.write_unaligned((10, 20));
+            let module_inst = wasm_runtime_get_module_inst(exec_env as _);
+            if module_inst.is_null() {
+                return;
+            }
+
+            if !wasm_runtime_validate_app_addr(module_inst, app_offset as u64, len) {
+                return;
+            }
+
+            let native_ptr =
+                wasm_runtime_addr_app_to_native(module_inst, app_offset as u64) as *mut (u32, u32);
+            if !native_ptr.is_null() {
+                native_ptr.write_unaligned((10, 20));
+            }
         }
     }
 }

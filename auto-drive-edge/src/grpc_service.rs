@@ -196,7 +196,7 @@ impl AutoDriveEdgeService for GrpcService {
         &self,
         _request: Request<WatchVehicleLogsRequest>,
     ) -> Result<Response<Self::WatchVehicleLogsStream>, Status> {
-        return Err(Status::not_found(format!("NOT IMPLEMENTED",)));
+        return Err(Status::not_found("NOT IMPLEMENTED".to_string()));
     }
 
     type WatchHardwareStatusStream = ReceiverStream<Result<WatchHardwareStatusResponse, Status>>;
@@ -205,7 +205,7 @@ impl AutoDriveEdgeService for GrpcService {
         &self,
         _request: Request<WatchHardwareStatusRequest>,
     ) -> Result<Response<Self::WatchHardwareStatusStream>, Status> {
-        return Err(Status::not_found(format!("NOT IMPLEMENTED",)));
+        return Err(Status::not_found("NOT IMPLEMENTED".to_string()));
     }
 
     type WatchVehiclePositionStream =

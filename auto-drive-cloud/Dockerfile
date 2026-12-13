@@ -10,7 +10,7 @@ WORKDIR /workspace
 FROM chef AS planner
 
 COPY auto-drive-edge/api /auto-drive-edge/api
-COPY firmware/the-beginner-car-v1-wifi-firmware/api/the-beginner-car-tcp-protocol /firmware/the-beginner-car-v1-wifi-firmware/api/the-beginner-car-tcp-protocol
+COPY firmware/the-beginner-car-core-mcu/api/the-beginner-car-tcp-protocol /firmware/the-beginner-car-core-mcu/api/the-beginner-car-tcp-protocol
 COPY auto-drive-editor /auto-drive-editor
 
 COPY auto-drive-cloud .
@@ -24,7 +24,7 @@ ENV GIT_HASH=${GIT_HASH}
 
 COPY --from=planner /workspace/recipe.json recipe.json
 COPY auto-drive-edge/api /auto-drive-edge/api
-COPY firmware/the-beginner-car-v1-wifi-firmware/api/the-beginner-car-tcp-protocol /firmware/the-beginner-car-v1-wifi-firmware/api/the-beginner-car-tcp-protocol
+COPY firmware/the-beginner-car-core-mcu/api/the-beginner-car-tcp-protocol /firmware/the-beginner-car-core-mcu/api/the-beginner-car-tcp-protocol
 COPY auto-drive-editor /auto-drive-editor
 COPY auto-drive-cloud/api ./api
 

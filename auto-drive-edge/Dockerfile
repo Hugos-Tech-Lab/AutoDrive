@@ -9,7 +9,7 @@ RUN apt-get update && apt-get install -y \
     libudev-dev \
  && rm -rf /var/lib/apt/lists/*
 
-COPY firmware/the-beginner-car-v1-wifi-firmware/api firmware/the-beginner-car-v1-wifi-firmware/api
+COPY firmware/the-beginner-car-core-mcu/api firmware/the-beginner-car-core-mcu/api
 COPY auto-drive-editor auto-drive-editor
 
 WORKDIR /workspace

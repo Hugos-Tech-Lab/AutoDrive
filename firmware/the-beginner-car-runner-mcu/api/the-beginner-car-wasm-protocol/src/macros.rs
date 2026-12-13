@@ -8,14 +8,23 @@ macro_rules! define_wasm_api {
     ) => {
         #[cfg(target_arch = "wasm32")]
         pub mod guest {
-            #[link(wasm_import_module = "host")]
-            #[allow(improper_ctypes)]
-            unsafe extern "C" {
-                $(
-                    $(#[$meta])*
-                    pub fn $name($($arg: $ty),*) $(-> $ret)?;
-                )*
+            mod raw {
+                #[link(wasm_import_module = "host")]
+                #[allow(improper_ctypes)]
+                unsafe extern "C" {
+                    $(
+                        pub fn $name($($arg: $ty),*) $(-> $ret)?;
+                    )*
+                }
             }
+
+            $(
+                $(#[$meta])*
+                #[inline]
+                pub fn $name($($arg: $ty),*) $(-> $ret)? {
+                    unsafe { raw::$name($($arg),*) }
+                }
+            )*
         }
 
         #[cfg(not(target_arch = "wasm32"))]

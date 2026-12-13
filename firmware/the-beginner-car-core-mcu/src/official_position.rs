@@ -50,35 +50,32 @@ impl OfficialPosition {
                     loop {
                         next_tick += ENCODER_INTERVAL;
 
-                        // match runtime.send(RequestToHardware::GetWheelEncoderCounts) {
-                        //     Ok(ResponseFromHardware::WheelEncoderCounts {
-                        //         left_wheel,
-                        //         right_wheel,
-                        //     }) => {
+                        match runtime.send(RequestToHardware::GetWheelEncoderCounts) {
+                            Ok(ResponseFromHardware::WheelEncoderCounts {
+                                left_wheel,
+                                right_wheel,
+                            }) => {
+                                let timestamp = current_timestamp_ms();
 
-                        let left_wheel = 0;
-                        let right_wheel = 0;
-                        let timestamp = current_timestamp_ms();
-
-                        match tracker.lock() {
-                            Ok(mut tracker) => {
-                                tracker.update_wheels(left_wheel, right_wheel, timestamp);
-                                let position = tracker.position();
-                                Self::send_position(&edge_connection, position);
+                                match tracker.lock() {
+                                    Ok(mut tracker) => {
+                                        tracker.update_wheels(left_wheel, right_wheel, timestamp);
+                                        let position = tracker.position();
+                                        Self::send_position(&edge_connection, position);
+                                    }
+                                    Err(err) => {
+                                        warn!("Position tracker mutex poisoned: {}", err);
+                                        break;
+                                    }
+                                }
                             }
-                            Err(err) => {
-                                warn!("Position tracker mutex poisoned: {}", err);
-                                break;
+                            Ok(_) => {
+                                warn!("Unexpected response when reading wheel encoders");
+                            }
+                            Err(_) => {
+                                warn!("Failed to read wheel encoder counts");
                             }
                         }
-                        //     }
-                        //     Ok(_) => {
-                        //         warn!("Unexpected response when reading wheel encoders");
-                        //     }
-                        //     Err(_) => {
-                        //         warn!("Failed to read wheel encoder counts");
-                        //     }
-                        // }
 
                         let now = std::time::Instant::now();
 

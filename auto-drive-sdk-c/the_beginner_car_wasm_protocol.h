@@ -143,6 +143,9 @@ extern uint16_t get_ir_back_center_value(void);
 __attribute__((import_module("host"), import_name("get_ir_back_left_value")))
 extern uint16_t get_ir_back_left_value(void);
 
+__attribute__((import_module("host"), import_name("get_official_position")))
+extern uint32_t get_official_position(void);
+
 __attribute__((import_module("host"), import_name("get_official_position_x_cm")))
 extern float get_official_position_x_cm(void);
 

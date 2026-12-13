@@ -98,11 +98,6 @@ impl ServerSpi {
                     auto_script.cancel()
                 }
             } // TODO: RENAME TO CANCEL AutoScript
-            RequestToHardware::GetPosition => {
-                let position = the_beginner_car.get_position();
-
-                return ResponseFromHardware::Position { position };
-            }
             RequestToHardware::Uptime => {
                 return ResponseFromHardware::Uptime { ms: uptime_in_ms() };
             }
@@ -123,6 +118,13 @@ impl ServerSpi {
                         .tachometer()
                         .get_total_pulses(),
                 };
+            }
+            RequestToHardware::NotifyOfficialPosition { position } => {
+                the_beginner_car.set_official_position(
+                    position.x_cm,
+                    position.y_cm,
+                    position.heading_radians,
+                );
             }
         }
 

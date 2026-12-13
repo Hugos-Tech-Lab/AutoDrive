@@ -22,6 +22,7 @@ export const HOST_FUNCTIONS = [
   { signature: "int getIrFrontFarRightValue()", importName: "get_ir_front_far_right_value" },
   { signature: "int getIrBackCenterValue()", importName: "get_ir_back_center_value" },
   { signature: "int getIrBackLeftValue()", importName: "get_ir_back_left_value" },
+  { signature: "int getOfficialPosition()", importName: "get_official_position" },
   { signature: "float getOfficialPositionXCm()", importName: "get_official_position_x_cm" },
   { signature: "float getOfficialPositionYCm()", importName: "get_official_position_y_cm" },
   { signature: "float getOfficialHeadingRadians()", importName: "get_official_heading_radians" },

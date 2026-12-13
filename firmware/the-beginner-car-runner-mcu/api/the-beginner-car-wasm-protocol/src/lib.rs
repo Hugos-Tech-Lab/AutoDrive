@@ -138,6 +138,8 @@ define_wasm_api! {
 
     // fn get_official_position(&mut x_cm: f32, &mut y_cm: f32, &mut heading: f32);
 
+    fn get_official_position() -> u32;
+
     fn get_official_position_x_cm() -> f32;
 
     fn get_official_position_y_cm() -> f32;

@@ -213,6 +213,11 @@ impl WasmExports for TheBeginnerCarExports {
         todo!()
     }
 
+    unsafe extern "C" fn get_official_position(exec_env: *mut c_void) -> u32 {
+        let wasm_data = wasm_hardware_lock!(exec_env);
+        wasm_data.hardware.get_official_position()
+    }
+
     unsafe extern "C" fn putchar(exec_env: *mut c_void, value: u8) {
         let wasm_data = wasm_hardware_lock!(exec_env);
 

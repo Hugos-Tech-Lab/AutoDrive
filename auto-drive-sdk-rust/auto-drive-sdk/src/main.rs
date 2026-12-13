@@ -1,7 +1,6 @@
 #![no_main]
 #![no_std]
 
-use alloc::vec;
 
 extern crate alloc;
 

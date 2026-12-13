@@ -81,10 +81,9 @@ impl OfficialPosition {
                                 right_wheel,
                             }) => {
                                 let timestamp = current_timestamp_ms();
-
                                 let position = match tracker.lock() {
                                     Ok(mut tracker) => {
-                                        tracker.update_wheels(0, 0, timestamp);
+                                        tracker.update_wheels(left_wheel, right_wheel, timestamp);
                                         tracker.position()
                                     }
                                     Err(err) => {
@@ -114,7 +113,6 @@ impl OfficialPosition {
                                     previous_position_y_cm = position.y_cm;
                                     previous_position_heading_radians = position.rotation_radians;
 
-                                    dbg!(is_in_bounds);
                                     let should_emergency_stop;
                                     if was_in_bounds && !is_in_bounds {
                                         should_emergency_stop = true;

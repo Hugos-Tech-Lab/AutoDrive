@@ -77,43 +77,43 @@ impl WasmExports for TheBeginnerCarExports {
         info!("{}", value);
     }
 
-    /// # Safety
-    ///
-    /// Must be called from within a WASM runtime with a valid exec_env.
-    unsafe extern "C" fn get_ir_back_center_value(exec_env: *mut c_void) -> u16 {
-        let hardware = &wasm_hardware_lock!(exec_env).hardware;
-        hardware.get_ir_back_center_value()
-    }
+    // /// # Safety
+    // ///
+    // /// Must be called from within a WASM runtime with a valid exec_env.
+    // unsafe extern "C" fn get_ir_back_center_value(exec_env: *mut c_void) -> u16 {
+    //     let hardware = &wasm_hardware_lock!(exec_env).hardware;
+    //     hardware.get_ir_back_center_value()
+    // }
 
-    unsafe extern "C" fn get_ir_front_left_value(exec_env: *mut c_void) -> u16 {
-        let hardware = &wasm_hardware_lock!(exec_env).hardware;
-        hardware.get_ir_front_left_value()
-    }
+    // unsafe extern "C" fn get_ir_front_left_value(exec_env: *mut c_void) -> u16 {
+    //     let hardware = &wasm_hardware_lock!(exec_env).hardware;
+    //     hardware.get_ir_front_left_value()
+    // }
 
-    unsafe extern "C" fn get_ir_front_center_value(exec_env: *mut c_void) -> u16 {
-        let hardware = &wasm_hardware_lock!(exec_env).hardware;
-        hardware.get_ir_front_center_value()
-    }
+    // unsafe extern "C" fn get_ir_front_center_value(exec_env: *mut c_void) -> u16 {
+    //     let hardware = &wasm_hardware_lock!(exec_env).hardware;
+    //     hardware.get_ir_front_center_value()
+    // }
 
-    unsafe extern "C" fn get_ir_front_right_value(exec_env: *mut c_void) -> u16 {
-        let hardware = &wasm_hardware_lock!(exec_env).hardware;
-        hardware.get_ir_front_right_value()
-    }
+    // unsafe extern "C" fn get_ir_front_right_value(exec_env: *mut c_void) -> u16 {
+    //     let hardware = &wasm_hardware_lock!(exec_env).hardware;
+    //     hardware.get_ir_front_right_value()
+    // }
 
-    unsafe extern "C" fn get_ir_front_far_left_value(exec_env: *mut c_void) -> u16 {
-        let hardware = &wasm_hardware_lock!(exec_env).hardware;
-        hardware.get_ir_front_far_left_value()
-    }
+    // unsafe extern "C" fn get_ir_front_far_left_value(exec_env: *mut c_void) -> u16 {
+    //     let hardware = &wasm_hardware_lock!(exec_env).hardware;
+    //     hardware.get_ir_front_far_left_value()
+    // }
 
-    unsafe extern "C" fn get_ir_front_far_right_value(exec_env: *mut c_void) -> u16 {
-        let hardware = &wasm_hardware_lock!(exec_env).hardware;
-        hardware.get_ir_front_far_right_value()
-    }
+    // unsafe extern "C" fn get_ir_front_far_right_value(exec_env: *mut c_void) -> u16 {
+    //     let hardware = &wasm_hardware_lock!(exec_env).hardware;
+    //     hardware.get_ir_front_far_right_value()
+    // }
 
-    unsafe extern "C" fn get_ir_back_left_value(exec_env: *mut c_void) -> u16 {
-        let hardware = &wasm_hardware_lock!(exec_env).hardware;
-        hardware.get_ir_back_left_value()
-    }
+    // unsafe extern "C" fn get_ir_back_left_value(exec_env: *mut c_void) -> u16 {
+    //     let hardware = &wasm_hardware_lock!(exec_env).hardware;
+    //     hardware.get_ir_back_left_value()
+    // }
 
     unsafe extern "C" fn get_left_wheel_circumference_cm(exec_env: *mut c_void) -> f32 {
         // let hardware = &wasm_hardware_lock!(exec_env).hardware;
@@ -170,32 +170,6 @@ impl WasmExports for TheBeginnerCarExports {
         hardware.wheel_right().motor().set_pwm(duty_cycle);
     }
 
-    // unsafe extern "C" fn get_official_position(
-    //     exec_env: *mut c_void,
-    //     &mut x_cm: f32,
-    //     &mut y_cm: f32,
-    //     &mut heading: f32,
-    // ) -> f32 {
-    //     todo!()
-    // }
-
-    unsafe extern "C" fn get_official_position_x_cm(exec_env: *mut c_void) -> f32 {
-        todo!()
-    }
-
-    unsafe extern "C" fn get_official_position_y_cm(exec_env: *mut c_void) -> f32 {
-        todo!()
-    }
-
-    unsafe extern "C" fn get_official_heading_radians(exec_env: *mut c_void) -> f32 {
-        todo!()
-    }
-
-    unsafe extern "C" fn get_official_position(exec_env: *mut c_void) -> u32 {
-        let wasm_data = wasm_hardware_lock!(exec_env);
-        wasm_data.hardware.get_official_position()
-    }
-
     unsafe extern "C" fn putchar(exec_env: *mut c_void, value: u8) {
         let wasm_data = wasm_hardware_lock!(exec_env);
 
@@ -236,12 +210,14 @@ impl WasmExports for TheBeginnerCarExports {
         user_storage.set_i32(key, current_user, value);
     }
 
-    unsafe extern "C" fn test_multi_return_values(
+    unsafe extern "C" fn get_official_position(
         exec_env: *mut core::ffi::c_void,
-        out: *mut (u32, u32),
+        out: *mut (f32, f32, f32),
     ) {
+        type Out = (f32, f32, f32);
+
         let app_offset = out as u32;
-        let len = core::mem::size_of::<(u32, u32)>() as u64;
+        let len = core::mem::size_of::<Out>() as u64;
 
         unsafe {
             let module_inst = wasm_runtime_get_module_inst(exec_env as _);
@@ -254,9 +230,9 @@ impl WasmExports for TheBeginnerCarExports {
             }
 
             let native_ptr =
-                wasm_runtime_addr_app_to_native(module_inst, app_offset as u64) as *mut (u32, u32);
+                wasm_runtime_addr_app_to_native(module_inst, app_offset as u64) as *mut Out;
             if !native_ptr.is_null() {
-                native_ptr.write_unaligned((10, 20));
+                native_ptr.write_unaligned((1.222, 22.22, 3.333));
             }
         }
     }

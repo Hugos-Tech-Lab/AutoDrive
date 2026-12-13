@@ -107,45 +107,13 @@ __attribute__((import_module("host"), import_name("set_right_motor_pwm")))
 extern void set_right_motor_pwm(int8_t duty_cycle);
 
 typedef struct {
-    uint32_t field_0;
-    uint32_t field_1;
-} test_multi_return_values_ret_t;
-
-__attribute__((import_module("host"), import_name("test_multi_return_values")))
-extern void test_multi_return_values(test_multi_return_values_ret_t *out);
-
-__attribute__((import_module("host"), import_name("get_ir_front_far_left_value")))
-extern uint16_t get_ir_front_far_left_value(void);
-
-__attribute__((import_module("host"), import_name("get_ir_front_left_value")))
-extern uint16_t get_ir_front_left_value(void);
-
-__attribute__((import_module("host"), import_name("get_ir_front_center_value")))
-extern uint16_t get_ir_front_center_value(void);
-
-__attribute__((import_module("host"), import_name("get_ir_front_right_value")))
-extern uint16_t get_ir_front_right_value(void);
-
-__attribute__((import_module("host"), import_name("get_ir_front_far_right_value")))
-extern uint16_t get_ir_front_far_right_value(void);
-
-__attribute__((import_module("host"), import_name("get_ir_back_center_value")))
-extern uint16_t get_ir_back_center_value(void);
-
-__attribute__((import_module("host"), import_name("get_ir_back_left_value")))
-extern uint16_t get_ir_back_left_value(void);
+    float field_0;
+    float field_1;
+    float field_2;
+} get_official_position_ret_t;
 
 __attribute__((import_module("host"), import_name("get_official_position")))
-extern uint32_t get_official_position(void);
-
-__attribute__((import_module("host"), import_name("get_official_position_x_cm")))
-extern float get_official_position_x_cm(void);
-
-__attribute__((import_module("host"), import_name("get_official_position_y_cm")))
-extern float get_official_position_y_cm(void);
-
-__attribute__((import_module("host"), import_name("get_official_heading_radians")))
-extern float get_official_heading_radians(void);
+extern void get_official_position(get_official_position_ret_t *out);
 
 __attribute__((import_module("host"), import_name("get_i32")))
 extern int32_t get_i32(uint32_t key, uint32_t user);

@@ -6,10 +6,11 @@ use std::{
 use common_firmware::spi_slave::{SpiSlave, SpiSlaveHardware};
 use esp_idf_svc::hal::gpio::{InputPin, OutputPin};
 use log::info;
-use the_beginner_car_spi_protocol::{LogMessage, RequestToHardware, ResponseFromHardware};
+use the_beginner_car_spi_protocol::{RequestToHardware, ResponseFromHardware};
 
 use crate::{
     auto_script::{AutoScript, atomic_auto_script_state::AtomicAutoScriptState},
+    logger::LogBuffer,
     spawn_thread::spawn_thread,
     the_beginner_car_hardware::TheBeginnerCarHardware,
     uptime_in_ms::uptime_in_ms,
@@ -31,7 +32,7 @@ impl ServerSpi {
         hardware: SpiSlaveHardware<SCLK, SDI, SDO, SRDY, CS, MRDY>,
         the_beginner_car: Arc<TheBeginnerCarHardware>,
         auto_script: Arc<AutoScript>,
-        logs: Arc<Mutex<Vec<LogMessage>>>,
+        log_buffer: LogBuffer,
         auto_script_state: Arc<AtomicAutoScriptState>,
     ) -> anyhow::Result<Self> {
         let handle = spawn_thread(c"server_spi_incoming_messages", 5, 12_000, move || {
@@ -42,7 +43,7 @@ impl ServerSpi {
                     request,
                     &the_beginner_car,
                     &auto_script,
-                    &logs,
+                    &log_buffer,
                     auto_script_state.clone(),
                     &mut run_uuid,
                 )
@@ -56,7 +57,7 @@ impl ServerSpi {
         request: RequestToHardware,
         the_beginner_car: &Arc<TheBeginnerCarHardware>,
         auto_script: &Arc<AutoScript>,
-        logs: &Arc<Mutex<Vec<LogMessage>>>,
+        log_buffer: &LogBuffer,
         auto_script_state: Arc<AtomicAutoScriptState>,
         current_run_uuid: &mut String,
     ) -> ResponseFromHardware {
@@ -64,6 +65,9 @@ impl ServerSpi {
             RequestToHardware::LightOn => println!("LightOn"),
             RequestToHardware::LightOff => println!("LightOff"),
             RequestToHardware::FlushLogs => {
+                log_buffer.force_flush();
+                let logs = log_buffer.shared_logs();
+
                 let logs = {
                     let mut logs = logs.lock().unwrap();
                     std::mem::take(&mut *logs)

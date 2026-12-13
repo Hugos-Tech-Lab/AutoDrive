@@ -55,6 +55,7 @@ impl AutoScriptDriver {
                 let current_auto_script = current_auto_script.clone();
                 let runtime_mcu_connection = runtime_mcu_connection.clone();
                 let edge_connection = edge_connection.clone();
+                let log_manager = log_manager.clone();
                 move || loop {
                     let Ok(receive) =
                         runtime_mcu_connection.send(RequestToHardware::GetAutoScriptState)
@@ -76,12 +77,15 @@ impl AutoScriptDriver {
                             }
 
                             current_auto_script.runner_state = state;
+
                             if matches!(
                                 current_auto_script.runner_state,
                                 AutoScriptRunnerState::Exited
                             ) {
                                 let run_uuid = current_auto_script.auto_script.run_uuid.clone();
                                 *current_auto_script_lock = None;
+                                log_manager.set_auto_script_run_uuid(None);
+
                                 edge_connection.send(
                                     TheBeginnerCarOutgoingMessages::AutoScriptStopped {
                                         run_uuid,
@@ -171,7 +175,7 @@ impl AutoScriptDriver {
                 );
             }
             TheBeginnerCarIncomingMessages::CancelAutoScript { run_uuid } => {
-                let mut current_auto_script_lock = current_auto_script.lock().unwrap();
+                let current_auto_script_lock = current_auto_script.lock().unwrap();
 
                 let Some(current_auto_script) = current_auto_script_lock.as_ref() else {
                     warn!("no auto script to cancel");

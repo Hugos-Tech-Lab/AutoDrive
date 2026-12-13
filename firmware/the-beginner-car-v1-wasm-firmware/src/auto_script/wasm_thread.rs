@@ -4,7 +4,7 @@ use std::{
     sync::{
         Arc,
         atomic::{AtomicU32, AtomicUsize, Ordering},
-        mpsc::{Receiver, SyncSender},
+        mpsc::Receiver,
     },
 };
 
@@ -13,6 +13,7 @@ use crate::{
         atomic_auto_script_state::AtomicAutoScriptState, cancellation_token::CancellationToken,
         exposed_functions::TheBeginnerCarExports,
     },
+    logger::LogBuffer,
     the_beginner_car_hardware::TheBeginnerCarHardware,
     uptime_in_ms::uptime_in_ms,
 };
@@ -51,6 +52,7 @@ pub struct WasmThread {
     active_wasm_instance: Arc<AtomicUsize>,
     last_host_fn_call_ticks_ms: Arc<AtomicU32>,
     state: Arc<AtomicAutoScriptState>,
+    log_buffer: LogBuffer,
 }
 
 impl WasmThread {
@@ -60,6 +62,7 @@ impl WasmThread {
         on_stopped_running: impl Fn() + Send + 'static,
         last_host_fn_call_ticks_ms: Arc<AtomicU32>,
         state: Arc<AtomicAutoScriptState>,
+        log_buffer: LogBuffer,
         ct: CancellationToken,
     ) -> Result<Self> {
         let runtime_pool = vec![0u8; 160 * 1024].into_boxed_slice(); // TODO: Play around with this runtime pool size
@@ -82,6 +85,7 @@ impl WasmThread {
             last_host_fn_call_ticks_ms,
             active_wasm_instance,
             state,
+            log_buffer,
         })
     }
 
@@ -92,7 +96,7 @@ impl WasmThread {
                 Ok(command) => {
                     match command {
                         WasmThreadCommand::Run { data } => {
-                            let ret = self.run(data, self.ct.clone());
+                            let ret = self.run(data, self.log_buffer.clone(), self.ct.clone());
                             if let Err(ret) = ret {
                                 error!("{:?}", ret);
                             }
@@ -110,7 +114,12 @@ impl WasmThread {
         }
     }
 
-    pub fn run(&mut self, data: Vec<u8>, ct: CancellationToken) -> Result<()> {
+    pub fn run(
+        &mut self,
+        data: Vec<u8>,
+        log_buffer: LogBuffer,
+        ct: CancellationToken,
+    ) -> Result<()> {
         self.state.store(AutoScriptRunnerState::CreatingWasmModule);
 
         let module = Module::from_vec(self.runtime.clone(), data, "env")
@@ -164,6 +173,8 @@ impl WasmThread {
         {
             wasm_data.hardware.stop_all();
         }
+
+        log_buffer.force_flush();
 
         self.state.store(AutoScriptRunnerState::Exited);
 

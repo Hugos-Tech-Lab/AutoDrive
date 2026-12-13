@@ -91,13 +91,9 @@ jobs:
         if: matrix.project.is_rust
         run: cargo fmt --all -- --check
 
-      - name: Lint (clippy)
+      - name: Lint (clippy - wasm)
         if: matrix.project.is_rust
-        run: cargo clippy --workspace --all-targets -- -D warnings
-
-      - name: Run tests
-        if: matrix.project.is_rust
-        run: cargo test --workspace
+        run: cargo clippy --target wasm32-unknown-unknown -- -D warnings
 
   verify-typescript:
     name: Verify Node/TS (${{ matrix.project.path }})

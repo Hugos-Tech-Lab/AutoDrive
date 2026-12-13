@@ -268,9 +268,6 @@ impl AutoDriveEdgeService for GrpcService {
                 continue;
             };
 
-            dbg!(vehicle.number_plate());
-            dbg!("notify position");
-            // dbg!(&hardware_coordinate.x_cm);
             vehicle
                 .send(TheBeginnerCarIncomingMessages::NotifyPositionFromCamera {
                     x_cm: hardware_coordinate.x_cm,

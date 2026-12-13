@@ -6,7 +6,7 @@ use alloc::{format, vec};
 extern crate alloc;
 
 use auto_drive_sdk::functions::{
-    utils::{self},
+    utils::{self, delay},
     vehicle,
 };
 use talc::{source::Claim, *};
@@ -27,5 +27,9 @@ fn main() {
 
     let a = vehicle::get_official_position();
 
-    utils::print(&format!("{a:?}"));
+    // utils::print(&format!("{a:?}"));
+
+    vehicle::set_left_motor_pwm(100);
+    vehicle::set_right_motor_pwm(100);
+    delay(6000);
 }

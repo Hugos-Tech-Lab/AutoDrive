@@ -1,12 +1,12 @@
 #![no_main]
 #![no_std]
 
-use alloc::{format, vec};
+use alloc::vec;
 
 extern crate alloc;
 
 use auto_drive_sdk::functions::{
-    utils::{self, delay},
+    utils::delay,
     vehicle,
 };
 use talc::{source::Claim, *};
@@ -21,11 +21,11 @@ static TALC: TalcLock<spinning_top::RawSpinlock, Claim> = TalcLock::new(unsafe {
 
 #[auto_drive_sdk::main]
 fn main() {
-    let hi = vec![0, 1, 2, 3, 4, 5, 6, 7, 8];
+    let _hi = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 
     vehicle::get_left_wheel_encoder_pulses_per_rotation();
 
-    let a = vehicle::get_official_position();
+    let _a = vehicle::get_official_position();
 
     // utils::print(&format!("{a:?}"));
 

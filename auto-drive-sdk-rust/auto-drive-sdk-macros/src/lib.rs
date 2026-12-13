@@ -15,7 +15,7 @@ pub fn main(_attr: TokenStream, item: TokenStream) -> TokenStream {
         .into();
     }
 
-    if function.sig.inputs.len() != 0 {
+    if !function.sig.inputs.is_empty() {
         return syn::Error::new_spanned(&function.sig.inputs, "main must accept no argument")
             .to_compile_error()
             .into();

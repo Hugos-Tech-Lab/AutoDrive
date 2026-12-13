@@ -2,7 +2,6 @@ use the_beginner_car_wasm_protocol::guest;
 
 pub fn delay(milliseconds: u64) {
     let mut milliseconds = milliseconds;
-    // convert from u64 -> u8
     unsafe {
         while milliseconds > u8::MAX as u64 {
             guest::delay(u8::MAX);

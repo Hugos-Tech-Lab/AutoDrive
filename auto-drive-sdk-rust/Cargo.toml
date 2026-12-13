@@ -19,12 +19,14 @@ opt-level = "z"   # Optimize strictly for size
 lto = true        # Enable Link-Time Optimization across all crates
 codegen-units = 1 # Reduce parallel compilation blocks to maximize LTO stripping
 panic = "abort"   # Remove heavy stack unwinding tracking structures
+strip = "symbols"
 
 [profile.release]
 opt-level = "z"   # Optimize strictly for size
 lto = true        # Enable Link-Time Optimization across all crates
 codegen-units = 1 # Reduce parallel compilation blocks to maximize LTO stripping
 panic = "abort"   # Remove heavy stack unwinding tracking structures
+strip = "symbols"
 
 [profile.dev.package.auto-drive-runner]
 opt-level = 0

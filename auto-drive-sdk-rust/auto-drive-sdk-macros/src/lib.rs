@@ -15,13 +15,10 @@ pub fn main(_attr: TokenStream, item: TokenStream) -> TokenStream {
         .into();
     }
 
-    if function.sig.inputs.len() != 1 {
-        return syn::Error::new_spanned(
-            &function.sig.inputs,
-            "main must accept one TheBeginnerCar argument",
-        )
-        .to_compile_error()
-        .into();
+    if function.sig.inputs.len() != 0 {
+        return syn::Error::new_spanned(&function.sig.inputs, "main must accept no argument")
+            .to_compile_error()
+            .into();
     }
 
     if function.sig.asyncness.is_some() {
@@ -44,10 +41,10 @@ pub fn main(_attr: TokenStream, item: TokenStream) -> TokenStream {
 
         #[unsafe(no_mangle)]
         pub extern "C" fn main() {
-            let the_beginner_car =
-                ::auto_drive_sdk::hardware::the_beginner_car::__auto_drive_create_beginner_car();
+            // let the_beginner_car =
+            //     ::auto_drive_sdk::hardware::the_beginner_car::__auto_drive_create_beginner_car();
 
-            #helper_name(the_beginner_car);
+            #helper_name();
         }
 
 
@@ -55,7 +52,7 @@ pub fn main(_attr: TokenStream, item: TokenStream) -> TokenStream {
         #[panic_handler]
         fn panic(_info: &core::panic::PanicInfo) -> ! {
             // TODO add info about the panic
-            ::auto_drive_sdk::utils::print("Oh no.. the WASM script panicked.");
+            ::auto_drive_sdk::functions::utils::print("Oh no.. the WASM script panicked.");
             core::arch::wasm32::unreachable()
         }
     }

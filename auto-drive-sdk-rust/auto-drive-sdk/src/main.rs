@@ -2,14 +2,13 @@
 #![no_std]
 
 use alloc::{format, vec};
-// use alloc::{format, string::ToString, vec};
-use auto_drive_sdk::{
-    hardware::the_beginner_car::TheBeginnerCar,
-    utils::{delay, print},
-};
 
 extern crate alloc;
 
+use auto_drive_sdk::functions::{
+    utils::{self},
+    vehicle,
+};
 use talc::{source::Claim, *};
 
 #[global_allocator]
@@ -21,74 +20,12 @@ static TALC: TalcLock<spinning_top::RawSpinlock, Claim> = TalcLock::new(unsafe {
 });
 
 #[auto_drive_sdk::main]
-fn main(the_beginner_car: TheBeginnerCar) {
-    let hi = vec![0, 1, 2, 3, 4, 5];
-    print(&format!("{:?}", hi));
-    // print("text");
-    // print("text");
-    // print("text");
-    print("text");
-    // print("text");
-    // print("text");
-    // panic!();
-    // delay(1000);
+fn main() {
+    let hi = vec![0, 1, 2, 3, 4, 5, 6, 7, 8];
 
-    // dbg!();
+    vehicle::get_left_wheel_encoder_pulses_per_rotation();
 
-    // the_beginner_car.wheel_right.motor.set_pwm(0);
-    // the_beginner_car.wheel_left.motor.set_pwm(-127);
-    print(format_args!("hi: {}", 2).as_str().unwrap());
-    delay(10_000);
+    let a = vehicle::get_official_position();
 
-    // print(&format!("hi").to_string());
-    // the_beginner_car.wheel_left.motor.set_pwm(125);
-    // the_beginner_car.wheel_right.motor.set_pwm(15);
-    // delay(1000);
-    // the_beginner_car.rotate_left();
-    // the_beginner_car.rotate_left();
-    // the_beginner_car.rotate_left();
-    // the_beginner_car.rotate_left();
-    // the_beginner_car.set_motor_right_speed(50);
-
-    // delay(10000);
-
-    // while is_everything_on_line(&the_beginner_car) {
-    //     the_beginner_car.set_motor_left_speed(100);
-    //     the_beginner_car.set_motor_right_speed(100);
-    // }
-    // the_beginner_car.set_motor_left_speed(50);
-    // the_beginner_car.set_motor_right_speed(50);
-    // delay(500);
-    // loop {
-    //     the_beginner_car.set_motor_left_speed(20);
-    //     the_beginner_car.set_motor_right_speed(20);
-
-    //     if is_far_left_on_line(&the_beginner_car) {
-    //         the_beginner_car.set_motor_left_speed(-40);
-    //         the_beginner_car.set_motor_right_speed(60);
-    //     } else if is_left_on_line(&the_beginner_car) {
-    //         the_beginner_car.set_motor_left_speed(40);
-    //         the_beginner_car.set_motor_right_speed(60);
-    //     } else if is_center_on_line(&the_beginner_car) {
-    //         the_beginner_car.set_motor_left_speed(60);
-    //         the_beginner_car.set_motor_right_speed(60);
-    //     } else if is_right_on_line(&the_beginner_car) {
-    //         the_beginner_car.set_motor_left_speed(60);
-    //         the_beginner_car.set_motor_right_speed(40);
-    //     } else if is_far_right_on_line(&the_beginner_car) {
-    //         the_beginner_car.set_motor_left_speed(60);
-    //         the_beginner_car.set_motor_right_speed(-40);
-    //     }
-
-    //     if are_all_front_on_line(&the_beginner_car) {
-    //         the_beginner_car.set_motor_left_speed(100);
-    //         the_beginner_car.set_motor_right_speed(100);
-    //     }
-
-    //     if is_everything_on_line(&the_beginner_car) {
-    //         break;
-    //     }
-
-    //     delay(10);
-    // }
+    utils::print(&format!("{a:?}"));
 }

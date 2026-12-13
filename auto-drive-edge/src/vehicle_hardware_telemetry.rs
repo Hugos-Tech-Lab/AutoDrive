@@ -61,12 +61,11 @@ impl VehicleHardwareTelemetry {
 
         loop {
             match incoming_rx.recv().await {
-                Ok(message) => match message {
-                    TheBeginnerCarOutgoingMessages::BatteryReading { voltage } => {
+                Ok(message) => {
+                    if let TheBeginnerCarOutgoingMessages::BatteryReading { voltage } = message {
                         gauges.battery_voltage.record(voltage.into(), attributes);
                     }
-                    _ => {}
-                },
+                }
                 Err(broadcast::error::RecvError::Lagged(skipped)) => {
                     eprintln!("Car watcher lagged; skipped {skipped} messages");
                 }

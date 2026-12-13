@@ -223,7 +223,7 @@ impl AutoDriveEdgeService for GrpcService {
             .find(|vehicle| vehicle.number_plate() == number_plate);
 
         let Some(vehicle) = vehicle else {
-            return Err(Status::not_found(format!("NOT IMPLEMENTED",)));
+            return Err(Status::not_found("NOT IMPLEMENTED".to_string()));
         };
 
         let rx = vehicle.position();

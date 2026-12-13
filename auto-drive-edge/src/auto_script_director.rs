@@ -223,11 +223,11 @@ impl AutoScriptDirector {
 
     pub async fn auto_script(&self, run_uuid: String) -> Option<AutoScript> {
         let auto_scripts = self.scripts.borrow();
-        
 
         auto_scripts
             .iter()
-            .find(|auto_script| auto_script.metadata.run_uuid == run_uuid).cloned()
+            .find(|auto_script| auto_script.metadata.run_uuid == run_uuid)
+            .cloned()
     }
 
     pub async fn cancel(&self, run_uuid: String) {

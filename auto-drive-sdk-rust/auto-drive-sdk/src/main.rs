@@ -1,13 +1,9 @@
 #![no_main]
 #![no_std]
 
-
 extern crate alloc;
 
-use auto_drive_sdk::functions::{
-    utils::delay,
-    vehicle,
-};
+use auto_drive_sdk::functions::{utils::delay, vehicle};
 use talc::{source::Claim, *};
 
 #[global_allocator]

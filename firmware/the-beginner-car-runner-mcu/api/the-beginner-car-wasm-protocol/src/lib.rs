@@ -107,33 +107,11 @@ define_wasm_api! {
     // = IR SENSOR ARRAY =
     // ===================
 
-    // fn get_ir_front_far_left_value() -> u16;
-
-    // fn get_ir_front_left_value() -> u16;
-
-    // fn get_ir_front_center_value() -> u16;
-
-    // fn get_ir_front_right_value() -> u16;
-
-    // fn get_ir_front_far_right_value() -> u16;
-
-    // fn get_ir_back_center_value() -> u16;
-
-    // fn get_ir_back_left_value() -> u16;
-
     // ==================
     // ==== POSITION ====
     // ==================
 
-    // fn get_official_position(&mut x_cm: f32, &mut y_cm: f32, &mut heading: f32);
-
     fn get_official_position() -> (f32, f32, f32);
-
-    // fn get_official_position_x_cm() -> f32;
-
-    // fn get_official_position_y_cm() -> f32;
-
-    // fn get_official_heading_radians() -> f32;
 
     // ==================
     // ===== CONFIG =====

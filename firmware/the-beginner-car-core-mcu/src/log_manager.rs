@@ -89,7 +89,6 @@ impl LogManager {
                 Self::pull_runner_mcu_logs(&runtime_mcu_connection, &run_uuid, &mut pending_logs);
 
                 for log in pending_logs.drain(..) {
-                    dbg!(&log);
                     edge_connection.send(TheBeginnerCarOutgoingMessages::Log { log });
                 }
 

@@ -210,29 +210,40 @@ impl WasmExports for TheBeginnerCarExports {
         user_storage.set_i32(key, current_user, value);
     }
 
-    unsafe extern "C" fn get_official_position(
-        exec_env: *mut core::ffi::c_void,
-        out: *mut (f32, f32, f32),
-    ) {
-        type Out = (f32, f32, f32);
+    unsafe extern "C" fn get_official_position(exec_env: *mut c_void, out: *mut (f32, f32, f32)) {
+        let _ = wasm_hardware_lock!(exec_env);
+        let exec_env = exec_env.cast::<WASMExecEnv>();
+
+        #[repr(C)]
+        struct PositionOut {
+            x_cm: f32,
+            y_cm: f32,
+            heading_rad: f32,
+        }
 
         let app_offset = out as u32;
-        let len = core::mem::size_of::<Out>() as u64;
+        let len = core::mem::size_of::<PositionOut>() as u64;
 
         unsafe {
-            let module_inst = wasm_runtime_get_module_inst(exec_env as _);
+            let module_inst = wasm_runtime_get_module_inst(exec_env);
             if module_inst.is_null() {
                 return;
             }
 
             if !wasm_runtime_validate_app_addr(module_inst, app_offset as u64, len) {
+                log::error!("get_official_position: invalid app address {app_offset:#x}");
                 return;
             }
 
             let native_ptr =
-                wasm_runtime_addr_app_to_native(module_inst, app_offset as u64) as *mut Out;
+                wasm_runtime_addr_app_to_native(module_inst, app_offset as u64) as *mut PositionOut;
+
             if !native_ptr.is_null() {
-                native_ptr.write_unaligned((1.222, 22.22, 3.333));
+                native_ptr.write_unaligned(PositionOut {
+                    x_cm: 1.222,
+                    y_cm: 22.22,
+                    heading_rad: 3.333,
+                });
             }
         }
     }

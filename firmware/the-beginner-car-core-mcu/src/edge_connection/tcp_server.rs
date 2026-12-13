@@ -51,7 +51,7 @@ impl TcpServer {
 
         let thread_handle = std::thread::Builder::new()
             .name("tcp_handle".to_string())
-            .stack_size(40 * 1000)
+            .stack_size(8 * 1024)
             .spawn({
                 let outgoing_subscribers = outgoing_subscribers.clone();
                 let listeners = listeners.clone();
@@ -126,6 +126,8 @@ async fn handle_incoming<R>(mut reader: R, listeners: ListenerList) -> anyhow::R
 where
     R: AsyncRead + Unpin,
 {
+    let mut bytes = Vec::with_capacity(1024);
+
     loop {
         let mut len_bytes = [0u8; 4];
         reader
@@ -139,7 +141,7 @@ where
             bail!("Incoming message too large: {len} bytes");
         }
 
-        let mut bytes = vec![0; len];
+        bytes.resize(len, 0);
         reader
             .read_exact(&mut bytes)
             .await
@@ -147,6 +149,12 @@ where
 
         let message: TheBeginnerCarIncomingMessages =
             postcard::from_bytes(&bytes).context("decoding incoming message")?;
+
+        // Reclaim large transient buffers (e.g., incoming WASM binary) before
+        // invoking callbacks so downstream SPI serialization has full contiguous heap.
+        if bytes.capacity() > 2048 {
+            bytes = Vec::with_capacity(1024);
+        }
 
         let callbacks: Vec<IncomingCallback> = listeners.lock().unwrap().clone();
         for callback in callbacks {
@@ -162,11 +170,14 @@ async fn handle_outgoing<W>(
 where
     W: AsyncWrite + Unpin,
 {
-    while let Some(message) = outgoing_messages_receiver.next().await {
-        let bytes = postcard::to_allocvec(&message).context("encoding outgoing message")?;
+    let mut buf = vec![0u8; 2048];
 
-        let len =
-            u32::try_from(bytes.len()).context("outgoing message exceeds u32 frame length")?;
+    while let Some(message) = outgoing_messages_receiver.next().await {
+        let used =
+            postcard::serialize_with_flavor(&message, postcard::ser_flavors::Slice::new(&mut buf))
+                .context("encoding outgoing message")?;
+
+        let len = u32::try_from(used.len()).context("outgoing message exceeds u32 frame length")?;
 
         writer
             .write_all(&len.to_be_bytes())
@@ -174,7 +185,7 @@ where
             .context("writing outgoing frame length")?;
 
         writer
-            .write_all(&bytes)
+            .write_all(used)
             .await
             .context("writing outgoing frame payload")?;
     }

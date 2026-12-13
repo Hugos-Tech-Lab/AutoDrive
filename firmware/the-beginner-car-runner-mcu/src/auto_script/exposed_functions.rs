@@ -236,8 +236,13 @@ impl WasmExports for TheBeginnerCarExports {
         user_storage.set_i32(key, current_user, value);
     }
 
-    unsafe extern "C" fn test_multi_return_values(exec_env: *mut c_void) -> (u32, u32) {
-        (6, 7)
+    unsafe extern "C" fn test_multi_return_values(
+        exec_env: *mut core::ffi::c_void,
+        out: *mut (u32, u32),
+    ) {
+        unsafe {
+            out.write_unaligned((10, 20));
+        }
     }
 }
 

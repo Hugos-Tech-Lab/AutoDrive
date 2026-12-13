@@ -18,7 +18,6 @@ use crate::{
     uptime_in_ms::uptime_in_ms,
 };
 use anyhow::{Context, Result, anyhow};
-// use esp_idf_sys::xTaskGetTickCount;
 use log::{error, info};
 use the_beginner_car_spi_protocol::AutoScriptRunnerState;
 use the_beginner_car_wasm_protocol::host::host_functions;
@@ -65,7 +64,7 @@ impl WasmThread {
         log_buffer: LogBuffer,
         ct: CancellationToken,
     ) -> Result<Self> {
-        let runtime_pool = vec![0u8; 160 * 1024].into_boxed_slice(); // TODO: Play around with this runtime pool size
+        let runtime_pool = vec![0u8; 220 * 1024].into_boxed_slice(); // TODO: Play around with this runtime pool size
         // 64kb is one page
         // ~1kb for static strings
         // ~1kb for allocator header
@@ -93,20 +92,17 @@ impl WasmThread {
         info!("WASM runtime started listening for requests.");
         loop {
             match receiver.recv() {
-                Ok(command) => {
-                    match command {
-                        WasmThreadCommand::Run { data } => {
-                            let ret = self.run(data, self.log_buffer.clone(), self.ct.clone());
-                            if let Err(ret) = ret {
-                                error!("{:?}", ret);
-                            }
-                            self.state.store(AutoScriptRunnerState::Exited);
-
-                            (self.on_stopped_running)();
+                Ok(command) => match command {
+                    WasmThreadCommand::Run { data } => {
+                        let ret = self.run(data, self.log_buffer.clone(), self.ct.clone());
+                        if let Err(ret) = ret {
+                            error!("{:?}", ret);
                         }
+                        self.state.store(AutoScriptRunnerState::Exited);
+
+                        (self.on_stopped_running)();
                     }
-                    //
-                }
+                },
                 Err(error) => {
                     return Err(anyhow!("error listening in wasm thread: {:?}", error));
                 }
@@ -135,12 +131,6 @@ impl WasmThread {
         self.state
             .store(AutoScriptRunnerState::PreparingToRunWasmMain);
 
-        self.active_wasm_instance
-            .store(instance.get_inner_instance() as usize, Ordering::Relaxed);
-
-        self.last_host_fn_call_ticks_ms
-            .store(uptime_in_ms(), Ordering::Relaxed);
-
         let mut wasm_data = Box::new(WasmData {
             ct,
             hardware: self.hardware.clone(),
@@ -153,7 +143,7 @@ impl WasmThread {
                 instance.get_inner_instance(),
                 wasm_data.as_mut() as *mut WasmData as *mut c_void,
             )
-        }; //  TODO: disable WAMR_BUILD_LIB_PTHREAD
+        };
 
         self.state.store(AutoScriptRunnerState::FindingWasmMain);
 
@@ -161,9 +151,18 @@ impl WasmThread {
             .with_context(|| "failed to find function".to_string())?;
 
         self.state.store(AutoScriptRunnerState::RunningWasmMain);
+
+        self.last_host_fn_call_ticks_ms
+            .store(uptime_in_ms(), Ordering::Release);
+
+        self.active_wasm_instance
+            .store(instance.get_inner_instance() as usize, Ordering::Release);
+
         let res = main_function.call(&vec![]);
+
+        self.active_wasm_instance.swap(0, Ordering::AcqRel);
+
         log::info!("{:?}", res);
-        self.active_wasm_instance.store(0, Ordering::Relaxed);
 
         // cleanup after cancellation
         if wasm_data.ct.is_cancelled() {

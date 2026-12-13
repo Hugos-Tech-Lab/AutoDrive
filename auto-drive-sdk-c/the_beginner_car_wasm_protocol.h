@@ -106,8 +106,13 @@ extern int32_t get_right_wheel_encoder_total_pulses(void);
 __attribute__((import_module("host"), import_name("set_right_motor_pwm")))
 extern void set_right_motor_pwm(int8_t duty_cycle);
 
+typedef struct {
+    uint32_t field_0;
+    uint32_t field_1;
+} test_multi_return_values_ret_t;
+
 __attribute__((import_module("host"), import_name("test_multi_return_values")))
-extern void test_multi_return_values(uint32_t *out_0, uint32_t *out_1);
+extern void test_multi_return_values(test_multi_return_values_ret_t *out);
 
 __attribute__((import_module("host"), import_name("get_ir_front_far_left_value")))
 extern uint16_t get_ir_front_far_left_value(void);

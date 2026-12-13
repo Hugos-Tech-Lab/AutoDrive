@@ -61,7 +61,33 @@ pub fn generate_header(functions: &[ApiFunction]) -> Result<String> {
     .unwrap();
 
     for function in functions {
-        // Preserve Rust documentation comments.
+        let name = function.name.to_string();
+        let mut args = Vec::new();
+        let mut return_type = "void";
+
+        // Handle return type first so `out` is placed as the first parameter for tuples
+        match &function.return_type {
+            Some(Type::Tuple(tuple)) if !tuple.elems.is_empty() => {
+                let struct_name = format!("{name}_ret_t");
+
+                writeln!(output, "typedef struct {{").unwrap();
+                for (idx, elem_ty) in tuple.elems.iter().enumerate() {
+                    let c_type = rust_type_to_c(elem_ty)?;
+                    writeln!(output, "    {c_type} field_{idx};").unwrap();
+                }
+                writeln!(output, "}} {struct_name};\n").unwrap();
+
+                args.push(format!("{struct_name} *out"));
+            }
+            Some(Type::Tuple(_)) | None => {
+                return_type = "void";
+            }
+            Some(ty) => {
+                return_type = rust_type_to_c(ty)?;
+            }
+        }
+
+        // Preserve Rust documentation comments
         for attr in &function.attrs {
             if attr.path().is_ident("doc") {
                 if let syn::Meta::NameValue(meta) = &attr.meta {
@@ -74,39 +100,16 @@ pub fn generate_header(functions: &[ApiFunction]) -> Result<String> {
             }
         }
 
-        let name = function.name.to_string();
+        // Append standard input arguments after `out` (if any)
+        for (arg_name, ty) in &function.args {
+            let c_type = if name == "print" && arg_name == "ptr" {
+                "const char *"
+            } else {
+                rust_type_to_c(ty)?
+            };
 
-        // Collect standard input arguments
-        let mut args = function
-            .args
-            .iter()
-            .map(|(arg_name, ty)| {
-                let c_type = if name == "print" && arg_name == "ptr" {
-                    "const char *"
-                } else {
-                    rust_type_to_c(ty)?
-                };
-
-                Ok(format!("{c_type} {arg_name}"))
-            })
-            .collect::<Result<Vec<_>>>()?;
-
-        // Handle return type (converting tuples into out-pointer parameters)
-        let return_type = match &function.return_type {
-            Some(Type::Tuple(tuple)) => {
-                if tuple.elems.is_empty() {
-                    "void"
-                } else {
-                    for (idx, elem_ty) in tuple.elems.iter().enumerate() {
-                        let c_type = rust_type_to_c(elem_ty)?;
-                        args.push(format!("{c_type} *out_{idx}"));
-                    }
-                    "void"
-                }
-            }
-            Some(ty) => rust_type_to_c(ty)?,
-            None => "void",
-        };
+            args.push(format!("{c_type} {arg_name}"));
+        }
 
         let args_str = if args.is_empty() {
             "void".to_string()

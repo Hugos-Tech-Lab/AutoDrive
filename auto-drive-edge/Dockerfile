@@ -10,7 +10,6 @@ RUN apt-get update && apt-get install -y \
  && rm -rf /var/lib/apt/lists/*
 
 COPY firmware/the-beginner-car-v1-wifi-firmware/api firmware/the-beginner-car-v1-wifi-firmware/api
-COPY firmware/the-beginner-car-v1-wasm-firmware/api/auto-drive-common-types firmware/the-beginner-car-v1-wasm-firmware/api/auto-drive-common-types
 COPY auto-drive-editor auto-drive-editor
 
 WORKDIR /workspace

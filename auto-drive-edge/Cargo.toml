@@ -10,7 +10,6 @@ production = []
 
 [dependencies]
 auto-drive-edge-protocol = { path = "api/auto-drive-edge-protocol" }
-auto-drive-common-types = { path = "../firmware/the-beginner-car-v1-wasm-firmware/api/auto-drive-common-types" }
 hardware-config = { path = "api/hardware_config" }
 the-beginner-car-tcp-protocol = { path = "../firmware/the-beginner-car-v1-wifi-firmware/api/the-beginner-car-tcp-protocol" }
 metrics = "0.24.6"

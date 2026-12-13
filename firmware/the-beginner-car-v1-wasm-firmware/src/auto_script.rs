@@ -13,6 +13,7 @@ use crate::{
         cancellation_token::CancellationToken,
         wasm_thread::{WasmThread, WasmThreadCommand},
     },
+    logger::LogBuffer,
     spawn_thread::spawn_thread,
     the_beginner_car_hardware::TheBeginnerCarHardware,
     uptime_in_ms::uptime_in_ms,
@@ -49,6 +50,7 @@ impl AutoScript {
         the_beginner_car: Arc<TheBeginnerCarHardware>,
         on_stopped_running: impl Fn() + Send + 'static,
         auto_script_state: Arc<AtomicAutoScriptState>,
+        log_buffer: LogBuffer,
     ) -> Result<Self> {
         let (sender, receiver) = mpsc::sync_channel::<WasmThreadCommand>(1);
         let ct = CancellationToken::new();
@@ -105,6 +107,7 @@ impl AutoScript {
                     },
                     last_host_fn_call_ticks_ms,
                     auto_script_state,
+                    log_buffer,
                     ct,
                 )
                 .expect("Failed to init WasmThread");

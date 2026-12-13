@@ -1,10 +1,10 @@
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
 use common_firmware::spi_slave::SpiSlaveHardware;
 #[cfg(all(esp_idf_app_compile_time_date, not(esp_idf_app_reproducible_build)))]
 use esp_idf_svc::hal::peripherals::Peripherals;
 use esp_idf_svc::hal::{delay::FreeRtos, task::thread::ThreadSpawnConfiguration};
-use the_beginner_car_spi_protocol::{AutoScriptRunnerState, LogMessage};
+use the_beginner_car_spi_protocol::AutoScriptRunnerState;
 
 use crate::{
     auto_script::{AutoScript, atomic_auto_script_state::AtomicAutoScriptState},
@@ -29,7 +29,6 @@ pub mod spawn_thread;
 pub mod the_beginner_car_hardware;
 pub mod uptime_in_ms;
 pub mod user_storage;
-use crate::spawn_thread::spawn_thread;
 
 pub fn main() -> anyhow::Result<()> {
     esp_idf_svc::sys::link_patches();
@@ -43,7 +42,7 @@ pub fn main() -> anyhow::Result<()> {
     let reason = unsafe { esp_reset_reason() };
     println!("Last reset reason: {:?}", reason);
 
-    let log_receiver = init_logging();
+    let log_buffer = init_logging();
 
     info!("starting");
     let peripherals = Peripherals::take()?;
@@ -107,7 +106,7 @@ pub fn main() -> anyhow::Result<()> {
     ));
 
     // let latest_position: Arc<Mutex<Option<Position>>> = Arc::new(Mutex::new(None));
-    let logs: Arc<Mutex<Vec<LogMessage>>> = Arc::new(Mutex::new(vec![]));
+    let logs = log_buffer.shared_logs();
 
     let auto_script_state = Arc::new(AtomicAutoScriptState::new(
         AutoScriptRunnerState::NeverReceived,
@@ -123,6 +122,7 @@ pub fn main() -> anyhow::Result<()> {
             }
         },
         auto_script_state.clone(),
+        log_buffer.clone(),
     )?);
 
     ThreadSpawnConfiguration {
@@ -175,32 +175,6 @@ pub fn main() -> anyhow::Result<()> {
     // })
     // .unwrap();
 
-    spawn_thread(c"flush_logs", 4, 2_000, {
-        let logs = logs.clone();
-        move || {
-            let mut pending_logs = Vec::new();
-            let mut last_flush = std::time::Instant::now();
-
-            loop {
-                match log_receiver.recv_timeout(std::time::Duration::from_millis(100)) {
-                    Ok(log) => pending_logs.push(log),
-                    Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
-                    Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
-                        dbg!();
-                        panic!();
-                    }
-                }
-
-                if last_flush.elapsed() >= std::time::Duration::from_secs(1) {
-                    let mut logs = logs.lock().unwrap();
-                    logs.extend(pending_logs.drain(..));
-                    last_flush = std::time::Instant::now();
-                }
-            }
-        }
-    })
-    .unwrap();
-
     // loop {
     //     sample_cpu_usage();
     //     print_task_stats();
@@ -223,7 +197,7 @@ pub fn main() -> anyhow::Result<()> {
         spi_hardware,
         the_beginner_car,
         auto_script,
-        logs,
+        log_buffer,
         auto_script_state,
     )?;
 

@@ -28,10 +28,10 @@ pub struct VehicleHardwareTelemetry {
 }
 
 impl VehicleHardwareTelemetry {
-    pub fn new(the_beginner_cars: Vec<TheBeginnerCar>) -> Self {
-        let gauges = VehicleHardwareTelemetryGauges::new();
+    pub fn new(_the_beginner_cars: Vec<TheBeginnerCar>) -> Self {
+        let _gauges = VehicleHardwareTelemetryGauges::new();
 
-        let mut the_beginner_car_watcher_handles = tokio::task::JoinSet::new();
+        let the_beginner_car_watcher_handles = tokio::task::JoinSet::new();
         // for the_beginner_car in the_beginner_cars {
         //     the_beginner_car_watcher_handles.spawn({
         //         let number_plate = the_beginner_car.number_plate();
@@ -50,7 +50,7 @@ impl VehicleHardwareTelemetry {
     }
 
     async fn the_beginner_car_long_lived_watcher(
-        number_plate: String, //
+        _number_plate: String, //
         mut incoming_rx: broadcast::Receiver<TheBeginnerCarOutgoingMessages>,
         gauges: VehicleHardwareTelemetryGauges,
     ) {
@@ -61,12 +61,11 @@ impl VehicleHardwareTelemetry {
 
         loop {
             match incoming_rx.recv().await {
-                Ok(message) => match message {
-                    TheBeginnerCarOutgoingMessages::BatteryReading { voltage } => {
+                Ok(message) => {
+                    if let TheBeginnerCarOutgoingMessages::BatteryReading { voltage } = message {
                         gauges.battery_voltage.record(voltage.into(), attributes);
                     }
-                    _ => {}
-                },
+                }
                 Err(broadcast::error::RecvError::Lagged(skipped)) => {
                     eprintln!("Car watcher lagged; skipped {skipped} messages");
                 }

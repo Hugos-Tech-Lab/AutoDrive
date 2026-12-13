@@ -109,7 +109,6 @@ dependencies = [
  "anyhow",
  "auto-drive-cloud-grpc-protocol",
  "auto-drive-cloud-rest-protocol",
- "auto-drive-common-types",
  "auto-drive-edge-protocol",
  "bytes",
  "env_logger",
@@ -138,17 +137,9 @@ name = "auto-drive-cloud-rest-protocol"
 version = "0.1.0"
 
 [[package]]
-name = "auto-drive-common-types"
-version = "0.1.0"
-dependencies = [
- "serde",
-]
-
-[[package]]
 name = "auto-drive-edge-protocol"
 version = "0.1.0"
 dependencies = [
- "auto-drive-common-types",
  "chrono",
  "hardware-config",
  "prost",
@@ -1504,7 +1495,6 @@ dependencies = [
 name = "the-beginner-car-tcp-protocol"
 version = "0.1.0"
 dependencies = [
- "auto-drive-common-types",
  "postcard",
  "serde",
 ]

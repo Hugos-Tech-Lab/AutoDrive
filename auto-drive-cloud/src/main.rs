@@ -17,7 +17,7 @@ pub mod ignore_incomplete_message;
 async fn main() -> Result<(), Box<dyn Error>> {
     let logger = env_logger::Builder::from_env(Env::default().default_filter_or("info"))
         .format_source_path(true)
-        .build(); // Enables file and line number
+        .build();
 
     let max_level = logger.filter();
     log::set_boxed_logger(Box::new(IgnoreIncompleteMessage(logger))).unwrap();

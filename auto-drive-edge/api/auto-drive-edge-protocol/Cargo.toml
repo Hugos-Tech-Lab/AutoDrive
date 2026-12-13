@@ -4,7 +4,6 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-auto-drive-common-types = { path = "../../../firmware/the-beginner-car-v1-wasm-firmware/api/auto-drive-common-types" }
 the-beginner-car-tcp-protocol = { path = "../../../firmware/the-beginner-car-v1-wifi-firmware/api/the-beginner-car-tcp-protocol" }
 hardware-config = { path = "../hardware_config" }
 chrono = { version = "0.4.45", features = ["serde"] }

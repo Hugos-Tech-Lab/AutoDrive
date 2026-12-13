@@ -1,7 +1,6 @@
 use std::{
     sync::{Arc, Mutex, mpsc},
-    thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use log::warn;
@@ -12,17 +11,14 @@ use the_beginner_car_tcp_protocol::{
 
 use crate::{edge_connection::tcp_server::TcpServer, runtime_mcu_connection::RuntimeMcuConnection};
 
-#[derive(Default, Debug, Clone)]
-pub struct LocalPendingLogs {
-    logs: Vec<LogMessage>,
-    run_uuid: Option<String>,
+enum LogCommand {
+    Flush(mpsc::SyncSender<()>),
 }
 
 #[derive(Debug, Clone)]
 pub struct LogManager {
-    edge_connection: TcpServer,
-    runtime_mcu_connection: RuntimeMcuConnection,
-    local_pending_logs: Arc<Mutex<LocalPendingLogs>>,
+    command_tx: mpsc::Sender<LogCommand>,
+    run_uuid: Arc<Mutex<Option<String>>>,
 }
 
 impl LogManager {
@@ -31,108 +27,121 @@ impl LogManager {
         runtime_mcu_connection: RuntimeMcuConnection,
         local_log_receiver: mpsc::Receiver<LogMessage>,
     ) -> Self {
-        let local_pending_logs: Arc<Mutex<LocalPendingLogs>> =
-            Arc::new(Mutex::new(LocalPendingLogs::default()));
+        let (command_tx, command_rx) = mpsc::channel();
+        let run_uuid = Arc::new(Mutex::new(None));
 
         std::thread::Builder::new()
-            .stack_size(2_000)
-            .name("flush_core_mcu_logs".to_string())
+            .name("log_manager_worker".to_string())
+            .stack_size(8 * 1024)
             .spawn({
-                let edge_connection = edge_connection.clone();
-                let local_pending_logs = local_pending_logs.clone();
+                let run_uuid = run_uuid.clone();
                 move || {
-                    Self::flush_core_mcu_logs_thread(
+                    Self::worker_loop(
                         local_log_receiver,
-                        local_pending_logs,
+                        command_rx,
+                        run_uuid,
                         edge_connection,
+                        runtime_mcu_connection,
                     )
                 }
             })
             .unwrap();
 
-        std::thread::Builder::new()
-            .name("flush_runner_mcu_logs".to_string())
-            .stack_size(4 * 1000)
-            .spawn({
-                let runtime_mcu_connection = runtime_mcu_connection.clone();
-                let local_pending_logs = local_pending_logs.clone();
-                move || {
-                    loop {
-                        let response = runtime_mcu_connection.send(RequestToHardware::FlushLogs);
-
-                        let Ok(response) = response else {
-                            warn!("failed to get response");
-                            continue;
-                        };
-
-                        match response {
-                            ResponseFromHardware::Logs { logs } => {
-                                for mut log in logs {
-                                    let mut local_pending_logs_lock =
-                                        local_pending_logs.lock().unwrap();
-                                    let run_uuid = local_pending_logs_lock.run_uuid.clone();
-
-                                    local_pending_logs_lock.logs.push(LogMessage {
-                                        component_origin: LogComponentOrigin::RunnerMcu,
-                                        level: LogLevel::Info,
-                                        message: log.message,
-                                        run_uuid,
-                                    });
-                                }
-                            }
-                            _ => {
-                                print!("unexpected response")
-                            }
-                        }
-
-                        thread::sleep(Duration::from_secs(1));
-                    }
-                }
-            })
-            .unwrap();
-
         Self {
-            edge_connection,
-            local_pending_logs,
-            runtime_mcu_connection,
+            command_tx,
+            run_uuid,
         }
     }
 
-    pub fn flush_core_mcu_logs_thread(
+    fn worker_loop(
         local_log_receiver: mpsc::Receiver<LogMessage>,
-        local_pending_logs: Arc<Mutex<LocalPendingLogs>>,
+        command_rx: mpsc::Receiver<LogCommand>,
+        run_uuid: Arc<Mutex<Option<String>>>,
         edge_connection: TcpServer,
+        runtime_mcu_connection: RuntimeMcuConnection,
     ) {
-        let mut last_flush = std::time::Instant::now();
+        let mut pending_logs: Vec<LogMessage> = Vec::new();
+        let mut last_flush = Instant::now();
+
         loop {
-            match local_log_receiver.recv_timeout(std::time::Duration::from_millis(100)) {
+            match local_log_receiver.recv_timeout(Duration::from_millis(50)) {
                 Ok(mut log) => {
-                    let mut local_pending_logs_lock = local_pending_logs.lock().unwrap();
-                    log.run_uuid = local_pending_logs_lock.run_uuid.clone();
-                    local_pending_logs_lock.logs.push(log);
+                    log.run_uuid = run_uuid.lock().unwrap().clone();
+                    pending_logs.push(log);
                 }
-                Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
-                Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
-                    dbg!();
-                    panic!();
+                Err(mpsc::RecvTimeoutError::Timeout) => {}
+                Err(mpsc::RecvTimeoutError::Disconnected) => {
+                    panic!("local_log_receiver disconnected");
                 }
             }
-            if last_flush.elapsed() >= std::time::Duration::from_secs(1) {
-                let mut local_pending_logs_lock = local_pending_logs.lock().unwrap();
-                for log in local_pending_logs_lock.logs.drain(..) {
+
+            let explicit_ack = match command_rx.try_recv() {
+                Ok(LogCommand::Flush(ack_tx)) => Some(ack_tx),
+                Err(_) => None,
+            };
+
+            if explicit_ack.is_some() || last_flush.elapsed() >= Duration::from_secs(1000) {
+                while let Ok(mut log) = local_log_receiver.try_recv() {
+                    log.run_uuid = run_uuid.lock().unwrap().clone();
+                    pending_logs.push(log);
+                }
+
+                Self::pull_runner_mcu_logs(&runtime_mcu_connection, &run_uuid, &mut pending_logs);
+
+                for log in pending_logs.drain(..) {
+                    dbg!(&log);
                     edge_connection.send(TheBeginnerCarOutgoingMessages::Log { log });
                 }
-                last_flush = std::time::Instant::now();
+
+                last_flush = Instant::now();
+
+                if let Some(ack_tx) = explicit_ack {
+                    let _ = ack_tx.send(());
+                }
             }
         }
     }
 
-    pub fn set_auto_script_run_uuid(&self, run_uuid: Option<String>) {
-        let mut local_pending_logs_lock = self.local_pending_logs.lock().unwrap();
-        local_pending_logs_lock.run_uuid = run_uuid;
+    fn pull_runner_mcu_logs(
+        runtime_mcu_connection: &RuntimeMcuConnection,
+        run_uuid: &Arc<Mutex<Option<String>>>,
+        pending_logs: &mut Vec<LogMessage>,
+    ) {
+        match runtime_mcu_connection.send(RequestToHardware::FlushLogs) {
+            Ok(ResponseFromHardware::Logs { logs }) => {
+                let current_uuid = run_uuid.lock().unwrap().clone();
+                for log in logs {
+                    let level = match log.level {
+                        the_beginner_car_spi_protocol::LogLevel::Debug => LogLevel::Debug,
+                        the_beginner_car_spi_protocol::LogLevel::Info => LogLevel::Info,
+                        the_beginner_car_spi_protocol::LogLevel::Warn => LogLevel::Warn,
+                        the_beginner_car_spi_protocol::LogLevel::Error => LogLevel::Error,
+                        the_beginner_car_spi_protocol::LogLevel::Trace => LogLevel::Trace,
+                    };
+
+                    pending_logs.push(LogMessage {
+                        component_origin: LogComponentOrigin::RunnerMcu,
+                        level,
+                        message: log.message,
+                        run_uuid: current_uuid.clone(),
+                    });
+                }
+            }
+            Ok(_) => warn!("unexpected response from Runner MCU during log flush"),
+            Err(_) => warn!("failed to get log flush response from Runner MCU"),
+        }
     }
 
-    // pub fn flush_logs(local_logs: Arc<Mutex<Vec<LogMessage>>>) {
-    //     //
-    // }
+    /// Blocks to flush Core MCU and Runner MCU logs queued prior to this call
+    pub fn flush_logs(&self) {
+        let (ack_tx, ack_rx) = mpsc::sync_channel(1);
+        if self.command_tx.send(LogCommand::Flush(ack_tx)).is_ok() {
+            let _ = ack_rx.recv();
+        }
+    }
+
+    pub fn set_auto_script_run_uuid(&self, new_uuid: Option<String>) {
+        self.flush_logs();
+        *self.run_uuid.lock().unwrap() = new_uuid;
+    }
 }

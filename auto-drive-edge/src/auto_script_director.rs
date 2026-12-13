@@ -193,7 +193,7 @@ impl AutoScriptDirector {
             TheBeginnerCarOutgoingMessages::AutoScriptStopped {
                 run_uuid,
                 script_stop_time_utc_ms,
-                time_trials_dnf,
+                time_trials_dnf: _,
             } => scripts.modify_auto_script(run_uuid.clone(), |auto_script| {
                 auto_script.metadata.lifecycle.stop(StopReason::ScriptEnd);
                 auto_script.payload.logs.close(StopReason::ScriptEnd);
@@ -207,10 +207,10 @@ impl AutoScriptDirector {
                 auto_script.metadata.script_stop_time = script_stop_time;
             }),
             TheBeginnerCarOutgoingMessages::AutoScriptTimeTrialsStarted {
-                vehicle_start_time_utc_ms,
+                vehicle_start_time_utc_ms: _,
             } => {}
             TheBeginnerCarOutgoingMessages::AutoScriptTimeTrialsFinished {
-                vehicle_finish_time_utc_ms,
+                vehicle_finish_time_utc_ms: _,
             } => {}
             TheBeginnerCarOutgoingMessages::AutoScriptRejected { run_uuid } => scripts
                 .modify_auto_script(run_uuid.clone(), |auto_script| {
@@ -223,12 +223,11 @@ impl AutoScriptDirector {
 
     pub async fn auto_script(&self, run_uuid: String) -> Option<AutoScript> {
         let auto_scripts = self.scripts.borrow();
-        let auto_script = auto_scripts
+
+        auto_scripts
             .iter()
             .find(|auto_script| auto_script.metadata.run_uuid == run_uuid)
-            .map(|auto_script| auto_script.clone());
-
-        auto_script
+            .cloned()
     }
 
     pub async fn cancel(&self, run_uuid: String) {

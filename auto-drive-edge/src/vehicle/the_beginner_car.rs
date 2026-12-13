@@ -110,7 +110,7 @@ impl TheBeginnerCar {
 
 pub async fn handle_vehicle_connection(mut connection: TheBeginnerCarConnectionHandle) {
     while connection.connected_rx.changed().await.is_ok() {
-        let is_connected = *connection.connected_rx.borrow();
+        let _is_connected = *connection.connected_rx.borrow();
         // if !is_connected {
         //     scripts.notify_vehicle_disconnected();
         // }
@@ -152,7 +152,7 @@ pub async fn handle_messages_from_vehicle_task(
 pub async fn handle_message_from_vehicle(
     message: TheBeginnerCarOutgoingMessages,
     vehicle_lifecycle: watch::Sender<AutoScriptLifecycle>,
-    number_plate: String,
+    _number_plate: String,
     vehicle_logs: Logs,
     position: watch::Sender<Option<Position>>,
 ) {
@@ -160,7 +160,7 @@ pub async fn handle_message_from_vehicle(
         TheBeginnerCarOutgoingMessages::Log { log } => {
             vehicle_logs.push(log.into()).await;
         }
-        TheBeginnerCarOutgoingMessages::AutoScriptReceivedByCoreMcu { run_uuid } => {
+        TheBeginnerCarOutgoingMessages::AutoScriptReceivedByCoreMcu { run_uuid: _ } => {
             vehicle_lifecycle
                 .send_replace(AutoScriptLifecycle::Active(ActiveStage::ReceivedByCoreMcu));
         }
@@ -171,20 +171,20 @@ pub async fn handle_message_from_vehicle(
             vehicle_lifecycle
                 .send_replace(AutoScriptLifecycle::Active(ActiveStage::SendingToRunnerMcu));
         }
-        TheBeginnerCarOutgoingMessages::AutoScriptReceivedByRunnerMcu { run_uuid } => {
+        TheBeginnerCarOutgoingMessages::AutoScriptReceivedByRunnerMcu { run_uuid: _ } => {
             vehicle_lifecycle.send_replace(AutoScriptLifecycle::Active(
                 ActiveStage::ReceivedByRunnerMcu,
             ));
         }
-        TheBeginnerCarOutgoingMessages::AutoScriptStartedCallingMainOnRunnerMcu { run_uuid } => {
+        TheBeginnerCarOutgoingMessages::AutoScriptStartedCallingMainOnRunnerMcu { run_uuid: _ } => {
             // scripts.notify_auto_script_started(run_uuid, number_plate, script_start_time_utc);
             vehicle_lifecycle
                 .send_replace(AutoScriptLifecycle::Active(ActiveStage::StartedCallingMain));
         }
         TheBeginnerCarOutgoingMessages::AutoScriptStopped {
-            run_uuid,
-            script_stop_time_utc_ms,
-            time_trials_dnf,
+            run_uuid: _,
+            script_stop_time_utc_ms: _,
+            time_trials_dnf: _,
         } => {
             // let script_stop_time_utc =
             //     DateTime::<Utc>::from_timestamp_millis(script_stop_time_utc_ms as i64);
@@ -200,24 +200,24 @@ pub async fn handle_message_from_vehicle(
             vehicle_lifecycle.send_replace(AutoScriptLifecycle::Stopped(StopReason::ScriptEnd)); // TODO: fix stop reason    
         }
         TheBeginnerCarOutgoingMessages::AutoScriptTimeTrialsStarted {
-            vehicle_start_time_utc_ms,
+            vehicle_start_time_utc_ms: _,
         } => {
             // vehicle_lifecycle.send_replace(AutoScriptLifecycle::);
             //
         }
         TheBeginnerCarOutgoingMessages::AutoScriptTimeTrialsFinished {
-            vehicle_finish_time_utc_ms,
+            vehicle_finish_time_utc_ms: _,
         } => {}
-        TheBeginnerCarOutgoingMessages::AutoScriptRejected { run_uuid } => {}
-        TheBeginnerCarOutgoingMessages::BatteryReading { voltage } => {}
+        TheBeginnerCarOutgoingMessages::AutoScriptRejected { run_uuid: _ } => {}
+        TheBeginnerCarOutgoingMessages::BatteryReading { voltage: _ } => {}
         TheBeginnerCarOutgoingMessages::InfraredLedReadings {
-            front_far_left,
-            front_left,
-            front_center,
-            front_right,
-            front_far_right,
-            back_center,
-            back_left,
+            front_far_left: _,
+            front_left: _,
+            front_center: _,
+            front_right: _,
+            front_far_right: _,
+            back_center: _,
+            back_left: _,
         } => {}
         TheBeginnerCarOutgoingMessages::Position {
             x_cm,
@@ -235,7 +235,7 @@ pub async fn handle_message_from_vehicle(
             }));
             //
         }
-        TheBeginnerCarOutgoingMessages::AutoScriptWasmState { state } => {
+        TheBeginnerCarOutgoingMessages::AutoScriptWasmState { state: _ } => {
             // dbg!(state);
             // scripts.scripts.send_modify(|scripts| {
             //     // let auto_script = scripts.iter_mut().find(|auto_script| {

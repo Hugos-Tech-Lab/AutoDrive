@@ -36,6 +36,12 @@ impl Clone for Logs {
     }
 }
 
+impl Default for Logs {
+    fn default() -> Self {
+        Logs::new()
+    }
+}
+
 impl Logs {
     pub fn new() -> Self {
         let sender = broadcast::Sender::<LogMessage>::new(100);

@@ -68,8 +68,18 @@ pub enum RequestToHardware {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
+pub enum LogLevel {
+    Debug,
+    Info,
+    Warn,
+    Error,
+    Trace,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
 pub struct LogMessage {
     pub message: String,
+    pub level: LogLevel,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

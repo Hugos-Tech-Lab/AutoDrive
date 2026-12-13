@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 
 use esp_idf_svc::log::EspIdfLogger;
 use log::{LevelFilter, Log, Metadata, Record};
-use the_beginner_car_spi_protocol::LogMessage;
+use the_beginner_car_spi_protocol::{LogLevel, LogMessage};
 
 use crate::spawn_thread::spawn_thread;
 
@@ -32,18 +32,17 @@ impl Log for Logger {
             return;
         }
 
-        // TODO: add level
-        // let level = match record.level() {
-        //     log::Level::Error => LogLevel::Error,
-        //     log::Level::Warn => LogLevel::Warn,
-        //     log::Level::Info => LogLevel::Info,
-        //     log::Level::Debug => LogLevel::Debug,
-        //     log::Level::Trace => LogLevel::Trace,
-        // };
+        let level = match record.level() {
+            log::Level::Error => LogLevel::Error,
+            log::Level::Warn => LogLevel::Warn,
+            log::Level::Info => LogLevel::Info,
+            log::Level::Debug => LogLevel::Debug,
+            log::Level::Trace => LogLevel::Trace,
+        };
 
         let message = LogMessage {
-            // level,
             message: record.args().to_string(),
+            level,
         };
 
         let _ = self.sender.try_send(LogCommand::Message(message));

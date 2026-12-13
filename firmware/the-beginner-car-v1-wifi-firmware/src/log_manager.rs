@@ -1,9 +1,8 @@
 use std::{
-    sync::{mpsc, Arc, Mutex},
+    sync::{Arc, Mutex, mpsc},
     time::{Duration, Instant},
 };
 
-use esp_idf_hal::delay::FreeRtos;
 use log::warn;
 use the_beginner_car_spi_protocol::{RequestToHardware, ResponseFromHardware};
 use the_beginner_car_tcp_protocol::{
@@ -112,9 +111,17 @@ impl LogManager {
             Ok(ResponseFromHardware::Logs { logs }) => {
                 let current_uuid = run_uuid.lock().unwrap().clone();
                 for log in logs {
+                    let level = match log.level {
+                        the_beginner_car_spi_protocol::LogLevel::Debug => LogLevel::Debug,
+                        the_beginner_car_spi_protocol::LogLevel::Info => LogLevel::Info,
+                        the_beginner_car_spi_protocol::LogLevel::Warn => LogLevel::Warn,
+                        the_beginner_car_spi_protocol::LogLevel::Error => LogLevel::Error,
+                        the_beginner_car_spi_protocol::LogLevel::Trace => LogLevel::Trace,
+                    };
+
                     pending_logs.push(LogMessage {
                         component_origin: LogComponentOrigin::RunnerMcu,
-                        level: LogLevel::Info,
+                        level,
                         message: log.message,
                         run_uuid: current_uuid.clone(),
                     });

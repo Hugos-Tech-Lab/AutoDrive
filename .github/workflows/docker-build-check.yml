@@ -1,4 +1,4 @@
-name: Build Docker Images (PR)
+name: Build Docker Images (check)
 
 on:
   pull_request:
@@ -49,5 +49,7 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
           build-args: |
             GIT_HASH=${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: |
+            type=gha,scope=${{ matrix.name }}
+            type=gha,scope=${{ matrix.name }}-main
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}

@@ -1,5 +1,8 @@
 use the_beginner_car_wasm_protocol::guest;
 
+pub use guest::now;
+pub use guest::uptime;
+
 pub fn delay(milliseconds: u64) {
     let mut milliseconds = milliseconds;
     while milliseconds > u8::MAX as u64 {

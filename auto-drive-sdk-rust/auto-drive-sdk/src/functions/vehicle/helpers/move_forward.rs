@@ -78,7 +78,7 @@
 // }
 
 // /// Rotates the vehicle to an absolute heading in degrees [0, 360).
-// pub fn go_to_angle(angle_degrees: u16) {
+// pub fn move_to_angle(angle_degrees: u16) {
 //     let target_deg = angle_degrees.rem_euclid(360) as f32;
 //     let tolerance_deg = 1.0;
 //     let camera_settle_ms: u64 = 200;
@@ -131,7 +131,7 @@
 //         .rem_euclid(360) as i32;
 
 //     let target_deg = (current_deg + delta_degrees as i32).rem_euclid(360) as u16;
-//     go_to_angle(target_deg);
+//     move_to_angle(target_deg);
 // }
 
 // /// Drives straight open-loop for `distance_mm` (positive = forward, negative = backward).

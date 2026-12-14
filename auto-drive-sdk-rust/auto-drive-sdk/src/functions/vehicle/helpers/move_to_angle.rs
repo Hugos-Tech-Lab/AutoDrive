@@ -56,7 +56,7 @@ fn nudge_spin(direction_sign: f32, error_deg_abs: f32) {
     vehicle::set_right_motor_pwm(0);
 }
 
-pub fn go_to_angle(angle_degrees: u16) {
+pub fn move_to_angle(angle_degrees: u16) {
     let target_deg = angle_degrees.rem_euclid(360) as f32;
     let tolerance_deg = 1.0;
     let camera_settle_ms: u64 = 200;
@@ -109,7 +109,7 @@ pub fn turn_by_angle(delta_degrees: i16) {
         .rem_euclid(360) as i32;
 
     let target_deg = (current_deg + delta_degrees as i32).rem_euclid(360) as u16;
-    go_to_angle(target_deg);
+    move_to_angle(target_deg);
 }
 
 pub fn turn_right() {
@@ -122,4 +122,20 @@ pub fn turn_left() {
 
 pub fn turn_around() {
     turn_by_angle(180);
+}
+
+pub fn face_east() {
+    move_to_angle(0);
+}
+
+pub fn face_north() {
+    move_to_angle(90);
+}
+
+pub fn face_west() {
+    move_to_angle(180);
+}
+
+pub fn face_south() {
+    move_to_angle(270);
 }

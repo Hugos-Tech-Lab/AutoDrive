@@ -3,7 +3,7 @@
 
 use auto_drive_sdk::functions::{
     utils::print,
-    vehicle::helpers::go_to_angle::{turn_around, turn_left, turn_right},
+    vehicle::helpers::move_to_angle::{turn_left, turn_right},
 };
 
 #[auto_drive_sdk::main]

@@ -25,9 +25,9 @@ use crate::edge_client::{grpc_connect::grpc_connect, logs::Logs};
 #[derive(Debug, Clone)]
 pub struct VehiclePosition {
     pub number_plate: String,
-    pub x_cm: f32,
-    pub y_cm: f32,
-    pub heading_radians: f32,
+    pub x_mm: u16,
+    pub y_mm: u16,
+    pub heading_degrees: u16,
 }
 
 #[derive(Debug, Clone)]
@@ -89,9 +89,9 @@ async fn watch_vehicle_position(
 
         let position = response.position.map(|position| VehiclePosition {
             number_plate: number_plate.clone(),
-            x_cm: position.x_cm,
-            y_cm: position.y_cm,
-            heading_radians: position.rotation_radians, // TODO: BE CONSISTENT, perhaps update rotation_radians to heading_radians
+            x_mm: position.x_mm as u16,
+            y_mm: position.y_mm as u16,
+            heading_degrees: position.heading_degrees as u16,
         });
 
         vehicle_position.send_modify(|vehicle_position| *vehicle_position = position);

@@ -9,9 +9,9 @@ description = "The AutoDrive SDK is a library providing functionality to write p
 
 [dependencies]
 auto-drive-sdk-macros.workspace = true
+the-beginner-car-wasm-protocol.workspace = true
 talc = "5.1.1"
 spinning_top = { version = "0.3.1", default-features = false }
-the-beginner-car-wasm-protocol.workspace = true
 
 [lib]
 path = "src/lib.rs"

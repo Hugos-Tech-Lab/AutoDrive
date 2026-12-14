@@ -1,28 +1,11 @@
-use std::collections::HashMap;
-
 use serde::{Deserialize, Serialize};
 
-#[derive(Serialize, Deserialize)]
-pub struct CalibrationReadings {
-    left_motor_raw_to_rpm: HashMap<i8, u16>,
-    right_motor_raw_to_rpm: HashMap<i8, u16>,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Default, Debug, Serialize, Deserialize)]
 pub struct Position {
-    pub x_cm: f32,
-    pub y_cm: f32,
-    pub heading_radians: f32,
+    pub x_mm: u16,
+    pub y_mm: u16,
+    pub heading_degrees: u16,
     pub time_since_month_start_ms: u32,
-}
-
-impl Position {
-    pub fn add(&mut self, other: Self) {
-        self.x_cm += other.x_cm;
-        self.y_cm += other.y_cm;
-        self.heading_radians += other.heading_radians;
-        self.time_since_month_start_ms = other.time_since_month_start_ms;
-    }
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -97,7 +80,6 @@ pub enum ResponseFromHardware {
         run_uuid: String,
         state: AutoScriptRunnerState,
     },
-    CalibrationReadings {},
     Uptime {
         ms: u32,
     },

@@ -129,12 +129,12 @@ impl TheBeginnerCarHardware {
         // self.allowed_controller = controller;
     }
 
-    pub fn set_official_position(&self, x_cm: f32, y_cm: f32, heading_radians: f32) {
-        self.official_position.set(x_cm, y_cm, heading_radians);
+    pub fn set_official_position(&self, position: Position) {
+        self.official_position.set(position);
     }
 
-    pub fn get_official_position(&self) -> u32 {
-        self.official_position.get_raw()
+    pub fn get_official_position(&self) -> Position {
+        self.official_position.get()
     }
 
     pub fn notify_position_from_camera(&self, position: Position) {

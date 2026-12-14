@@ -8,17 +8,15 @@ use std::{
     time::Duration,
 };
 
-use log::{info, warn};
+use log::warn;
 use the_beginner_car_spi_protocol::{RequestToHardware, ResponseFromHardware};
 use the_beginner_car_tcp_protocol::{
-    TheBeginnerCarIncomingMessages, TheBeginnerCarOutgoingMessages,
+    Position, TheBeginnerCarIncomingMessages, TheBeginnerCarOutgoingMessages,
 };
 
 use crate::{
     edge_connection::tcp_server::TcpServer,
-    position_tracker::{
-        CameraMeasurement, ENCODER_INTERVAL, Position, PositionTracker, current_timestamp_ms,
-    },
+    position_tracker::{ENCODER_INTERVAL, PositionTracker, current_timestamp_ms},
     runtime_mcu_connection::RuntimeMcuConnection,
 };
 
@@ -68,9 +66,9 @@ impl OfficialPosition {
                 .spawn(move || {
                     let mut next_tick = std::time::Instant::now();
 
-                    let mut previous_position_x_cm: f32 = 0.0;
-                    let mut previous_position_y_cm: f32 = 0.0;
-                    let mut previous_position_heading_radians: f32 = 0.0;
+                    let mut previous_position_x_mm: u16 = 0;
+                    let mut previous_position_y_mm: u16 = 0;
+                    let mut previous_position_heading_degrees: u16 = 0;
                     let mut was_in_bounds = false;
                     loop {
                         next_tick += ENCODER_INTERVAL;
@@ -98,20 +96,20 @@ impl OfficialPosition {
 
                                 let is_in_bounds = has_valid_camera
                                     && Self::check_coordinates_in_boundaries(
-                                        position.x_cm,
-                                        position.y_cm,
+                                        position.x_mm,
+                                        position.y_mm,
                                     );
 
                                 is_inside_atomic.store(is_in_bounds, Ordering::Relaxed);
 
-                                if !(position.x_cm == previous_position_x_cm
-                                    && position.y_cm == previous_position_y_cm
-                                    && position.rotation_radians
-                                        == previous_position_heading_radians)
+                                if !(position.x_mm == previous_position_x_mm
+                                    && position.y_mm == previous_position_y_mm
+                                    && position.heading_degrees
+                                        == previous_position_heading_degrees)
                                 {
-                                    previous_position_x_cm = position.x_cm;
-                                    previous_position_y_cm = position.y_cm;
-                                    previous_position_heading_radians = position.rotation_radians;
+                                    previous_position_x_mm = position.x_mm;
+                                    previous_position_y_mm = position.y_mm;
+                                    previous_position_heading_degrees = position.heading_degrees;
 
                                     let should_emergency_stop;
                                     if was_in_bounds && !is_in_bounds {
@@ -162,29 +160,18 @@ impl OfficialPosition {
             let is_inside_atomic = Arc::clone(&self.is_inside_boundaries);
 
             self.edge_connection.on_message(move |message| {
-                if let TheBeginnerCarIncomingMessages::NotifyPositionFromCamera {
-                    x_cm,
-                    y_cm,
-                    time_since_month_start_ms,
-                    rotation_radians,
-                } = *message
+                if let TheBeginnerCarIncomingMessages::NotifyPositionFromCamera { position } =
+                    message
                 {
-                    let measurement = CameraMeasurement {
-                        x_cm,
-                        y_cm,
-                        heading_radians: rotation_radians,
-                        timestamp_ms: time_since_month_start_ms as u32,
-                    };
-
                     match tracker.lock() {
                         Ok(mut tracker) => {
-                            tracker.update_camera(measurement);
+                            tracker.update_camera(position);
                             let position = tracker.position();
 
                             // Record local receipt time and immediately update boundary state
                             last_camera_ts.store(current_timestamp_ms(), Ordering::Release);
                             let inside =
-                                Self::check_coordinates_in_boundaries(position.x_cm, position.y_cm);
+                                Self::check_coordinates_in_boundaries(position.x_mm, position.y_mm);
                             is_inside_atomic.store(inside, Ordering::Release);
 
                             // info!(
@@ -212,12 +199,17 @@ impl OfficialPosition {
         position: &Position,
         should_emergency_stop: bool,
     ) {
-        edge_connection.send(TheBeginnerCarOutgoingMessages::Position {
-            x_cm: position.x_cm,
-            y_cm: position.y_cm,
-            rotation_radians: position.rotation_radians,
-            // uncertainty_radius_cm: position.uncertainty_radius_cm,
-            time_since_month_start_ms: position.time_since_month_start_ms,
+        edge_connection.send(TheBeginnerCarOutgoingMessages::OfficialPosition {
+            position: Some(position.clone()),
+        });
+
+        let _ = runtime_mcu_connection.send(RequestToHardware::NotifyOfficialPosition {
+            position: the_beginner_car_spi_protocol::Position {
+                x_mm: position.x_mm,
+                y_mm: position.y_mm,
+                heading_degrees: position.heading_degrees,
+                time_since_month_start_ms: position.time_since_month_start_ms,
+            },
         });
 
         if should_emergency_stop {
@@ -237,20 +229,22 @@ impl OfficialPosition {
             .map(|tracker| tracker.position())
     }
 
-    fn check_coordinates_in_boundaries(x: f32, y: f32) -> bool {
-        const DOOR_STEP_CORNER_X: f32 = 455.0;
-        const DOOR_STEP_CORNER_Y: f32 = 254.5;
+    fn check_coordinates_in_boundaries(x_mm: u16, y_mm: u16) -> bool {
+        const DOOR_STEP_CORNER_X_MM: u16 = 4550;
+        const DOOR_STEP_CORNER_Y_MM: u16 = 2545;
 
-        let min_x = DOOR_STEP_CORNER_X - 162.0; // 293.0
-        let mid_x = DOOR_STEP_CORNER_X - 30.1; // 424.9
-        let max_x = DOOR_STEP_CORNER_X + 69.3; // 524.3
+        let min_x_mm = DOOR_STEP_CORNER_X_MM - 1620; // 2930
+        let mid_x_mm = DOOR_STEP_CORNER_X_MM - 301; // 4249
+        let max_x_mm = DOOR_STEP_CORNER_X_MM + 693; // 5243
 
-        let min_y = DOOR_STEP_CORNER_Y - 121.2; // 133.3
-        let mid_y = DOOR_STEP_CORNER_Y - 30.1; // 224.4
-        let max_y = DOOR_STEP_CORNER_Y; // 254.5
+        let min_y_mm = DOOR_STEP_CORNER_Y_MM - 1212; // 1333
+        let mid_y_mm = DOOR_STEP_CORNER_Y_MM - 301; // 2244
+        let max_y_mm = DOOR_STEP_CORNER_Y_MM; // 2545
 
-        let in_left_section = (min_x..=mid_x).contains(&x) && (min_y..=max_y).contains(&y);
-        let in_right_section = (mid_x..=max_x).contains(&x) && (min_y..=mid_y).contains(&y);
+        let in_left_section =
+            (min_x_mm..=mid_x_mm).contains(&x_mm) && (min_y_mm..=max_y_mm).contains(&y_mm);
+        let in_right_section =
+            (mid_x_mm..=max_x_mm).contains(&x_mm) && (min_y_mm..=mid_y_mm).contains(&y_mm);
 
         in_left_section || in_right_section
     }

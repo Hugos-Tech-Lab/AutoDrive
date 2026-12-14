@@ -69,19 +69,19 @@ pub fn main() -> anyhow::Result<()> {
     // );
 
     let motor_left = Motor::new(
-        peripherals.pins.gpio21.into(),
-        peripherals.pins.gpio20.into(),
-        peripherals.ledc.channel0,
-        peripherals.ledc.timer1,
-        hardware_config.left_motor.clone(),
-    );
-
-    let motor_right = Motor::new(
         peripherals.pins.gpio18.into(),
         peripherals.pins.gpio19.into(),
         peripherals.ledc.channel1,
         peripherals.ledc.timer2,
         hardware_config.right_motor.clone(),
+    );
+
+    let motor_right = Motor::new(
+        peripherals.pins.gpio21.into(),
+        peripherals.pins.gpio20.into(),
+        peripherals.ledc.channel0,
+        peripherals.ledc.timer1,
+        hardware_config.left_motor.clone(),
     );
 
     // let wheel_right_tachometer = Tachometer::new(peripherals.pins.gpio13.into());

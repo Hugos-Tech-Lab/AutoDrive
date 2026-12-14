@@ -55,6 +55,10 @@ impl RuntimeMcuConnection {
                                 spi.send_request(&message.request);
 
                             let _ = message.response_tx.send(res);
+
+                            // Yield at least 1 FreeRTOS tick so IDLE (priority 0) can reset
+                            // task_wdt even if callers flood the channel with back-to-back requests.
+                            std::thread::sleep(Duration::from_millis(1));
                         }
                         Err(err) => {
                             info!("Hardware receiver closed: {:?}", err);
@@ -72,12 +76,13 @@ impl RuntimeMcuConnection {
         let (sender, receiver) =
             std::sync::mpsc::sync_channel::<Result<ResponseFromHardware, anyhow::Error>>(1);
 
-        self.hardware_sender
-            .send(HardwareMessage {
-                request: message,
-                response_tx: sender,
-            })
-            .unwrap();
+        if let Err(e) = self.hardware_sender.send(HardwareMessage {
+            request: message,
+            response_tx: sender,
+        }) {
+            log::error!("Failed to queue hardware message: {e}");
+            return Err(());
+        }
 
         // TODO: perhaps move timeout above
         let response = match receiver.recv_timeout(Duration::from_secs(2)) {

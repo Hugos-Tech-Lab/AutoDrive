@@ -203,6 +203,15 @@ impl OfficialPosition {
             position: Some(position.clone()),
         });
 
+        let _ = runtime_mcu_connection.send(RequestToHardware::NotifyOfficialPosition {
+            position: the_beginner_car_spi_protocol::Position {
+                x_mm: position.x_mm,
+                y_mm: position.y_mm,
+                heading_degrees: position.heading_degrees,
+                time_since_month_start_ms: position.time_since_month_start_ms,
+            },
+        });
+
         if should_emergency_stop {
             dbg!("e-stop");
             if let Err(err) = runtime_mcu_connection.send(RequestToHardware::EmergencyStop {

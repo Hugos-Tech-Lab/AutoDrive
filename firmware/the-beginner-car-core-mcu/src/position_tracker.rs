@@ -201,7 +201,7 @@ impl PositionTracker {
             let historical = &mut self.history[index];
 
             let (state, covariance) =
-                camera_correct(&historical.state, &historical.covariance, &camera_position);
+                camera_correct(&historical.state, &historical.covariance, camera_position);
 
             historical.state = state;
             historical.covariance = covariance;
@@ -267,8 +267,8 @@ impl PositionTracker {
         let kalman_position = self.kalman_position();
 
         Position {
-            x_mm: (kalman_position.x_cm * 100.0) as u16,
-            y_mm: (kalman_position.y_cm * 100.0) as u16,
+            x_mm: (kalman_position.x_cm * 10.0).max(0.0).round() as u16,
+            y_mm: (kalman_position.y_cm * 10.0).max(0.0).round() as u16,
             heading_degrees: kalman_position
                 .rotation_radians
                 .to_degrees()
@@ -356,11 +356,11 @@ fn camera_correct(
     previous_covariance: &Covariance,
     camera_position: &Position,
 ) -> (State, Covariance) {
-    // Convert camera cm measurements into internal meters.
+    // Convert camera millimeter and degree measurements into internal meters and radians.
     let z = State::new(
-        (camera_position.x_mm as f64) / 100.0,
-        (camera_position.y_mm as f64) / 100.0,
-        camera_position.heading_degrees as f64,
+        (camera_position.x_mm as f64) / 1000.0,
+        (camera_position.y_mm as f64) / 1000.0,
+        (camera_position.heading_degrees as f64).to_radians(),
     );
 
     // H = identity because camera measures X, Y and heading.
@@ -413,21 +413,7 @@ pub fn current_timestamp_ms() -> u32 {
         .unwrap_or_default()
         .as_millis() as u64;
 
-    const MS_PER_DAY: u64 = 86_400_000;
-    let total_days = unix_ms / MS_PER_DAY;
-    let ms_into_day = unix_ms % MS_PER_DAY;
-
-    // Civil date from Unix epoch days (Howard Hinnant's algorithm)
-    let z = total_days + 719_468;
-    let era = z / 146_097;
-    let doe = z - era * 146_097;
-    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let day_of_month = doy - (153 * mp + 2) / 5 + 1;
-
-    let days_since_month_start = day_of_month - 1;
-    (days_since_month_start * MS_PER_DAY + ms_into_day) as u32
+    time_since_month_start_ms(unix_ms)
 }
 
 /// Computes milliseconds elapsed since the start of the current UTC month.

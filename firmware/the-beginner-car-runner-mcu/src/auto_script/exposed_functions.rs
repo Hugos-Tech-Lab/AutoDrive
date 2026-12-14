@@ -115,25 +115,17 @@ impl WasmExports for TheBeginnerCarExports {
     //     hardware.get_ir_back_left_value()
     // }
 
-    unsafe extern "C" fn get_left_wheel_circumference_cm(exec_env: *mut c_void) -> f32 {
-        // let hardware = &wasm_hardware_lock!(exec_env).hardware;
-        // hardware
-        //     .wheel_left()
-        //     .tachometer()
-        //     .get_wheel_circumference_cm()
-        0.0
+    unsafe extern "C" fn get_left_wheel_circumference_mm(exec_env: *mut c_void) -> u8 {
+        205
     }
 
     unsafe extern "C" fn get_left_wheel_encoder_pulses_per_rotation(exec_env: *mut c_void) -> u32 {
-        // let hardware = &wasm_hardware_lock!(exec_env).hardware;
-        // hardware.wheel_left().tachometer().get_pulses_per_rotation()
-        0
+        48
     }
 
     unsafe extern "C" fn get_left_wheel_encoder_total_pulses(exec_env: *mut c_void) -> i32 {
-        // let hardware = &wasm_hardware_lock!(exec_env).hardware;
-        // hardware.wheel_left().tachometer().get_total_pulses()
-        0
+        let hardware = &wasm_hardware_lock!(exec_env).hardware;
+        hardware.wheel_left().tachometer().get_total_pulses()
     }
 
     unsafe extern "C" fn set_left_motor_pwm(exec_env: *mut c_void, duty_cycle: i8) {
@@ -141,28 +133,17 @@ impl WasmExports for TheBeginnerCarExports {
         let _ = hardware.wheel_left().motor().set_pwm(duty_cycle);
     }
 
-    unsafe extern "C" fn get_right_wheel_circumference_cm(exec_env: *mut c_void) -> f32 {
-        // let hardware = &wasm_hardware_lock!(exec_env).hardware;
-        // hardware
-        //     .wheel_right()
-        //     .tachometer()
-        //     .get_wheel_circumference_cm()
-        0.0
+    unsafe extern "C" fn get_right_wheel_circumference_mm(exec_env: *mut c_void) -> u8 {
+        205
     }
 
     unsafe extern "C" fn get_right_wheel_encoder_pulses_per_rotation(exec_env: *mut c_void) -> u32 {
-        // let hardware = &wasm_hardware_lock!(exec_env).hardware;
-        // hardware
-        //     .wheel_right()
-        //     .tachometer()
-        //     .get_pulses_per_rotation()
-        0
+        48
     }
 
     unsafe extern "C" fn get_right_wheel_encoder_total_pulses(exec_env: *mut c_void) -> i32 {
-        // let hardware = &wasm_hardware_lock!(exec_env).hardware;
-        // hardware.wheel_right().tachometer().get_total_pulses()
-        0
+        let hardware = &wasm_hardware_lock!(exec_env).hardware;
+        hardware.wheel_right().tachometer().get_total_pulses()
     }
 
     unsafe extern "C" fn set_right_motor_pwm(exec_env: *mut c_void, duty_cycle: i8) {

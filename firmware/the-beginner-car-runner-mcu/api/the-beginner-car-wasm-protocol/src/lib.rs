@@ -22,9 +22,9 @@ define_wasm_api! {
     // === WHEEL LEFT ===
     // ==================
 
-    /// Gets the theoretical distance in centimetres travelled by the
+    /// Gets the theoretical distance in millimeters travelled by the
     /// wheel during one complete wheel rotation.
-    fn get_left_wheel_circumference_cm() -> f32;
+    fn get_left_wheel_circumference_mm() -> u8;
 
     /// Gets the number of magnets attached to the wheel (these magnets
     /// are detected by the hall sensor).
@@ -42,7 +42,7 @@ define_wasm_api! {
     ///
     /// Tip: useful in combination with `get_left_wheel_encoder_pulses_per_rotation`
     /// to know when the wheel has done a full rotation. Then additionally you
-    /// can use the value returned by `get_left_wheel_circumference_cm` to know how
+    /// can use the value returned by `get_left_wheel_circumference_mm` to know how
     /// far the wheel has moved along the ground.
     fn get_left_wheel_encoder_total_pulses() -> i32;
 
@@ -64,9 +64,9 @@ define_wasm_api! {
     // ===================
     //
 
-    /// Gets the theoretical distance in centimetres travelled by the
+    /// Gets the theoretical distance in millimeters travelled by the
     /// wheel during one complete wheel rotation.
-    fn get_right_wheel_circumference_cm() -> f32;
+    fn get_right_wheel_circumference_mm() -> u8;
 
     /// Gets the number of magnets attached to the wheel (these magnets
     /// are detected by the hall sensor).
@@ -84,7 +84,7 @@ define_wasm_api! {
     ///
     /// Tip: useful in combination with `get_right_wheel_encoder_pulses_per_rotation`
     /// to know when the wheel has done a full rotation. Then additionally you
-    /// can use the value returned by `get_right_wheel_circumference_cm` to know how
+    /// can use the value returned by `get_right_wheel_circumference_mm` to know how
     /// far the wheel has moved along the ground.
     fn get_right_wheel_encoder_total_pulses() -> i32;
 

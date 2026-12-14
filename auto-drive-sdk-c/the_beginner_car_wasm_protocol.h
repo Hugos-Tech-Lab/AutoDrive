@@ -24,10 +24,10 @@ extern void print(const char * ptr, uint32_t len);
 __attribute__((import_module("host"), import_name("putchar")))
 extern void putchar(uint8_t value);
 
-/** Gets the theoretical distance in centimetres travelled by the */
+/** Gets the theoretical distance in millimeters travelled by the */
 /** wheel during one complete wheel rotation. */
-__attribute__((import_module("host"), import_name("get_left_wheel_circumference_cm")))
-extern float get_left_wheel_circumference_cm(void);
+__attribute__((import_module("host"), import_name("get_left_wheel_circumference_mm")))
+extern uint8_t get_left_wheel_circumference_mm(void);
 
 /** Gets the number of magnets attached to the wheel (these magnets */
 /** are detected by the hall sensor). */
@@ -46,7 +46,7 @@ extern uint32_t get_left_wheel_encoder_pulses_per_rotation(void);
 /**  */
 /** Tip: useful in combination with `get_left_wheel_encoder_pulses_per_rotation` */
 /** to know when the wheel has done a full rotation. Then additionally you */
-/** can use the value returned by `get_left_wheel_circumference_cm` to know how */
+/** can use the value returned by `get_left_wheel_circumference_mm` to know how */
 /** far the wheel has moved along the ground. */
 __attribute__((import_module("host"), import_name("get_left_wheel_encoder_total_pulses")))
 extern int32_t get_left_wheel_encoder_total_pulses(void);
@@ -65,10 +65,10 @@ extern int32_t get_left_wheel_encoder_total_pulses(void);
 __attribute__((import_module("host"), import_name("set_left_motor_pwm")))
 extern void set_left_motor_pwm(int8_t duty_cycle);
 
-/** Gets the theoretical distance in centimetres travelled by the */
+/** Gets the theoretical distance in millimeters travelled by the */
 /** wheel during one complete wheel rotation. */
-__attribute__((import_module("host"), import_name("get_right_wheel_circumference_cm")))
-extern float get_right_wheel_circumference_cm(void);
+__attribute__((import_module("host"), import_name("get_right_wheel_circumference_mm")))
+extern uint8_t get_right_wheel_circumference_mm(void);
 
 /** Gets the number of magnets attached to the wheel (these magnets */
 /** are detected by the hall sensor). */
@@ -87,7 +87,7 @@ extern uint32_t get_right_wheel_encoder_pulses_per_rotation(void);
 /**  */
 /** Tip: useful in combination with `get_right_wheel_encoder_pulses_per_rotation` */
 /** to know when the wheel has done a full rotation. Then additionally you */
-/** can use the value returned by `get_right_wheel_circumference_cm` to know how */
+/** can use the value returned by `get_right_wheel_circumference_mm` to know how */
 /** far the wheel has moved along the ground. */
 __attribute__((import_module("host"), import_name("get_right_wheel_encoder_total_pulses")))
 extern int32_t get_right_wheel_encoder_total_pulses(void);

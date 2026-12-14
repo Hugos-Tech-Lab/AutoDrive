@@ -253,7 +253,6 @@ impl AutoDriveEdgeService for GrpcService {
         request: Request<NotifyVehiclePositionFromCameraRequest>,
     ) -> Result<Response<NotifyVehiclePositionFromCameraResponse>, Status> {
         let request = request.get_ref();
-        // dbg!(request);
 
         for position in request.positions.iter() {
             let vehicle = self

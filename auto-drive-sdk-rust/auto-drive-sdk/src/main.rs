@@ -3,10 +3,10 @@
 
 extern crate alloc;
 
+use alloc::format;
 use auto_drive_sdk::functions::{
     self,
     utils::{delay, print},
-    vehicle,
 };
 
 #[auto_drive_sdk::main]
@@ -16,6 +16,7 @@ fn main() {
 
     loop {
         let position = functions::vehicle::get_official_position();
+        print(&format!("{position:?}"));
         delay(1000);
     }
 }

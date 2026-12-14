@@ -52,6 +52,9 @@ impl AutoScriptDriver {
     ) -> Self {
         let current_auto_script: Arc<Mutex<Option<AutoScriptState>>> = Arc::new(Mutex::new(None));
 
+        // Get into a known state
+        let _ = runtime_mcu_connection.send(RequestToHardware::StopAutoScript {});
+
         std::thread::Builder::new()
             .stack_size(2_000)
             .name("watch_runner_mcu_state".to_string())

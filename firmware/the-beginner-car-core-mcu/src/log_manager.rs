@@ -80,7 +80,7 @@ impl LogManager {
                 Err(_) => None,
             };
 
-            if explicit_ack.is_some() || last_flush.elapsed() >= Duration::from_secs(1000) {
+            if explicit_ack.is_some() || last_flush.elapsed() >= Duration::from_millis(500) {
                 while let Ok(mut log) = local_log_receiver.try_recv() {
                     log.run_uuid = run_uuid.lock().unwrap().clone();
                     pending_logs.push(log);

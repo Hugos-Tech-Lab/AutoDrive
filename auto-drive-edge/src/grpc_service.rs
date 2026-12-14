@@ -2,7 +2,7 @@ use std::pin::Pin;
 
 use futures_util::{Stream, StreamExt};
 use log::warn;
-use the_beginner_car_tcp_protocol::TheBeginnerCarIncomingMessages;
+use the_beginner_car_tcp_protocol::{Position, TheBeginnerCarIncomingMessages};
 use tokio_stream::wrappers::ReceiverStream;
 use tonic::{Request, Response, Status};
 
@@ -12,7 +12,7 @@ use auto_drive_edge_protocol::{
         CloneAutoScriptRequest, CloneAutoScriptResponse, EnqueueAutoScriptRequest,
         EnqueueAutoScriptResponse, GetVehiclesRequest, GetVehiclesResponse,
         InspectAutoScriptSourceRequest, InspectAutoScriptSourceResponse,
-        NotifyHardwareCoordinatesRequest, NotifyHardwareCoordinatesResponse,
+        NotifyVehiclePositionFromCameraRequest, NotifyVehiclePositionFromCameraResponse,
         StartAutoScriptRequest, StartAutoScriptResponse, WatchAutoScriptLogsRequest,
         WatchAutoScriptLogsResponse, WatchAutoScriptsRequest, WatchAutoScriptsResponse,
         WatchHardwareStatusRequest, WatchHardwareStatusResponse, WatchVehicleLogsRequest,
@@ -232,12 +232,12 @@ impl AutoDriveEdgeService for GrpcService {
             async move {
                 let position = position?;
                 Some(Ok(WatchVehiclePositionResponse {
-                    number_plate,
                     position: Some(
                         auto_drive_edge_protocol::auto_drive_edge_service::v1::Position {
-                            x_cm: position.x_cm,
-                            y_cm: position.y_cm,
-                            rotation_radians: position.rotation_radians,
+                            number_plate,
+                            x_mm: position.x_mm.into(),
+                            y_mm: position.y_mm.into(),
+                            heading_degrees: position.heading_degrees.into(),
                             time_since_month_start_ms: position.time_since_month_start_ms,
                         },
                     ),
@@ -248,36 +248,56 @@ impl AutoDriveEdgeService for GrpcService {
         Ok(Response::new(Box::pin(stream)))
     }
 
-    async fn notify_hardware_coordinates(
+    async fn notify_vehicle_position_from_camera(
         &self,
-        request: Request<NotifyHardwareCoordinatesRequest>,
-    ) -> Result<Response<NotifyHardwareCoordinatesResponse>, Status> {
+        request: Request<NotifyVehiclePositionFromCameraRequest>,
+    ) -> Result<Response<NotifyVehiclePositionFromCameraResponse>, Status> {
         let request = request.get_ref();
 
-        for &hardware_coordinate in request.hardware_coordinates.iter() {
+        for position in request.positions.iter() {
             let vehicle = self
                 .the_beginner_cars
                 .iter()
-                .find(|vehicle| vehicle.aruco_marker_id() == hardware_coordinate.aruco_marker_id);
+                .find(|vehicle| vehicle.number_plate() == position.number_plate);
 
             let Some(vehicle) = vehicle else {
                 warn!(
-                    "vehicle with id ({}) not found",
-                    hardware_coordinate.aruco_marker_id
+                    "vehicle with number plate ({}) not found",
+                    position.number_plate
+                );
+                continue;
+            };
+
+            let Ok(x_mm) = u16::try_from(position.x_mm) else {
+                warn!("x_mm ({}) does not fit in u16", position.x_mm);
+                continue;
+            };
+
+            let Ok(y_mm) = u16::try_from(position.y_mm) else {
+                warn!("y_mm ({}) does not fit in u16", position.y_mm);
+                continue;
+            };
+
+            let Ok(heading_degrees) = u16::try_from(position.heading_degrees) else {
+                warn!(
+                    "heading_degrees ({}) does not fit in u16",
+                    position.heading_degrees
                 );
                 continue;
             };
 
             vehicle
                 .send(TheBeginnerCarIncomingMessages::NotifyPositionFromCamera {
-                    x_cm: hardware_coordinate.x_cm,
-                    y_cm: hardware_coordinate.y_cm,
-                    rotation_radians: hardware_coordinate.rotation_radians,
-                    time_since_month_start_ms: hardware_coordinate.time_since_month_start_ms,
+                    position: Position {
+                        x_mm,
+                        y_mm,
+                        heading_degrees,
+                        time_since_month_start_ms: position.time_since_month_start_ms,
+                    },
                 })
                 .await;
         }
 
-        Ok(Response::new(NotifyHardwareCoordinatesResponse {}))
+        Ok(Response::new(NotifyVehiclePositionFromCameraResponse {}))
     }
 }

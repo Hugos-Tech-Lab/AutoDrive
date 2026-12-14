@@ -45,19 +45,18 @@ pub struct LogMessage {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Position {
+    pub x_mm: u16,
+    pub y_mm: u16,
+    pub heading_degrees: u16,
+    pub time_since_month_start_ms: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum TheBeginnerCarIncomingMessages {
-    NotifyPositionFromCamera {
-        x_cm: f32,
-        y_cm: f32,
-        rotation_radians: f32,
-        time_since_month_start_ms: u32,
-    },
-    StartAutoScript {
-        auto_script: AutoScript,
-    },
-    CancelAutoScript {
-        run_uuid: String,
-    },
+    NotifyPositionFromCamera { position: Position },
+    StartAutoScript { auto_script: AutoScript },
+    CancelAutoScript { run_uuid: String },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -107,11 +106,8 @@ pub enum TheBeginnerCarOutgoingMessages {
         back_center: u16,
         back_left: u16,
     },
-    Position {
-        x_cm: f32,
-        y_cm: f32,
-        rotation_radians: f32,
-        time_since_month_start_ms: u32,
+    OfficialPosition {
+        position: Option<Position>,
     },
 }
 

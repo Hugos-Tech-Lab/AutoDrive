@@ -26,7 +26,7 @@ service AutoDriveEdgeService {
   // ==============================
   // ==== FOR THE RASPBERRY PI ====
   // ==============================
-  rpc NotifyHardwareCoordinates(NotifyHardwareCoordinatesRequest) returns (NotifyHardwareCoordinatesResponse);
+  rpc NotifyVehiclePositionFromCamera(NotifyVehiclePositionFromCameraRequest) returns (NotifyVehiclePositionFromCameraResponse);
 }
 
 message InspectAutoScriptSourceRequest {
@@ -74,35 +74,27 @@ message WatchVehicleLogsResponse {
   LogMessage log_message = 1;
 }
 
-message HardwareCoordinate {
-  uint32 aruco_marker_id = 1;
-  float x_cm = 2;
-  float y_cm = 3;
-  float rotation_radians = 4;
-  uint32 time_since_month_start_ms = 5;
-}
-
 message WatchVehiclePositionRequest {
   string number_plate = 1;
 }
 
 message Position {
-  float x_cm = 1;
-  float y_cm = 2;
-  float rotation_radians = 3;
-  uint32 time_since_month_start_ms = 4;
+  string number_plate = 1;
+  uint32 x_mm = 2;
+  uint32 y_mm = 3;
+  uint32 heading_degrees = 4;
+  uint32 time_since_month_start_ms = 5;
 }
 
 message WatchVehiclePositionResponse {
-  string number_plate = 1;
-  optional Position position = 2;
+  optional Position position = 1;
 }
 
-message NotifyHardwareCoordinatesRequest {
-  repeated HardwareCoordinate hardware_coordinates = 1;
+message NotifyVehiclePositionFromCameraRequest {
+  repeated Position positions = 1;
 }
 
-message NotifyHardwareCoordinatesResponse {}
+message NotifyVehiclePositionFromCameraResponse {}
 
 message WatchHardwareStatusRequest {}
 

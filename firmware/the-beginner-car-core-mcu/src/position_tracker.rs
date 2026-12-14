@@ -4,6 +4,7 @@ use std::{
     collections::VecDeque,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
+use the_beginner_car_tcp_protocol::Position;
 
 // ============================================================
 // CONFIGURATION
@@ -40,7 +41,7 @@ type State = SVector<f64, 3>;
 type Covariance = SMatrix<f64, 3, 3>;
 
 #[derive(Debug, Clone)]
-pub struct Position {
+pub struct KalmanPosition {
     pub x_cm: f32,
     pub y_cm: f32,
     pub rotation_radians: f32,
@@ -67,14 +68,6 @@ pub struct HistoricalState {
     // Wheel movement used to reach this state
     // from the previous historical state.
     pub movement: Option<WheelMovement>,
-}
-
-#[derive(Debug, Clone, Copy)]
-pub struct CameraMeasurement {
-    pub x_cm: f32,
-    pub y_cm: f32,
-    pub heading_radians: f32,
-    pub timestamp_ms: u32,
 }
 
 // ============================================================
@@ -172,7 +165,7 @@ impl PositionTracker {
     // CAMERA UPDATE
     // --------------------------------------------------------
 
-    pub fn update_camera(&mut self, measurement: CameraMeasurement) {
+    pub fn update_camera(&mut self, camera_position: &Position) {
         if self.history.is_empty() {
             return;
         }
@@ -182,7 +175,11 @@ impl PositionTracker {
             .history
             .iter()
             .enumerate()
-            .min_by_key(|(_, state)| state.timestamp_ms.abs_diff(measurement.timestamp_ms))
+            .min_by_key(|(_, state)| {
+                state
+                    .timestamp_ms
+                    .abs_diff(camera_position.time_since_month_start_ms)
+            })
             .map(|(index, _)| index)
         else {
             return;
@@ -191,10 +188,10 @@ impl PositionTracker {
         let historical_timestamp = self.history[index].timestamp_ms;
 
         // Don't apply measurements outside our history window.
-        if historical_timestamp.abs_diff(measurement.timestamp_ms) > 15 {
+        if historical_timestamp.abs_diff(camera_position.time_since_month_start_ms) > 15 {
             warn!(
                 "Camera measurement too far from history: {} ms",
-                historical_timestamp.abs_diff(measurement.timestamp_ms)
+                historical_timestamp.abs_diff(camera_position.time_since_month_start_ms)
             );
             return;
         }
@@ -204,7 +201,7 @@ impl PositionTracker {
             let historical = &mut self.history[index];
 
             let (state, covariance) =
-                camera_correct(&historical.state, &historical.covariance, &measurement);
+                camera_correct(&historical.state, &historical.covariance, &camera_position);
 
             historical.state = state;
             historical.covariance = covariance;
@@ -234,7 +231,7 @@ impl PositionTracker {
     // CURRENT POSITION
     // --------------------------------------------------------
 
-    pub fn position(&self) -> Position {
+    pub fn kalman_position(&self) -> KalmanPosition {
         match self.history.back() {
             Some(latest) => {
                 // Variances are in meters^2; compute 2D RMS radius and convert to cm.
@@ -245,7 +242,7 @@ impl PositionTracker {
                 let uncertainty_radius_cm = ((var_x + var_y).sqrt() * 100.0) as f32;
                 let heading_uncertainty_radians = var_heading.sqrt() as f32;
 
-                Position {
+                KalmanPosition {
                     x_cm: (latest.state[0] * 100.0) as f32,
                     y_cm: (latest.state[1] * 100.0) as f32,
                     rotation_radians: latest.state[2] as f32,
@@ -254,7 +251,7 @@ impl PositionTracker {
                     time_since_month_start_ms: latest.timestamp_ms,
                 }
             }
-            None => Position {
+            None => KalmanPosition {
                 x_cm: 0.0,
                 y_cm: 0.0,
                 rotation_radians: 0.0,
@@ -263,6 +260,21 @@ impl PositionTracker {
                 heading_uncertainty_radians: 1.0,
                 time_since_month_start_ms: current_timestamp_ms(),
             },
+        }
+    }
+
+    pub fn position(&self) -> Position {
+        let kalman_position = self.kalman_position();
+
+        Position {
+            x_mm: (kalman_position.x_cm * 100.0) as u16,
+            y_mm: (kalman_position.y_cm * 100.0) as u16,
+            heading_degrees: kalman_position
+                .rotation_radians
+                .to_degrees()
+                .rem_euclid(360.0)
+                .round() as u16,
+            time_since_month_start_ms: kalman_position.time_since_month_start_ms,
         }
     }
 
@@ -342,13 +354,13 @@ fn predict(
 fn camera_correct(
     previous_state: &State,
     previous_covariance: &Covariance,
-    measurement: &CameraMeasurement,
+    camera_position: &Position,
 ) -> (State, Covariance) {
     // Convert camera cm measurements into internal meters.
     let z = State::new(
-        (measurement.x_cm as f64) / 100.0,
-        (measurement.y_cm as f64) / 100.0,
-        measurement.heading_radians as f64,
+        (camera_position.x_mm as f64) / 100.0,
+        (camera_position.y_mm as f64) / 100.0,
+        camera_position.heading_degrees as f64,
     );
 
     // H = identity because camera measures X, Y and heading.

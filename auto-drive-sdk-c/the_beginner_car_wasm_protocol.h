@@ -21,8 +21,17 @@ extern void delay(uint8_t milliseconds);
 __attribute__((import_module("host"), import_name("print")))
 extern void print(const char * ptr, uint32_t len);
 
+/** Writes a char to a cache. '\n' writes that cache to the logs. */
 __attribute__((import_module("host"), import_name("putchar")))
 extern void putchar(uint8_t value);
+
+/** The number of milliseconds from the start of the month. */
+__attribute__((import_module("host"), import_name("now")))
+extern uint32_t now(void);
+
+/** The number of milliseconds from when the microcontroller (mcu) started. */
+__attribute__((import_module("host"), import_name("uptime")))
+extern uint32_t uptime(void);
 
 /** Gets the theoretical distance in millimeters travelled by the */
 /** wheel during one complete wheel rotation. */

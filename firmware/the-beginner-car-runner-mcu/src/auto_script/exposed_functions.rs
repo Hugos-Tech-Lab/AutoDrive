@@ -228,6 +228,16 @@ impl WasmExports for TheBeginnerCarExports {
             }
         }
     }
+
+    #[doc = r" The number of milliseconds from the start of the month."]
+    unsafe extern "C" fn now(exec_env: *mut core::ffi::c_void) -> u32 {
+        0
+    }
+
+    #[doc = r" The number of milliseconds from when the microcontroller (mcu) started."]
+    unsafe extern "C" fn uptime(exec_env: *mut core::ffi::c_void) -> u32 {
+        uptime_in_ms()
+    }
 }
 
 unsafe fn terminate(exec_env: *mut WASMExecEnv) {

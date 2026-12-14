@@ -2,6 +2,8 @@ export const HOST_FUNCTIONS = [
   { signature: "void delay(int milliseconds)", importName: "delay" },
   { signature: "void print(int ptr, int len)", importName: "print" },
   { signature: "void putchar(int value)", importName: "putchar" },
+  { signature: "int now()", importName: "now" },
+  { signature: "int uptime()", importName: "uptime" },
   { signature: "int getLeftWheelCircumferenceMm()", importName: "get_left_wheel_circumference_mm" },
   { signature: "int getLeftWheelEncoderPulsesPerRotation()", importName: "get_left_wheel_encoder_pulses_per_rotation" },
   { signature: "int getLeftWheelEncoderTotalPulses()", importName: "get_left_wheel_encoder_total_pulses" },

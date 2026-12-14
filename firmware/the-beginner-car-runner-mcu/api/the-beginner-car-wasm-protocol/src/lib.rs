@@ -16,7 +16,14 @@ define_wasm_api! {
     /// prints from memory
     fn print(ptr: u32, len: u32);
 
+    /// Writes a char to a cache. '\n' writes that cache to the logs.
     fn putchar(value: u8);
+
+    /// The number of milliseconds from the start of the month.
+    fn now() -> u32;
+
+    /// The number of milliseconds from when the microcontroller (mcu) started.
+    fn uptime() -> u32;
 
     // ==================
     // === WHEEL LEFT ===

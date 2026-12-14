@@ -118,7 +118,8 @@ define_wasm_api! {
     // ==== POSITION ====
     // ==================
 
-    fn get_official_position() -> (f32, f32, f32);
+    /// Returns (x_mm, y_mm, direction_degrees)
+    fn get_official_position() -> (u16, u16, u16);
 
     // ==================
     // ===== CONFIG =====

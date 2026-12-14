@@ -116,11 +116,12 @@ __attribute__((import_module("host"), import_name("set_right_motor_pwm")))
 extern void set_right_motor_pwm(int8_t duty_cycle);
 
 typedef struct {
-    float field_0;
-    float field_1;
-    float field_2;
+    uint16_t field_0;
+    uint16_t field_1;
+    uint16_t field_2;
 } get_official_position_ret_t;
 
+/** Returns (x_mm, y_mm, direction_degrees) */
 __attribute__((import_module("host"), import_name("get_official_position")))
 extern void get_official_position(get_official_position_ret_t *out);
 

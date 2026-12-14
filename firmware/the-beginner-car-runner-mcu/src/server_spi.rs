@@ -136,11 +136,7 @@ impl ServerSpi {
                 };
             }
             RequestToHardware::NotifyOfficialPosition { position } => {
-                the_beginner_car.set_official_position(
-                    position.x_cm,
-                    position.y_cm,
-                    position.heading_radians,
-                );
+                the_beginner_car.set_official_position(position);
             }
         }
 

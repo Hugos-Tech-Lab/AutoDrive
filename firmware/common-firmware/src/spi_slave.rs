@@ -8,12 +8,36 @@ use esp_idf_svc::{
 };
 use futures::executor::block_on;
 use serde::{Deserialize, Serialize};
-use std::{ffi::c_void, marker::PhantomData, ptr, thread, time::Duration};
+use std::{cell::Cell, ffi::c_void, marker::PhantomData, ptr, thread, time::Duration};
 
 use crate::spi_packet::{PACKET_SIZE, SpiPacket, SpiPackets};
 
 const INITIAL_BUF_CAPACITY: usize = 1024;
 const MAX_RETAINED_CAPACITY: usize = 4096;
+
+pub trait RequestFamily {
+    type Request<'de>: Deserialize<'de>;
+}
+
+pub struct BufferStealer<'a> {
+    buf: &'a [u8],
+    steal_range: &'a Cell<Option<(usize, usize)>>,
+}
+
+impl<'a> BufferStealer<'a> {
+    /// Schedules `subslice` (which must point inside the incoming `request_buf`)
+    /// to be extracted in-place into an owned `Vec<u8>` with zero heap copies
+    /// as soon as the borrowed request is dropped.
+    pub fn steal_subslice(&self, subslice: &'a [u8]) {
+        let base = self.buf.as_ptr() as usize;
+        let ptr = subslice.as_ptr() as usize;
+        let len = subslice.len();
+        assert!(ptr >= base && ptr + len <= base + self.buf.len());
+
+        let offset = ptr - base;
+        self.steal_range.set(Some((offset, len)));
+    }
+}
 
 pub struct SpiSlaveHardware<
     SCLK: InputPin + 'static,
@@ -197,13 +221,17 @@ impl SpiSlave {
 
     /// Listens for incoming SPI requests.
     ///
-    /// Uses a Higher-Ranked Trait Bound (`for<'de> TReq: Deserialize<'de>`) so `TReq`
-    /// can borrow `&'de [u8]` and `&'de str` directly from `request_buf` with zero heap copy.
-    pub fn listen<TReq, TRes, F>(&mut self, mut handler: F)
+    /// Uses `RequestFamily` (GAT) so `Req::Request<'de>` can borrow `&'de [u8]` and `&'de str`
+    /// directly from `request_buf` with zero heap copy.
+    ///
+    /// If the handler needs an owned `Vec<u8>` of a subslice, it calls `stealer.steal_subslice(slice)`
+    /// and returns `Some(callback)`—transferring `request_buf` in-place once `request` is dropped.
+    pub fn listen<Req, TRes, F, OnSteal>(&mut self, mut handler: F)
     where
-        for<'de> TReq: Deserialize<'de>,
+        Req: RequestFamily,
         TRes: Serialize,
-        F: FnMut(TReq) -> TRes,
+        F: for<'de> FnMut(Req::Request<'de>, BufferStealer<'de>) -> (TRes, Option<OnSteal>),
+        OnSteal: FnOnce(Vec<u8>),
     {
         let mut connection_maybe_lost = false;
         let mut rx_frame = Box::new([0u8; PACKET_SIZE]);
@@ -267,8 +295,9 @@ impl SpiSlave {
                 connection_maybe_lost = false;
             }
 
-            let response = {
-                let request: TReq = match postcard::from_bytes(&request_buf) {
+            let steal_range = Cell::new(None);
+            let (response, on_steal) = {
+                let request: Req::Request<'_> = match postcard::from_bytes(&request_buf) {
                     Ok(packet) => packet,
                     Err(e) => {
                         log::error!("Cannot get request from bytes: {:?}", e);
@@ -276,11 +305,21 @@ impl SpiSlave {
                     }
                 };
 
-                handler(request)
+                let stealer = BufferStealer {
+                    buf: &request_buf,
+                    steal_range: &steal_range,
+                };
+
+                handler(request, stealer)
             };
 
-            // Release the large request_buf BEFORE serializing/sending the response
-            if request_buf.capacity() > MAX_RETAINED_CAPACITY {
+            if let (Some((offset, len)), Some(callback)) = (steal_range.get(), on_steal) {
+                let mut owned_buf =
+                    std::mem::replace(&mut request_buf, Vec::with_capacity(INITIAL_BUF_CAPACITY));
+                owned_buf.copy_within(offset..offset + len, 0);
+                owned_buf.truncate(len);
+                callback(owned_buf);
+            } else if request_buf.capacity() > MAX_RETAINED_CAPACITY {
                 request_buf = Vec::with_capacity(INITIAL_BUF_CAPACITY);
             }
 

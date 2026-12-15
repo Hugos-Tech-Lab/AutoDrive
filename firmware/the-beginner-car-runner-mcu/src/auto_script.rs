@@ -87,7 +87,7 @@ impl AutoScript {
         })
         .context("Failed to spawn wasm_supervisor thread")?;
 
-        let wasm_thread = spawn_thread(c"wasm", 5, 20 * 1024, {
+        let wasm_thread = spawn_thread(c"wasm", 5, 30 * 1024, {
             let ct = ct.clone();
             let running = running.clone();
             let auto_script_state = auto_script_state.clone();

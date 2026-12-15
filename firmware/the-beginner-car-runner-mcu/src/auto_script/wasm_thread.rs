@@ -22,8 +22,14 @@ use log::{error, info};
 use the_beginner_car_spi_protocol::AutoScriptRunnerState;
 use the_beginner_car_wasm_protocol::host::host_functions;
 use wamr_rust_sdk::{
-    function::Function, instance::Instance, module::Module, runtime::Runtime,
-    sys::wasm_runtime_set_custom_data,
+    function::Function,
+    instance::Instance,
+    module::Module,
+    runtime::Runtime,
+    sys::{
+        mem_alloc_info_t, wasm_runtime_get_exec_env_singleton, wasm_runtime_get_mem_alloc_info,
+        wasm_runtime_set_custom_data,
+    },
 };
 
 pub enum WasmThreadCommand {
@@ -54,6 +60,22 @@ pub struct WasmThread {
     log_buffer: LogBuffer,
 }
 
+fn log_runtime_pool_stats(tag: &str) {
+    let mut info = mem_alloc_info_t {
+        total_size: 0,
+        total_free_size: 0,
+        highmark_size: 0,
+    };
+    let ok = unsafe { wasm_runtime_get_mem_alloc_info(&mut info) };
+    dbg!(ok);
+    if ok {
+        info!(
+            "[{}] runtime_pool: total={} B, free={} B, peak_used={} B",
+            tag, info.total_size, info.total_free_size, info.highmark_size
+        );
+    }
+}
+
 impl WasmThread {
     pub fn new(
         hardware: Arc<TheBeginnerCarHardware>,
@@ -64,7 +86,7 @@ impl WasmThread {
         log_buffer: LogBuffer,
         ct: CancellationToken,
     ) -> Result<Self> {
-        let runtime_pool = vec![0u8; 220 * 1024].into_boxed_slice(); // TODO: Play around with this runtime pool size
+        let runtime_pool = vec![0u8; 230 * 1024].into_boxed_slice();
         // 64kb is one page
         // ~1kb for static strings
         // ~1kb for allocator header
@@ -76,6 +98,9 @@ impl WasmThread {
             runtime = runtime.register_host_function(native_sybol.f_name, native_sybol.f_pointer)
         }
         let runtime = runtime.build()?;
+
+        log_runtime_pool_stats("init");
+
         Ok(Self {
             hardware,
             runtime: Rc::new(runtime),
@@ -116,6 +141,13 @@ impl WasmThread {
         log_buffer: LogBuffer,
         ct: CancellationToken,
     ) -> Result<()> {
+        info!(
+            "WasmThread::run start: wasm_bytes_len={}, hdr={:02x?}",
+            data.len(),
+            &data[..data.len().min(8)]
+        );
+        log_runtime_pool_stats("before_module");
+
         self.state.store(AutoScriptRunnerState::CreatingWasmModule);
 
         let module = Module::from_vec(self.runtime.clone(), data, "env")
@@ -157,6 +189,17 @@ impl WasmThread {
 
         self.active_wasm_instance
             .store(instance.get_inner_instance() as usize, Ordering::Release);
+
+        let mut sp_probe: usize = 0;
+        let current_sp = &mut sp_probe as *mut usize as usize;
+        unsafe {
+            let exec_env = wasm_runtime_get_exec_env_singleton(instance.get_inner_instance());
+            info!(
+                "Pre-call check: current_sp=0x{:08x}, exec_env={:?}",
+                current_sp, exec_env
+            );
+        }
+        log_runtime_pool_stats("pre_call");
 
         let res = main_function.call(&vec![]);
 

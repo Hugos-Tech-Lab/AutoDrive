@@ -18,6 +18,7 @@ use crate::{
     edge_connection::tcp_server::TcpServer,
     position_tracker::{ENCODER_INTERVAL, PositionTracker, current_timestamp_ms},
     runtime_mcu_connection::RuntimeMcuConnection,
+    spawn_thread::spawn_thread,
 };
 
 const CAMERA_EXPIRATION_MS: u32 = 5_000;
@@ -61,94 +62,91 @@ impl OfficialPosition {
             let last_camera_ts = Arc::clone(&self.last_camera_timestamp_ms);
             let is_inside_atomic = Arc::clone(&self.is_inside_boundaries);
 
-            let handle = thread::Builder::new()
-                .name("wheel_encoder_reader".to_string())
-                .spawn(move || {
-                    let mut next_tick = std::time::Instant::now();
+            let handle = spawn_thread(c"wheel_encoder_reader", 5, 8 * 1024, move || {
+                let mut next_tick = std::time::Instant::now();
 
-                    let mut previous_position_x_mm: u16 = 0;
-                    let mut previous_position_y_mm: u16 = 0;
-                    let mut previous_position_heading_degrees: u16 = 0;
-                    let mut was_in_bounds = false;
-                    loop {
-                        next_tick += ENCODER_INTERVAL;
+                let mut previous_position_x_mm: u16 = 0;
+                let mut previous_position_y_mm: u16 = 0;
+                let mut previous_position_heading_degrees: u16 = 0;
+                let mut was_in_bounds = false;
+                loop {
+                    next_tick += ENCODER_INTERVAL;
 
-                        match runtime.send(RequestToHardware::GetWheelEncoderCounts) {
-                            Ok(ResponseFromHardware::WheelEncoderCounts {
-                                left_wheel,
-                                right_wheel,
-                            }) => {
-                                let timestamp = current_timestamp_ms();
-                                let position = match tracker.lock() {
-                                    Ok(mut tracker) => {
-                                        tracker.update_wheels(left_wheel, right_wheel, timestamp);
-                                        tracker.position()
-                                    }
-                                    Err(err) => {
-                                        warn!("Position tracker mutex poisoned: {}", err);
-                                        break;
-                                    }
-                                };
-
-                                let last_cam = last_camera_ts.load(Ordering::Acquire);
-                                let has_valid_camera = last_cam != 0
-                                    && timestamp.saturating_sub(last_cam) <= CAMERA_EXPIRATION_MS;
-
-                                let is_in_bounds = has_valid_camera
-                                    && Self::check_coordinates_in_boundaries(
-                                        position.x_mm,
-                                        position.y_mm,
-                                    );
-
-                                is_inside_atomic.store(is_in_bounds, Ordering::Relaxed);
-
-                                if !(position.x_mm == previous_position_x_mm
-                                    && position.y_mm == previous_position_y_mm
-                                    && position.heading_degrees
-                                        == previous_position_heading_degrees)
-                                {
-                                    previous_position_x_mm = position.x_mm;
-                                    previous_position_y_mm = position.y_mm;
-                                    previous_position_heading_degrees = position.heading_degrees;
-
-                                    let should_emergency_stop;
-                                    if was_in_bounds && !is_in_bounds {
-                                        should_emergency_stop = true;
-                                    } else {
-                                        should_emergency_stop = false;
-                                    }
-
-                                    was_in_bounds = is_in_bounds;
-
-                                    Self::on_official_position(
-                                        &edge_connection,
-                                        &runtime,
-                                        &position,
-                                        should_emergency_stop,
-                                    );
+                    match runtime.send(RequestToHardware::GetWheelEncoderCounts) {
+                        Ok(ResponseFromHardware::WheelEncoderCounts {
+                            left_wheel,
+                            right_wheel,
+                        }) => {
+                            let timestamp = current_timestamp_ms();
+                            let position = match tracker.lock() {
+                                Ok(mut tracker) => {
+                                    tracker.update_wheels(left_wheel, right_wheel, timestamp);
+                                    tracker.position()
                                 }
-                            }
-                            Ok(_) => {
-                                warn!("Unexpected response when reading wheel encoders");
-                            }
-                            Err(_) => {
-                                warn!("Failed to read wheel encoder counts");
+                                Err(err) => {
+                                    warn!("Position tracker mutex poisoned: {}", err);
+                                    break;
+                                }
+                            };
+
+                            let last_cam = last_camera_ts.load(Ordering::Acquire);
+                            let has_valid_camera = last_cam != 0
+                                && timestamp.saturating_sub(last_cam) <= CAMERA_EXPIRATION_MS;
+
+                            let is_in_bounds = has_valid_camera
+                                && Self::check_coordinates_in_boundaries(
+                                    position.x_mm,
+                                    position.y_mm,
+                                );
+
+                            is_inside_atomic.store(is_in_bounds, Ordering::Relaxed);
+
+                            if !(position.x_mm == previous_position_x_mm
+                                && position.y_mm == previous_position_y_mm
+                                && position.heading_degrees == previous_position_heading_degrees)
+                            {
+                                previous_position_x_mm = position.x_mm;
+                                previous_position_y_mm = position.y_mm;
+                                previous_position_heading_degrees = position.heading_degrees;
+
+                                let should_emergency_stop;
+                                if was_in_bounds && !is_in_bounds {
+                                    should_emergency_stop = true;
+                                } else {
+                                    should_emergency_stop = false;
+                                }
+
+                                was_in_bounds = is_in_bounds;
+
+                                Self::on_official_position(
+                                    &edge_connection,
+                                    &runtime,
+                                    &position,
+                                    should_emergency_stop,
+                                );
                             }
                         }
-
-                        let now = std::time::Instant::now();
-
-                        if next_tick > now {
-                            thread::sleep(next_tick - now);
-                        } else {
-                            // We missed this cycle. Don't accumulate
-                            // timing drift by trying to catch up, and
-                            // yield briefly so FreeRTOS IDLE feeds task_wdt.
-                            next_tick = now;
-                            thread::sleep(Duration::from_millis(1));
+                        Ok(_) => {
+                            warn!("Unexpected response when reading wheel encoders");
+                        }
+                        Err(_) => {
+                            warn!("Failed to read wheel encoder counts");
                         }
                     }
-                })?;
+
+                    let now = std::time::Instant::now();
+
+                    if next_tick > now {
+                        thread::sleep(next_tick - now);
+                    } else {
+                        // We missed this cycle. Don't accumulate
+                        // timing drift by trying to catch up, and
+                        // yield briefly so FreeRTOS IDLE feeds task_wdt.
+                        next_tick = now;
+                        thread::sleep(Duration::from_millis(1));
+                    }
+                }
+            })?;
 
             handles.push(handle);
         }

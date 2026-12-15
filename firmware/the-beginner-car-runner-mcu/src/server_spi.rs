@@ -13,6 +13,7 @@ use the_beginner_car_spi_protocol::{RequestToHardware, ResponseFromHardware};
 
 use crate::{
     auto_script::{AutoScript, atomic_auto_script_state::AtomicAutoScriptState},
+    health::Health,
     logger::LogBuffer,
     spawn_thread::spawn_thread,
     the_beginner_car_hardware::TheBeginnerCarHardware,

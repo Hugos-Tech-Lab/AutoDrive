@@ -8,7 +8,7 @@ use esp_idf_hal::{
 use log::info;
 use the_beginner_car_spi_protocol::{RequestToHardware, ResponseFromHardware};
 
-use crate::HardwareMessage;
+use crate::{HardwareMessage, spawn_thread::spawn_thread};
 
 // Represents the "one" way direction to the runtime MCU.
 // "one" way means we can message the runtime and it CAN respond, but
@@ -31,43 +31,40 @@ impl RuntimeMcuConnection {
         let (hardware_sender, hardware_receiver) =
             std::sync::mpsc::sync_channel::<HardwareMessage>(100);
 
-        std::thread::Builder::new()
-            .name("runtime_mcu_connection".into())
-            .stack_size(16 * 1024)
-            .spawn(move || {
-                let mut spi = SpiMaster::new(
-                    // TODO: cleanup this similar to SpiSlave.
-                    spi,
-                    a_sclk,
-                    b_mosi,
-                    c_miso,
-                    d_slave_ready_pin,
-                    e_cs,
-                    f_master_has_transaction_pin,
-                    5_000_000,
-                )
-                .unwrap();
+        spawn_thread(c"runtime_mcu_connection", 5, 16 * 1024, move || {
+            let mut spi = SpiMaster::new(
+                // TODO: cleanup this similar to SpiSlave.
+                spi,
+                a_sclk,
+                b_mosi,
+                c_miso,
+                d_slave_ready_pin,
+                e_cs,
+                f_master_has_transaction_pin,
+                5_000_000,
+            )
+            .unwrap();
 
-                loop {
-                    match hardware_receiver.recv() {
-                        Ok(message) => {
-                            let res: Result<ResponseFromHardware, anyhow::Error> =
-                                spi.send_request(&message.request);
+            loop {
+                match hardware_receiver.recv() {
+                    Ok(message) => {
+                        let res: Result<ResponseFromHardware, anyhow::Error> =
+                            spi.send_request(&message.request);
 
-                            let _ = message.response_tx.send(res);
+                        let _ = message.response_tx.send(res);
 
-                            // Yield at least 1 FreeRTOS tick so IDLE (priority 0) can reset
-                            // task_wdt even if callers flood the channel with back-to-back requests.
-                            std::thread::sleep(Duration::from_millis(1));
-                        }
-                        Err(err) => {
-                            info!("Hardware receiver closed: {:?}", err);
-                            break;
-                        }
+                        // Yield at least 1 FreeRTOS tick so IDLE (priority 0) can reset
+                        // task_wdt even if callers flood the channel with back-to-back requests.
+                        std::thread::sleep(Duration::from_millis(1));
+                    }
+                    Err(err) => {
+                        info!("Hardware receiver closed: {:?}", err);
+                        break;
                     }
                 }
-            })
-            .unwrap();
+            }
+        })
+        .unwrap();
 
         Self { hardware_sender }
     }

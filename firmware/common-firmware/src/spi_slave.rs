@@ -7,10 +7,13 @@ use esp_idf_svc::{
     sys::*,
 };
 use futures::executor::block_on;
-use serde::{Serialize, de::DeserializeOwned};
+use serde::{Deserialize, Serialize};
 use std::{ffi::c_void, marker::PhantomData, ptr, thread, time::Duration};
 
 use crate::spi_packet::{PACKET_SIZE, SpiPacket, SpiPackets};
+
+const INITIAL_BUF_CAPACITY: usize = 1024;
+const MAX_RETAINED_CAPACITY: usize = 4096;
 
 pub struct SpiSlaveHardware<
     SCLK: InputPin + 'static,
@@ -113,7 +116,7 @@ impl SpiSlave {
             return Err(err);
         }
 
-        Ok((transaction.trans_len as usize + 7) / 8)
+        Ok((transaction.trans_len as usize).div_ceil(8))
     }
 
     pub fn wait_until_master_ready_pin(&mut self, is_high: bool) -> anyhow::Result<()> {
@@ -146,7 +149,7 @@ impl SpiSlave {
 
     fn read(&mut self, rx: &mut [u8; PACKET_SIZE], tx: &[u8; PACKET_SIZE]) -> anyhow::Result<()> {
         let mut transaction = spi_slave_transaction_t {
-            length: (tx.len() * 8) as usize,
+            length: tx.len() * 8,
             trans_len: 0,
             rx_buffer: rx.as_mut_ptr() as *mut c_void,
             tx_buffer: tx.as_ptr() as *const c_void,
@@ -172,7 +175,7 @@ impl SpiSlave {
         rx: &mut [u8; PACKET_SIZE],
     ) -> anyhow::Result<()> {
         let mut transaction = spi_slave_transaction_t {
-            length: (data.len() * 8) as usize,
+            length: data.len() * 8,
             trans_len: 0,
             rx_buffer: rx.as_mut_ptr() as *mut c_void,
             tx_buffer: data.as_ptr() as *const c_void,
@@ -192,85 +195,126 @@ impl SpiSlave {
         Ok(())
     }
 
+    /// Listens for incoming SPI requests.
+    ///
+    /// Uses a Higher-Ranked Trait Bound (`for<'de> TReq: Deserialize<'de>`) so `TReq`
+    /// can borrow `&'de [u8]` and `&'de str` directly from `request_buf` with zero heap copy.
     pub fn listen<TReq, TRes, F>(&mut self, mut handler: F)
     where
-        TReq: DeserializeOwned,
+        for<'de> TReq: Deserialize<'de>,
         TRes: Serialize,
         F: FnMut(TReq) -> TRes,
     {
         let mut connection_maybe_lost = false;
-        let mut rx_buf = Box::new([0u8; PACKET_SIZE]);
+        let mut rx_frame = Box::new([0u8; PACKET_SIZE]);
         let zero_tx = Box::new([0u8; PACKET_SIZE]);
-        let mut tx_buf = Box::new([0u8; PACKET_SIZE]);
+        let mut tx_frame = Box::new([0u8; PACKET_SIZE]);
+
+        let mut request_buf: Vec<u8> = Vec::with_capacity(INITIAL_BUF_CAPACITY);
+        let mut response_buf: Vec<u8> = Vec::with_capacity(INITIAL_BUF_CAPACITY);
 
         'requests: loop {
-            let mut request = Vec::<SpiPacket>::new();
+            if request_buf.capacity() > MAX_RETAINED_CAPACITY {
+                request_buf = Vec::with_capacity(INITIAL_BUF_CAPACITY);
+            } else {
+                request_buf.clear();
+            }
+
+            let mut expected_packet_number: u8 = 0;
+
             loop {
-                if let Err(e) = self.read(&mut rx_buf, &zero_tx) {
+                if let Err(e) = self.read(&mut rx_frame, &zero_tx) {
                     log::error!("Cannot read packet: {}", e);
                     connection_maybe_lost = true;
                     continue 'requests;
                 }
-                let packet = match SpiPacket::from_bytes(rx_buf.as_ref()) {
+                let packet = match SpiPacket::from_bytes(rx_frame.as_ref()) {
                     Ok(packet) => packet,
                     Err(e) => {
-                        log::error!("Cannot decode packet: '{:?}'. Is the SPI bridge OKAY?", e);
+                        log::error!(
+                            "Cannot decode packet (hdr={:?}): '{:?}'. Is the SPI bridge OKAY?",
+                            &rx_frame[..4],
+                            e
+                        );
                         thread::sleep(Duration::from_millis(1));
                         connection_maybe_lost = true;
                         continue 'requests;
                     }
                 };
 
-                let is_last = packet.is_last();
-                request.push(packet);
-                if is_last {
+                // Resync guard: if we rebooted or dropped a frame, discard until packet 0 arrives.
+                if packet.packet_number != expected_packet_number {
+                    log::warn!(
+                        "Out-of-order SPI packet: got {}, expected {} (total {}). Resyncing...",
+                        packet.packet_number,
+                        expected_packet_number,
+                        packet.total_packets
+                    );
+                    connection_maybe_lost = true;
+                    continue 'requests;
+                }
+
+                expected_packet_number += 1;
+                request_buf.extend_from_slice(packet.payload());
+
+                if packet.is_last() {
                     break;
                 }
             }
+
             if connection_maybe_lost {
                 log::info!("Success. Recovered after a potential lost connection.");
                 connection_maybe_lost = false;
             }
 
-            let payload = {
-                let packets = SpiPackets::from_vec(request);
-                packets.payload()
+            let response = {
+                let request: TReq = match postcard::from_bytes(&request_buf) {
+                    Ok(packet) => packet,
+                    Err(e) => {
+                        log::error!("Cannot get request from bytes: {:?}", e);
+                        continue 'requests;
+                    }
+                };
+
+                handler(request)
             };
 
-            let request: TReq = match postcard::from_bytes(&payload) {
-                Ok(packet) => packet,
-                Err(e) => {
-                    log::error!("Cannot get request from bytes: {:?}", e);
-                    continue 'requests;
-                }
-            };
-            drop(payload);
+            // Release the large request_buf BEFORE serializing/sending the response
+            if request_buf.capacity() > MAX_RETAINED_CAPACITY {
+                request_buf = Vec::with_capacity(INITIAL_BUF_CAPACITY);
+            }
 
-            let response = handler(request);
-
-            let response = match postcard::to_allocvec(&response) {
+            response_buf.clear();
+            response_buf = match postcard::to_extend(&response, core::mem::take(&mut response_buf))
+            {
                 Ok(bytes) => bytes,
                 Err(e) => {
                     log::error!("Cannot serialize response: {:?}", e);
+                    response_buf = Vec::with_capacity(INITIAL_BUF_CAPACITY);
                     continue 'requests;
                 }
             };
 
-            let packets = match SpiPackets::from_payload(&response) {
-                Ok(packets) => packets,
-                Err(e) => {
-                    log::error!("Cannot recreate packets: {:?}", e);
-                    continue 'requests;
-                }
-            };
-            drop(response);
+            {
+                let packets = match SpiPackets::from_payload(&response_buf) {
+                    Ok(packets) => packets,
+                    Err(e) => {
+                        log::error!("Cannot recreate packets: {:?}", e);
+                        continue 'requests;
+                    }
+                };
 
-            for packet in packets.iter() {
-                *tx_buf = packet.to_bytes();
-                if let Err(err) = self.write(&tx_buf, &mut rx_buf) {
-                    log::error!("Cannot write packet: {:?}", err);
-                    continue 'requests;
+                for packet in packets.iter() {
+                    *tx_frame = packet.to_bytes();
+                    if let Err(err) = self.write(&tx_frame, &mut rx_frame) {
+                        log::error!("Cannot write packet: {:?}", err);
+                        continue 'requests;
+                    }
                 }
+            }
+
+            if response_buf.capacity() > MAX_RETAINED_CAPACITY {
+                response_buf = Vec::with_capacity(INITIAL_BUF_CAPACITY);
             }
         }
     }

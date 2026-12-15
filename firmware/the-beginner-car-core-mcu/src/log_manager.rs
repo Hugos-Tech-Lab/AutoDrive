@@ -9,7 +9,10 @@ use the_beginner_car_tcp_protocol::{
     LogComponentOrigin, LogLevel, LogMessage, TheBeginnerCarOutgoingMessages,
 };
 
-use crate::{edge_connection::tcp_server::TcpServer, runtime_mcu_connection::RuntimeMcuConnection};
+use crate::{
+    edge_connection::tcp_server::TcpServer, runtime_mcu_connection::RuntimeMcuConnection,
+    spawn_thread::spawn_thread,
+};
 
 enum LogCommand {
     Flush(mpsc::SyncSender<()>),
@@ -30,22 +33,19 @@ impl LogManager {
         let (command_tx, command_rx) = mpsc::channel();
         let run_uuid = Arc::new(Mutex::new(None));
 
-        std::thread::Builder::new()
-            .name("log_manager_worker".to_string())
-            .stack_size(8 * 1024)
-            .spawn({
-                let run_uuid = run_uuid.clone();
-                move || {
-                    Self::worker_loop(
-                        local_log_receiver,
-                        command_rx,
-                        run_uuid,
-                        edge_connection,
-                        runtime_mcu_connection,
-                    )
-                }
-            })
-            .unwrap();
+        spawn_thread(c"log_manager_worker", 5, 8 * 1024, {
+            let run_uuid = run_uuid.clone();
+            move || {
+                Self::worker_loop(
+                    local_log_receiver,
+                    command_rx,
+                    run_uuid,
+                    edge_connection,
+                    runtime_mcu_connection,
+                )
+            }
+        })
+        .unwrap();
 
         Self {
             command_tx,

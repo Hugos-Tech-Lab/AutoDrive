@@ -55,8 +55,10 @@ pub struct Position {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum TheBeginnerCarIncomingMessages {
     NotifyPositionFromCamera { position: Position },
+    // NotifyMapCoordinates { coordinates: },
     StartAutoScript { auto_script: AutoScript },
     CancelAutoScript { run_uuid: String },
+    // RefreshHealthReadings,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -109,6 +111,9 @@ pub enum TheBeginnerCarOutgoingMessages {
     OfficialPosition {
         position: Option<Position>,
     },
+    // CoreMcuChipHealth {
+    //     //
+    // },
 }
 
 /// Serializes a message with a 4-byte big-endian length prefix.

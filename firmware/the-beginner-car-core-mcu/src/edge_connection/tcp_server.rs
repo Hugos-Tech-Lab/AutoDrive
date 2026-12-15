@@ -18,6 +18,8 @@ use the_beginner_car_tcp_protocol::{
     TheBeginnerCarIncomingMessages, TheBeginnerCarOutgoingMessages,
 };
 
+use crate::spawn_thread::spawn_thread;
+
 type IncomingCallback = Arc<dyn Fn(&TheBeginnerCarIncomingMessages) + Send + Sync>;
 type ListenerList = Arc<Mutex<Vec<IncomingCallback>>>;
 type OutgoingSubscriberList = Arc<Mutex<Vec<UnboundedSender<TheBeginnerCarOutgoingMessages>>>>;
@@ -49,33 +51,31 @@ impl TcpServer {
         let outgoing_subscribers: OutgoingSubscriberList = Arc::new(Mutex::new(Vec::new()));
         let listeners: ListenerList = Arc::new(Mutex::new(Vec::new()));
 
-        let thread_handle = std::thread::Builder::new()
-            .name("tcp_handle".to_string())
-            .stack_size(8 * 1024)
-            .spawn({
-                let outgoing_subscribers = outgoing_subscribers.clone();
-                let listeners = listeners.clone();
-                move || {
-                    let mut local_executor = LocalPool::new();
-                    let spawner = local_executor.spawner();
-                    local_executor
-                        .spawner()
-                        .spawn_local(
-                            async move {
-                                accept(spawner, outgoing_subscribers, listeners)
-                                    .await
-                                    .unwrap();
+        let thread_handle = {
+            let outgoing_subscribers = outgoing_subscribers.clone();
+            let listeners = listeners.clone();
 
-                                Result::<_, anyhow::Error>::Ok(())
-                            }
-                            .map(Result::unwrap),
-                        )
-                        .unwrap();
+            spawn_thread(c"tcp_handle", 5, 8 * 1024, move || {
+                let mut local_executor = LocalPool::new();
+                let spawner = local_executor.spawner();
+                local_executor
+                    .spawner()
+                    .spawn_local(
+                        async move {
+                            accept(spawner, outgoing_subscribers, listeners)
+                                .await
+                                .unwrap();
 
-                    local_executor.run();
-                }
+                            Result::<_, anyhow::Error>::Ok(())
+                        }
+                        .map(Result::unwrap),
+                    )
+                    .unwrap();
+
+                local_executor.run();
             })
-            .unwrap();
+            .unwrap()
+        };
 
         Self {
             outgoing_subscribers,

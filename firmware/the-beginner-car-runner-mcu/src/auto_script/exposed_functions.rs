@@ -8,7 +8,8 @@ use std::sync::atomic::Ordering;
 use the_beginner_car_wasm_protocol::host::WasmExports;
 use wamr_rust_sdk::sys::{
     WASMExecEnv, wasm_runtime_addr_app_to_native, wasm_runtime_get_custom_data,
-    wasm_runtime_get_module_inst, wasm_runtime_terminate, wasm_runtime_validate_app_addr,
+    wasm_runtime_get_mem_alloc_info, wasm_runtime_get_module_inst, wasm_runtime_terminate,
+    wasm_runtime_validate_app_addr,
 };
 
 macro_rules! wasm_hardware_lock {
@@ -202,9 +203,15 @@ impl WasmExports for TheBeginnerCarExports {
     unsafe extern "C" fn uptime(exec_env: *mut core::ffi::c_void) -> u32 {
         uptime_in_ms()
     }
+
+    #[doc = r" Returns (x_mm, y_mm, direction_degrees)"]
+    unsafe extern "C" fn get_map(exec_env: *mut core::ffi::c_void, out: *mut (u16, u16, u16)) {
+        todo!()
+    }
 }
 
 unsafe fn terminate(exec_env: *mut WASMExecEnv) {
+    // wasm_runtime_get_mem_alloc_info
     if exec_env.is_null() {
         return;
     }

@@ -1,4 +1,4 @@
-use std::sync::Arc;
+use std::{sync::Arc, thread, time::Duration};
 
 use common_firmware::spi_slave::SpiSlaveHardware;
 #[cfg(all(esp_idf_app_compile_time_date, not(esp_idf_app_reproducible_build)))]
@@ -9,6 +9,7 @@ use the_beginner_car_spi_protocol::AutoScriptRunnerState;
 use crate::{
     auto_script::{AutoScript, atomic_auto_script_state::AtomicAutoScriptState},
     hardware_config::load_hardware_config,
+    health::Health,
     logger::init_logging,
     server_spi::ServerSpi,
     the_beginner_car_hardware::{
@@ -23,6 +24,7 @@ use log::info;
 pub mod auto_script;
 pub mod get_fw_sha256;
 pub mod hardware_config;
+pub mod health;
 pub mod logger;
 pub mod server_spi;
 pub mod spawn_thread;
@@ -201,6 +203,11 @@ pub fn main() -> anyhow::Result<()> {
         auto_script_state,
     )?;
 
+    loop {
+        let health = Health::analyze();
+        println!("{health}");
+        thread::sleep(Duration::from_millis(5000));
+    }
     server_spi.handle.join().unwrap();
     // reading.join().unwrap();
     Ok(())

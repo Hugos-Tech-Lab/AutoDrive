@@ -131,6 +131,16 @@ extern int32_t get_i32(uint32_t key, uint32_t user);
 __attribute__((import_module("host"), import_name("set_i32")))
 extern void set_i32(uint32_t key, int32_t value);
 
+typedef struct {
+    uint16_t field_0;
+    uint16_t field_1;
+    uint16_t field_2;
+} get_map_ret_t;
+
+/** Returns (x_mm, y_mm, direction_degrees) */
+__attribute__((import_module("host"), import_name("get_map")))
+extern void get_map(get_map_ret_t *out);
+
 #ifdef __cplusplus
 }
 #endif

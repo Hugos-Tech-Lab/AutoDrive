@@ -14,6 +14,12 @@
   <style>
     :root {
       color-scheme: dark;
+      --accent: #5e6ce6;
+      --accent-hover: #7380ff;
+      --accent-disabled: #47509e;
+      --accent-light: #a4aeff;
+      --accent-surface: #2c3159;
+      --accent-surface-hover: #3b4278;
     }
 
     body {
@@ -46,12 +52,12 @@
     }
 
     .editor-tab-active {
-      background: #4d1c1c;
+      background: var(--accent-surface);
       color: white;
     }
 
     .editor-tab-active:hover {
-      background: #6b2626;
+      background: var(--accent-surface-hover);
     }
 
     .editor-tab-icon {
@@ -91,7 +97,7 @@
 
     #dragger:hover,
     #dragger:active {
-      background: #f73b3b;
+      background: var(--accent-hover);
     }
 
     #wrapper {
@@ -198,7 +204,7 @@
       flex-direction: row;
       display: flex;
       padding: 10px 15px;
-      background: #de3535;
+      background: var(--accent);
       font-weight: 600;
       color: white;
       border-radius: 999px;
@@ -206,11 +212,11 @@
     }
 
     #console-action:hover {
-      background: #f73b3b;
+      background: var(--accent-hover);
     }
 
     #console-action:disabled {
-      background: #f65b5b;
+      background: var(--accent-disabled);
     }
 
     #console-action span {
@@ -272,7 +278,7 @@
         <div id="editor-tabs-buttons">
           <button id="editor-tabs-add-button">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-              stroke="#f63b3bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10"></circle>
               <line x1="12" y1="8" x2="12" y2="16"></line>
               <line x1="8" y1="12" x2="16" y2="12"></line>

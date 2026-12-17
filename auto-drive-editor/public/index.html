@@ -207,7 +207,8 @@
       background: var(--accent);
       font-weight: 600;
       color: white;
-      border-radius: 999px;
+      border-radius: 0px;
+      border: 2px solid white;
       cursor: pointer;
     }
 
@@ -491,8 +492,8 @@
 
     .info-hero {
       background: linear-gradient(145deg, #1b1d2e 0%, #17171c 65%);
-      border: 1px solid #2b2e45;
-      border-radius: 12px;
+      border: 2px solid white;
+      /* border-radius: 12px; */
       padding: 20px 22px;
       margin-bottom: 18px;
     }
@@ -686,7 +687,7 @@
 
             <span id="console-action-text">Run</span>
           </button>
-          <p id="console-status">Press 'Run' to start a program.</p>
+          <p id="console-status">Press Run to compile and upload to vehicle.</p>
         </div>
         <button id="console-info-toggle" title="Toggle AutoDrive Playground info" aria-label="Toggle info panel">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
@@ -700,67 +701,46 @@
       <div id="console-info">
         <div class="info-hero">
           <div class="info-hero-top">
-            <h1 class="info-title">AutoDrive Cyth Playground</h1>
-            <span class="info-badge">CYTH &rarr; WASM &rarr; LAB CAR</span>
+            <h1 class="info-title">AutoDrive Playground</h1>
+            <span class="info-badge">CYTH &rarr; WASM &rarr; HARDWARE</span>
           </div>
           <p class="info-lead">
-            Write <strong>Cyth</strong> in the browser, compile straight to WebAssembly,
-            and deploy directly to a physical car you can control in the lab. Get from <strong>START</strong> to
+            Script with <a href="https://github.com/vldr/Cyth" target="_blank" rel="noopener noreferrer">Cyth</a> to control a vehicle in the lab. The goal is to go from the <strong>START</strong> to
             <strong>FINISH</strong> as fast as you can.
           </p>
-          <svg class="info-diagram" viewBox="0 0 680 128" xmlns="http://www.w3.org/2000/svg" role="img"
-            aria-label="Pipeline: Cyth Editor to WebAssembly to AutoDrive Cloud and Edge to Lab Car">
+          <svg class="info-diagram" viewBox="0 0 680 128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pipeline: Cyth Browser Editor to Lab to Vehicle">
             <defs>
-              <linearGradient id="accentGrad" gradientUnits="userSpaceOnUse" x1="148" y1="64" x2="524" y2="64">
+              <linearGradient id="accentGrad" gradientUnits="userSpaceOnUse" x1="218" y1="64" x2="462" y2="64">
                 <stop offset="0%" stop-color="#5e6ce6" />
                 <stop offset="100%" stop-color="#a4aeff" />
               </linearGradient>
-              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
-                orient="auto-start-reverse">
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#a4aeff" />
               </marker>
             </defs>
 
             <g stroke="url(#accentGrad)" stroke-width="2" fill="none" opacity="0.85">
-              <line x1="148" y1="64" x2="188" y2="64" marker-end="url(#arrow)" />
-              <line x1="316" y1="64" x2="356" y2="64" marker-end="url(#arrow)" />
-              <line x1="484" y1="64" x2="524" y2="64" marker-end="url(#arrow)" />
+              <line x1="218" y1="64" x2="258" y2="64" marker-end="url(#arrow)" />
+              <line x1="422" y1="64" x2="462" y2="64" marker-end="url(#arrow)" />
             </g>
 
             <g>
-              <rect x="20" y="28" width="124" height="72" rx="10" fill="#181a28" stroke="#303558" />
-              <text x="82" y="56" text-anchor="middle" fill="#a4aeff" font-family="monospace" font-size="13"
-                font-weight="700">&lt;cyth /&gt;</text>
-              <text x="82" y="76" text-anchor="middle" fill="#e5e7f5" font-family="Open Sans, sans-serif"
-                font-size="11.5" font-weight="600">Browser Editor</text>
-              <text x="82" y="91" text-anchor="middle" fill="#858aa6" font-family="Open Sans, sans-serif"
-                font-size="9.5">In-browser compiler</text>
+              <rect x="58" y="28" width="156" height="72" rx="10" fill="#181a28" stroke="#303558" />
+              <text x="136" y="56" text-anchor="middle" fill="#a4aeff" font-family="monospace" font-size="13" font-weight="700">&lt;cyth /&gt;</text>
+              <text x="136" y="76" text-anchor="middle" fill="#e5e7f5" font-family="Open Sans, sans-serif" font-size="11.5" font-weight="600">Browser Editor</text>
+              <text x="136" y="91" text-anchor="middle" fill="#858aa6" font-family="Open Sans, sans-serif" font-size="9.5">You, anywhere in the world</text>
             </g>
 
             <g>
-              <rect x="192" y="28" width="120" height="72" rx="10" fill="#181a28" stroke="#303558" />
-              <rect x="234" y="40" width="36" height="22" rx="4" fill="#2c3159" stroke="#7380ff" stroke-width="1.2" />
-              <text x="252" y="55" text-anchor="middle" fill="#a4aeff" font-family="monospace" font-size="10"
-                font-weight="700">WASM</text>
-              <text x="252" y="77" text-anchor="middle" fill="#e5e7f5" font-family="Open Sans, sans-serif"
-                font-size="11.5" font-weight="600">Bytecode</text>
-              <text x="252" y="91" text-anchor="middle" fill="#858aa6" font-family="Open Sans, sans-serif"
-                font-size="9.5">Compiled module</text>
+              <rect x="262" y="28" width="156" height="72" rx="10" fill="#181a28" stroke="#303558" />
+              <path d="M327 58h26a7 7 0 0 0 1-14 10 10 0 0 0-19-3 8 8 0 0 0-8 17z" fill="#2c3159" stroke="#a4aeff" stroke-width="1.4" />
+              <text x="340" y="77" text-anchor="middle" fill="#e5e7f5" font-family="Open Sans, sans-serif" font-size="11.5" font-weight="600">Lab</text>
+              <text x="340" y="91" text-anchor="middle" fill="#858aa6" font-family="Open Sans, sans-serif" font-size="9.5">Us, in Brno, Czech Republic</text>
             </g>
 
             <g>
-              <rect x="360" y="28" width="120" height="72" rx="10" fill="#181a28" stroke="#303558" />
-              <path d="M407 58h26a7 7 0 0 0 1-14 10 10 0 0 0-19-3 8 8 0 0 0-8 17z" fill="#2c3159" stroke="#a4aeff"
-                stroke-width="1.4" />
-              <text x="420" y="77" text-anchor="middle" fill="#e5e7f5" font-family="Open Sans, sans-serif"
-                font-size="11.5" font-weight="600">Cloud &amp; Edge</text>
-              <text x="420" y="91" text-anchor="middle" fill="#858aa6" font-family="Open Sans, sans-serif"
-                font-size="9.5">Queues + live logs</text>
-            </g>
-
-            <g>
-              <rect x="528" y="28" width="132" height="72" rx="10" fill="#1d2036" stroke="#5e6ce6" />
-              <g transform="translate(566, 37)">
+              <rect x="466" y="28" width="156" height="72" rx="10" fill="#1d2036" stroke="#5e6ce6" />
+              <g transform="translate(516, 37)">
                 <rect x="8" y="6" width="40" height="20" rx="6" fill="#2c3159" stroke="#a4aeff" stroke-width="1.5" />
                 <rect x="14" y="10" width="10" height="12" rx="2" fill="#5e6ce6" opacity="0.7" />
                 <rect x="28" y="10" width="14" height="12" rx="2" fill="#a4aeff" opacity="0.35" />
@@ -769,10 +749,8 @@
                 <rect x="12" y="26" width="10" height="4" rx="1.5" fill="#a4aeff" />
                 <rect x="34" y="26" width="10" height="4" rx="1.5" fill="#a4aeff" />
               </g>
-              <text x="594" y="80" text-anchor="middle" fill="#ffffff" font-family="Open Sans, sans-serif"
-                font-size="11.5" font-weight="700">Lab Car (MCU)</text>
-              <text x="594" y="93" text-anchor="middle" fill="#a4aeff" font-family="Open Sans, sans-serif"
-                font-size="9.5">Physical execution</text>
+              <text x="544" y="80" text-anchor="middle" fill="#ffffff" font-family="Open Sans, sans-serif" font-size="11.5" font-weight="700">Vehicle</text>
+              <text x="544" y="93" text-anchor="middle" fill="#a4aeff" font-family="Open Sans, sans-serif" font-size="9.5">A physical mini car in the lab</text>
             </g>
           </svg>
         </div>
@@ -782,18 +760,58 @@
           <div class="info-steps">
             <div class="info-card">
               <div class="info-step-num">1</div>
-              <h3>Write Cyth</h3>
-              <p>Use indentation-based syntax with static types, classes, arrays, and real-time compiler checks as you type.</p>
+              <h3>Write Code</h3>
+              <p>Use <a href="https://github.com/vldr/Cyth" target="_blank" rel="noopener noreferrer">Cyth</a>. A new scripting language. For something more mature, check other languages and examples <a href=" https://github.com/Hugos-Tech-Lab/AutoDrive" target="_blank" rel="noopener noreferrer">here</a>.</p>
             </div>
             <div class="info-card">
               <div class="info-step-num">2</div>
               <h3>Press Run</h3>
-              <p>Your script compiles to WebAssembly locally, uploads to AutoDrive Cloud, and runs on a car in the lab.</p>
+              <p>Ready to experiment? Press Run and let the magic unfold.</p>
             </div>
             <div class="info-card">
               <div class="info-step-num">3</div>
-              <h3>Watch Live Logs</h3>
-              <p>Live logs stream from the car as your script runs. Press <strong>Stop</strong> anytime to cancel the run.</p>
+              <h3>Compilation</h3>
+              <p>Now you've pressed Run, your script is compiled in browser to a format called WebAssembly (Wasm).</p>
+            </div>
+            <div class="info-card">
+              <div class="info-step-num">4</div>
+              <h3>Sent to the Cloud</h3>
+              <p>The .wasm is uploaded to the cloud server(s) running on PCs somewhere in the world. Currently in Germany. The cloud code is open source and <a href="https://github.com/Hugos-Tech-Lab/AutoDrive/tree/main/auto-drive-cloud" target="_blank" rel="noopener noreferrer">here</a>.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-step-num">5</div>
+              <h3>Sent to the Edge</h3>
+              <p>The cloud talks to the edge server, which is a PC running in the lab, in Brno, Czech Republic. The edge code is open source and <a href="https://github.com/Hugos-Tech-Lab/AutoDrive/tree/main/auto-drive-edge" target="_blank" rel="noopener noreferrer">here</a>.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-step-num">6</div>
+              <h3>Waiting for the green light</h3>
+              <p>Your script is now placed in an "idle" state, waiting for an available vehicle, and an available person to press go! Check the dashbaord and what the vehicles are doing <a href="https://autodrive.hugostechlab.com/eng/dashboard" target="_blank" rel="noopener noreferrer">here</a></p>
+            </div>
+            <div class="info-card">
+              <div class="info-step-num">7</div>
+              <h3>An operator in the lab presses start</h3>
+              <p>The script is now sent to a microchip, called the Core MCU, (firmware <a href="https://github.com/Hugos-Tech-Lab/AutoDrive/tree/main/firmware/the-beginner-car-core-mcu" target="_blank" rel="noopener noreferrer">here</a>), an ESP32-C6 (as of dec. 2026) on the vehicle itself</p>
+            </div>
+            <div class="info-card">
+              <div class="info-step-num">8</div>
+              <h3>Core MCU receives the script</h3>
+              <p>.. verifies the vehicle can run and then sends to another microchip, called the Runner MCU (firmware <a href="https://github.com/Hugos-Tech-Lab/AutoDrive/tree/main/firmware/the-beginner-car-runner-mcu" target="_blank" rel="noopener noreferrer">here</a>), an ESP32-S3 (as of dec. 2026) on the vehicle itself</p>
+            </div>
+            <div class="info-card">
+              <div class="info-step-num">9</div>
+              <h3>Runner MCU receives the script</h3>
+              <p>.. more verification and in the best case, it will run the script</p>
+            </div>
+            <div class="info-card">
+              <div class="info-step-num">10</div>
+              <h3>Runner MCU runs the script</h3>
+              <p>Now your script is running! Your script will run until it exits.., or until the car goes out of bounds.., or until you or the operator cancels.., or some other unexpected error. Logs are also streamed back to your browser in opposite order, i.e. -> Wifi MCU -> Edge -> Cloud -> Browser.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-step-num">11</div>
+              <h3>And exit!</h3>
+              <p>Your script has stopped running. Hopefully not from a bug on our side... keep iterating and have fun!</p>
             </div>
           </div>
         </div>

@@ -2,6 +2,8 @@ export { HOST_FUNCTIONS } from "./host_functions.js";
 
 export const ENQUEUE_URL =
   "https://cloud-autodrive.hugostechlab.com/autoscript/enqueue";
+export const CANCEL_URL =
+  "https://cloud-autodrive.hugostechlab.com/autoscript/cancel";
 // TODO: ability to dynamically select URL
 // export const ENQUEUE_URL = "http://localhost:3030/autoscript/enqueue";
 // NOTES FOR /autoscript/enqueue SSE endpoint
@@ -15,7 +17,26 @@ export const AUTH_TOKEN = "your_secure_token_here";
 
 export const BUILTIN_CODE = `
 void print(string input)
-    for char c in input
-        putchar(c)
-    putchar('\n')
+  int len = input.length + 1
+  int ptr = alloc(len)
+
+  for char c in input
+    writeInt(ptr++, c)
+
+  writeInt(ptr++, '\n')
+
+  print(ptr, input.length)
+  allocReset()
+
+void print(int input)
+  print((string)input)
+
+void print(float input)
+  print((string)input)
+
+void print(bool input)
+  print((string)input)
+
+void print(char input)
+  print((string)input)
 `.trim();

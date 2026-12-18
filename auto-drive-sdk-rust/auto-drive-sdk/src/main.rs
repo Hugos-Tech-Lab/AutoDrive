@@ -15,10 +15,7 @@ use auto_drive_sdk::functions::{
     },
 };
 
-#[auto_drive_sdk::main]
-fn main() {
-    print("GOING HOME");
-
+fn go_home() {
     let target_x_mm = 5070;
     let target_y_mm = 2070;
 
@@ -56,4 +53,12 @@ fn main() {
     face_west();
     delay(500);
     face_west();
+}
+
+#[auto_drive_sdk::main]
+fn main() {
+    go_home();
+    // a hack, call this a second time to make fine adjustments after it's already closer
+    go_home();
+    print("GOING HOME");
 }

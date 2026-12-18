@@ -136,7 +136,7 @@ pub fn turn_by_angle(delta_degrees: i16) {
 
 /// Drives straight open-loop for `distance_mm` (positive = forward, negative = backward).
 fn drive_mm(distance_mm: f32) {
-    let rate_rpm = 25.0;
+    let rate_rpm = 50.0;
     let wheel_circ = vehicle::get_left_wheel_circumference_mm() as f32;
     let rotations = distance_mm.abs() / wheel_circ;
     let dir = distance_mm.signum();

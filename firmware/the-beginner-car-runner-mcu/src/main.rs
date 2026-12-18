@@ -52,15 +52,15 @@ pub fn main() -> anyhow::Result<()> {
     let hardware_config = load_hardware_config()?.unwrap_or_default();
 
     let wheel_left_tachometer = Tachometer::new(
-        peripherals.pins.gpio10.into(),
-        peripherals.pins.gpio11.into(),
+        peripherals.pins.gpio1.into(),
+        peripherals.pins.gpio2.into(),
         19.478,
         12,
     );
 
     let wheel_right_tachometer = Tachometer::new(
-        peripherals.pins.gpio23.into(),
-        peripherals.pins.gpio22.into(),
+        peripherals.pins.gpio47.into(),
+        peripherals.pins.gpio21.into(),
         19.478,
         12,
     );
@@ -71,16 +71,16 @@ pub fn main() -> anyhow::Result<()> {
     // );
 
     let motor_left = Motor::new(
-        peripherals.pins.gpio18.into(),
-        peripherals.pins.gpio19.into(),
+        peripherals.pins.gpio42.into(),
+        peripherals.pins.gpio41.into(),
         peripherals.ledc.channel1,
         peripherals.ledc.timer2,
         hardware_config.right_motor.clone(),
     );
 
     let motor_right = Motor::new(
-        peripherals.pins.gpio21.into(),
-        peripherals.pins.gpio20.into(),
+        peripherals.pins.gpio40.into(),
+        peripherals.pins.gpio39.into(),
         peripherals.ledc.channel0,
         peripherals.ledc.timer1,
         hardware_config.left_motor.clone(),
@@ -191,8 +191,8 @@ pub fn main() -> anyhow::Result<()> {
         b_sdi: peripherals.pins.gpio5,
         c_sdo: peripherals.pins.gpio6,
         d_slave_ready_pin: peripherals.pins.gpio7,
-        e_cs: peripherals.pins.gpio0,
-        f_master_ready_pin: peripherals.pins.gpio1,
+        e_cs: peripherals.pins.gpio15,
+        f_master_ready_pin: peripherals.pins.gpio16,
     };
 
     let server_spi = ServerSpi::new(

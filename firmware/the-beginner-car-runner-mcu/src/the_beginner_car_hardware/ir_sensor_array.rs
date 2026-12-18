@@ -67,51 +67,51 @@ impl IrSensorArray {
     pub fn long_lived_watch_readings(
         hardware: IrSensorArrayHardware,
         data: Arc<IrSensorArrayData>,
-    ) -> JoinHandle<!> {
+    ) -> JoinHandle<()> {
         let reading = std::thread::Builder::new()
             .stack_size(2_000)
             .name("sensor_readings".to_string())
             .spawn({
                 move || {
-                    let adc = AdcDriver::new(hardware.adc).unwrap();
-                    let config = AdcChannelConfig {
-                        attenuation: DB_12,
-                        ..Default::default()
-                    };
+                    // let adc = AdcDriver::new(hardware.adc).unwrap();
+                    // let config = AdcChannelConfig {
+                    //     attenuation: DB_12,
+                    //     ..Default::default()
+                    // };
 
-                    let mut front_far_left =
-                        AdcChannelDriver::new(&adc, hardware.front_far_left, &config).unwrap();
-                    let mut front_left =
-                        AdcChannelDriver::new(&adc, hardware.front_left, &config).unwrap();
-                    let mut front_center =
-                        AdcChannelDriver::new(&adc, hardware.front_center, &config).unwrap();
-                    let mut front_right =
-                        AdcChannelDriver::new(&adc, hardware.front_right, &config).unwrap();
-                    let mut front_far_right =
-                        AdcChannelDriver::new(&adc, hardware.front_far_right, &config).unwrap();
-                    let mut back_center =
-                        AdcChannelDriver::new(&adc, hardware.back_center, &config).unwrap();
-                    let mut back_left =
-                        AdcChannelDriver::new(&adc, hardware.back_left, &config).unwrap();
+                    // let mut front_far_left =
+                    //     AdcChannelDriver::new(&adc, hardware.front_far_left, &config).unwrap();
+                    // let mut front_left =
+                    //     AdcChannelDriver::new(&adc, hardware.front_left, &config).unwrap();
+                    // let mut front_center =
+                    //     AdcChannelDriver::new(&adc, hardware.front_center, &config).unwrap();
+                    // let mut front_right =
+                    //     AdcChannelDriver::new(&adc, hardware.front_right, &config).unwrap();
+                    // let mut front_far_right =
+                    //     AdcChannelDriver::new(&adc, hardware.front_far_right, &config).unwrap();
+                    // let mut back_center =
+                    //     AdcChannelDriver::new(&adc, hardware.back_center, &config).unwrap();
+                    // let mut back_left =
+                    //     AdcChannelDriver::new(&adc, hardware.back_left, &config).unwrap();
 
-                    let mut last_flush = std::time::Instant::now();
+                    // let mut last_flush = std::time::Instant::now();
 
-                    loop {
-                        // TODO: this polling could be based on the speed of the wheels
-                        let front_far_left =
-                            Self::read_and_store(&mut front_far_left, &data.front_far_left);
-                        let front_left = Self::read_and_store(&mut front_left, &data.front_left);
-                        let front_center =
-                            Self::read_and_store(&mut front_center, &data.front_center);
-                        let front_right = Self::read_and_store(&mut front_right, &data.front_right);
-                        let front_far_right =
-                            Self::read_and_store(&mut front_far_right, &data.front_far_right);
+                    // loop {
+                    //     // TODO: this polling could be based on the speed of the wheels
+                    //     let front_far_left =
+                    //         Self::read_and_store(&mut front_far_left, &data.front_far_left);
+                    //     let front_left = Self::read_and_store(&mut front_left, &data.front_left);
+                    //     let front_center =
+                    //         Self::read_and_store(&mut front_center, &data.front_center);
+                    //     let front_right = Self::read_and_store(&mut front_right, &data.front_right);
+                    //     let front_far_right =
+                    //         Self::read_and_store(&mut front_far_right, &data.front_far_right);
 
-                        let back_left = Self::read_and_store(&mut back_left, &data.back_left);
-                        let back_center = Self::read_and_store(&mut back_center, &data.back_center);
+                    //     let back_left = Self::read_and_store(&mut back_left, &data.back_left);
+                    //     let back_center = Self::read_and_store(&mut back_center, &data.back_center);
 
-                        FreeRtos::delay_ms(1);
-                    }
+                    //     FreeRtos::delay_ms(1);
+                    // }
                 }
             })
             .unwrap();

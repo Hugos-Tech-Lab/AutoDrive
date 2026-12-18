@@ -1,0 +1,52 @@
+name: Check Git LFS pointers
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check-lfs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR head without LFS hydration
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          lfs: false
+          persist-credentials: false
+
+      - name: Fetch base branch for accurate PR diff
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
+
+      - name: Verify LFS-tracked files in PR diff are pointers
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          BASE_SHA="$(git merge-base HEAD "FETCH_HEAD")"
+          HEAD_SHA="HEAD"
+          failed=0
+
+          while IFS= read -r -d '' file; do
+            obj_type="$(git cat-file -t "$HEAD_SHA:$file" 2>/dev/null || true)"
+            [ "$obj_type" = "blob" ] || continue
+
+            filter_attr="$(git check-attr -z filter -- "$file" | tr '\0' '\n' | tail -n 1 || true)"
+            if [ "$filter_attr" = "lfs" ]; then
+              pointer="$(git show "$HEAD_SHA:$file")"
+              if ! grep -q '^version https://git-lfs\.github\.com/spec/v1$' <<<"$pointer" \
+                 || ! grep -q '^oid sha256:[0-9a-f]\{64\}$' <<<"$pointer" \
+                 || ! grep -q '^size [0-9]\+$' <<<"$pointer"; then
+                echo "::error file=$file::Expected Git LFS pointer, found non-pointer blob (likely committed without LFS)."
+                failed=1
+              fi
+            fi
+          done < <(git diff --name-only --diff-filter=AM -z "$BASE_SHA" "$HEAD_SHA")
+
+          exit "$failed"

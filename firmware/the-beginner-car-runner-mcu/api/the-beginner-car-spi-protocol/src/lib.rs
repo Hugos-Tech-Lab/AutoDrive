@@ -35,7 +35,7 @@ pub enum AutoScriptRunnerState {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
-pub enum RequestToHardware<'a> {
+pub enum RequestToHardware {
     LightOn,
     LightOff,
     FlushLogs,
@@ -44,7 +44,7 @@ pub enum RequestToHardware<'a> {
     NotifyOfficialPosition { position: Position },
     NotifyBatteryReadings { voltage: f32 },
     NotifyIrSensorReadings { readings: IrSensorArray },
-    RunAutoScript { run_uuid: &'a str, data: &'a [u8] },
+    RunAutoScript { run_uuid: String, data: Vec<u8> },
     EmergencyStop { heading_decidegrees: u16 },
     StopAutoScript,
     Uptime,

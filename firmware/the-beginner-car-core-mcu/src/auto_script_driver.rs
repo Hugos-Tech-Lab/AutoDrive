@@ -164,7 +164,7 @@ impl AutoScriptDriver {
 
                 let run_auto_script_response =
                     runtime_mcu_connection.send(RequestToHardware::RunAutoScript {
-                        run_uuid: auto_script.run_uuid.clone(),
+                        run_uuid: auto_script.run_uuid.clone().into(),
                         data: auto_script.script.clone().into(),
                     });
 

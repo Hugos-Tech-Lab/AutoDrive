@@ -86,11 +86,11 @@ impl WasmThread {
         log_buffer: LogBuffer,
         ct: CancellationToken,
     ) -> Result<Self> {
-        let runtime_pool = vec![0u8; 230 * 1024].into_boxed_slice();
+        let runtime_pool = vec![0u8; 1024 * 1024].into_boxed_slice();
         // 64kb is one page
         // ~1kb for static strings
         // ~1kb for allocator header
-        let linear_pool = vec![0u8; 66 * 1024].into_boxed_slice();
+        let linear_pool = vec![0u8; 1024 * 1024].into_boxed_slice();
 
         let mut runtime = Runtime::builder().use_memory_pool(runtime_pool, linear_pool);
 
@@ -156,7 +156,7 @@ impl WasmThread {
         self.state
             .store(AutoScriptRunnerState::InstantiatingWasmModule);
 
-        let instance = Instance::new(module.into(), 1024 * 16)
+        let instance = Instance::new(module.into(), 1024 * 32)
             .with_context(|| "failed to create instance".to_string())?;
 
         let instance = Rc::new(instance);

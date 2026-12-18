@@ -163,7 +163,13 @@ impl OfficialPosition {
                 {
                     match tracker.lock() {
                         Ok(mut tracker) => {
-                            tracker.update_camera(position);
+                            let position = Position {
+                                x_mm: position.x_mm,
+                                y_mm: position.y_mm,
+                                heading_degrees: position.heading_degrees,
+                                time_since_month_start_ms: current_timestamp_ms(), // TODO: fix this hack, check why timestamp is off
+                            };
+                            tracker.update_camera(&position);
                             let position = tracker.position();
 
                             // Record local receipt time and immediately update boundary state

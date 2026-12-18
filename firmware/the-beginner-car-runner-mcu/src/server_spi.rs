@@ -13,7 +13,6 @@ use the_beginner_car_spi_protocol::{RequestToHardware, ResponseFromHardware};
 
 use crate::{
     auto_script::{AutoScript, atomic_auto_script_state::AtomicAutoScriptState},
-    health::Health,
     logger::LogBuffer,
     spawn_thread::spawn_thread,
     the_beginner_car_hardware::TheBeginnerCarHardware,
@@ -23,7 +22,7 @@ use crate::{
 struct HardwareRequestFamily;
 
 impl RequestFamily for HardwareRequestFamily {
-    type Request<'de> = RequestToHardware<'de>;
+    type Request<'de> = RequestToHardware;
 }
 
 pub struct ServerSpi {
@@ -65,14 +64,14 @@ impl ServerSpi {
     }
 
     fn handle_request<'de>(
-        request: RequestToHardware<'de>,
-        stealer: BufferStealer<'de>,
+        request: RequestToHardware,
+        _stealer: BufferStealer<'de>,
         the_beginner_car: &Arc<TheBeginnerCarHardware>,
         auto_script: &Arc<AutoScript>,
         log_buffer: &LogBuffer,
         auto_script_state: Arc<AtomicAutoScriptState>,
         current_run_uuid: &mut String,
-    ) -> (ResponseFromHardware, Option<impl FnOnce(Vec<u8>) + use<>>) {
+    ) -> (ResponseFromHardware, Option<fn(Vec<u8>)>) {
         // dbg!(&request);
 
         // TODO: Update how often GetAutoScriptState AND GetWheelEncoderCounts make requests (it's a lot atm... :( .. )
@@ -97,21 +96,19 @@ impl ServerSpi {
             RequestToHardware::NotifyBatteryReadings { voltage } => {
                 the_beginner_car.notify_battery_reading(voltage);
             }
-            RequestToHardware::NotifyIrSensorReadings { readings } => {
+            RequestToHardware::NotifyIrSensorReadings { readings: _ } => {
                 //
             }
             RequestToHardware::RunAutoScript { run_uuid, data } => {
                 *current_run_uuid = run_uuid.to_string();
                 info!("run auto script");
 
-                stealer.steal_subslice(data);
-                let auto_script = Arc::clone(auto_script);
-                let callback = move |owned_data: Vec<u8>| match auto_script.run(owned_data) {
+                match auto_script.run(data) {
                     Ok(_) => {}
                     Err(err) => log::error!("{}", err),
                 };
 
-                return (ResponseFromHardware::Ok, Some(callback));
+                return (ResponseFromHardware::Ok, None);
             }
             RequestToHardware::StopAutoScript => {
                 if auto_script.is_running() {

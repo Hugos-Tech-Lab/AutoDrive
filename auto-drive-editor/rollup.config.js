@@ -35,6 +35,15 @@ export default {
       },
     },
     
+    {
+      name: 'monaco-marked-esm',
+      transform(code, id) {
+        if (id.endsWith('vs/base/common/marked/marked.js')) {
+          return `const __m = {};\n(function(module, exports) {\n${code}\n})(__m, __m);\nexport const Renderer = __m.exports.Renderer;\nexport const parse = __m.exports.parse;\nexport default __m.exports;`;
+        }
+      },
+    },
+
     resolve({ browser: true, }),
     postcss({ inject: true, minimize: true }),
     copy({

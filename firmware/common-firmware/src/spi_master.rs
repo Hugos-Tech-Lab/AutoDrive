@@ -9,10 +9,15 @@ use serde::{Serialize, de::DeserializeOwned};
 
 use crate::spi_packet::{PACKET_SIZE, SpiPacket, SpiPackets};
 
+const INITIAL_BUF_CAPACITY: usize = 1024;
+const MAX_RETAINED_CAPACITY: usize = 4096;
+
 pub struct SpiMaster<'d> {
     device_driver: SpiDeviceDriver<'d, SpiDriver<'d>>,
     slave_ready: PinDriver<'d, Input>,
     master_has_transaction: PinDriver<'d, Output>,
+    tx_buf: Vec<u8>,
+    rx_buf: Vec<u8>,
 }
 
 impl<'d> SpiMaster<'d> {
@@ -43,6 +48,8 @@ impl<'d> SpiMaster<'d> {
             device_driver,
             slave_ready: d_slave_ready_pin,
             master_has_transaction: f_master_has_transaction_pin,
+            tx_buf: Vec::with_capacity(INITIAL_BUF_CAPACITY),
+            rx_buf: Vec::with_capacity(INITIAL_BUF_CAPACITY),
         })
     }
 
@@ -61,15 +68,15 @@ impl<'d> SpiMaster<'d> {
         };
 
         match block_on(with_timeout(embassy_time::Duration::from_secs(1), fut)) {
-            Ok(result) => {
-                result.map_err(|err| anyhow::anyhow!("Failed to wait until ready pin ({pin_number}): '{err:?}'. Check physical pin connection number"))
-            }
-            Err(_) => {
-                Err(anyhow::anyhow!(
-                    "Timeout waiting for READY pin ({pin_number}) to be ({}). Check physical pin connection number",
-                    if is_high { "HIGH" } else { "LOW" }
-                ))
-            }
+            Ok(result) => result.map_err(|err| {
+                anyhow::anyhow!(
+                    "Failed to wait until ready pin ({pin_number}): '{err:?}'. Check physical pin connection number"
+                )
+            }),
+            Err(_) => Err(anyhow::anyhow!(
+                "Timeout waiting for READY pin ({pin_number}) to be ({}). Check physical pin connection number",
+                if is_high { "HIGH" } else { "LOW" }
+            )),
         }?;
 
         Ok(())
@@ -92,38 +99,50 @@ impl<'d> SpiMaster<'d> {
         TRes: DeserializeOwned,
         TReq: Serialize,
     {
-        let encoded = postcard::to_allocvec(request)
+        self.tx_buf.clear();
+        self.tx_buf = postcard::to_extend(request, core::mem::take(&mut self.tx_buf))
             .map_err(|e| anyhow::anyhow!("Failed to encode request: {e:?}"))?;
-        let packets = SpiPackets::from_payload(&encoded)
-            .map_err(|err| anyhow::anyhow!("Could not construct payload: {:?}", err))?;
-        for packet in packets.iter() {
-            let payload = packet.to_bytes();
-            Self::wait_until_slave_wants_data(&mut self.slave_ready)?;
-            let _master_transaction = MasterTransaction::new(&mut self.master_has_transaction);
-            self.device_driver.write(&payload)?;
-            Self::wait_until_slave_doesnt_want_data(&mut self.slave_ready)?;
+
+        {
+            let packets = SpiPackets::from_payload(&self.tx_buf)
+                .map_err(|err| anyhow::anyhow!("Could not construct payload: {:?}", err))?;
+
+            for packet in packets.iter() {
+                let payload = packet.to_bytes();
+                Self::wait_until_slave_wants_data(&mut self.slave_ready)?;
+                let _master_transaction = MasterTransaction::new(&mut self.master_has_transaction);
+                self.device_driver.write(&payload)?;
+                Self::wait_until_slave_doesnt_want_data(&mut self.slave_ready)?;
+            }
         }
 
-        let mut response = Vec::<SpiPacket>::new();
+        // Reclaim heap space if a large one-off payload expanded tx_buf
+        if self.tx_buf.capacity() > MAX_RETAINED_CAPACITY {
+            self.tx_buf = Vec::with_capacity(INITIAL_BUF_CAPACITY);
+        }
+
+        self.rx_buf.clear();
         loop {
             Self::wait_until_slave_wants_data(&mut self.slave_ready)?;
             let _master_transaction = MasterTransaction::new(&mut self.master_has_transaction);
-            let mut packet = [0u8; PACKET_SIZE];
-            self.device_driver.read(&mut packet)?;
+            let mut raw_packet = [0u8; PACKET_SIZE];
+            self.device_driver.read(&mut raw_packet)?;
 
-            let packet = SpiPacket::from_bytes(&packet)
+            let packet = SpiPacket::from_bytes(&raw_packet)
                 .map_err(|err| anyhow::anyhow!("Could not reconstruct payload: {:?}", err))?;
-            let packet = response.push_mut(packet);
+            self.rx_buf.extend_from_slice(packet.payload());
             Self::wait_until_slave_doesnt_want_data(&mut self.slave_ready)?;
 
             if packet.is_last() {
                 break;
             }
         }
-
-        let response = SpiPackets::from_vec(response);
-        let response: TRes = postcard::from_bytes(&response.payload())
+        let response: TRes = postcard::from_bytes(&self.rx_buf)
             .map_err(|e| anyhow::anyhow!("Failed to decode response: {e:?}"))?;
+
+        if self.rx_buf.capacity() > MAX_RETAINED_CAPACITY {
+            self.rx_buf = Vec::with_capacity(INITIAL_BUF_CAPACITY);
+        }
 
         Ok(response)
     }

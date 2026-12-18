@@ -20,6 +20,7 @@ use crate::{
     auto_script_driver::AutoScriptDriver,
     connect_to_wifi::connect_to_wifi,
     edge_connection::tcp_server::{EDGE_IP, TcpServer},
+    health_monitor::HealthMonitor,
     log_manager::LogManager,
     logger::init_logging,
     official_position::OfficialPosition,
@@ -53,6 +54,9 @@ pub struct HardwareMessage {
 // struct VehicleState {
 //     current_script: Option<AutoScript>, //
 // }
+
+pub mod health;
+pub mod spawn_thread;
 
 pub fn main() -> anyhow::Result<()> {
     esp_idf_svc::sys::link_patches();
@@ -150,6 +154,7 @@ pub fn main() -> anyhow::Result<()> {
     );
     official_position.start().unwrap();
 
+    HealthMonitor::new(runtime_mcu_connection.clone(), edge_connection.clone());
     // let auto_script_offical_position
 
     //

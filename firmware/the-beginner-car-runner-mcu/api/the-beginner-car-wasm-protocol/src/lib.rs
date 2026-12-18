@@ -136,4 +136,12 @@ define_wasm_api! {
     // set_config_pwm_to_rpm(127, 500);
     // fn set_config_pwm_to_rpm(pwm: u32, rpm: u32);
 
+    // ==================
+    // ==== MAP ====
+    // ==================
+
+    /// Returns (x_mm, y_mm, direction_degrees)
+    fn get_map() -> (u16, u16, u16);
+
+
 }

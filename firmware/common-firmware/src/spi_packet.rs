@@ -63,13 +63,11 @@ impl SpiPacket {
         output[0] = self.packet_number;
         output[1] = self.total_packets;
         output[2] = self.data_length;
-
         // output[3] is reserved and remains 0.
 
         output[HEADER_SIZE..HEADER_SIZE + DATA_SIZE].copy_from_slice(&self.data);
 
         let crc_offset = HEADER_SIZE + DATA_SIZE;
-
         output[crc_offset..PACKET_SIZE].copy_from_slice(&self.crc.to_le_bytes());
 
         output
@@ -97,11 +95,9 @@ impl SpiPacket {
         }
 
         let mut data = [0u8; DATA_SIZE];
-
         data.copy_from_slice(&bytes[HEADER_SIZE..HEADER_SIZE + DATA_SIZE]);
 
         let crc_offset = HEADER_SIZE + DATA_SIZE;
-
         let crc = u32::from_le_bytes([
             bytes[crc_offset],
             bytes[crc_offset + 1],
@@ -133,71 +129,82 @@ impl SpiPacket {
     }
 }
 
-#[derive(Debug)]
-pub struct SpiPackets {
-    packets: Vec<SpiPacket>,
+/// Zero-allocation view over a payload slice that yields `SpiPacket` frames on the fly.
+#[derive(Debug, Clone, Copy)]
+pub struct SpiPackets<'a> {
+    data: &'a [u8],
+    total_packets: u8,
 }
 
-impl SpiPackets {
-    pub fn from_vec(packets: Vec<SpiPacket>) -> Self {
-        Self { packets }
-    }
-
-    pub fn push(&mut self, packet: SpiPacket) {
-        self.packets.push(packet);
-    }
-
-    /// Create an empty packet collection that will be filled incrementally.
-    pub fn from_payload(data: &[u8]) -> Result<Self, SpiPacketError> {
-        let total_packets = data.len().div_ceil(DATA_SIZE);
-
-        // An empty payload is represented by one empty packet.
-        let total_packets = total_packets.max(1);
+impl<'a> SpiPackets<'a> {
+    /// Validates payload length and prepares a zero-allocation packet stream.
+    pub fn from_payload(data: &'a [u8]) -> Result<Self, SpiPacketError> {
+        let total_packets = data.len().div_ceil(DATA_SIZE).max(1);
 
         if total_packets > u8::MAX as usize {
             return Err(SpiPacketError::TooManyPackets);
         }
 
-        let total_packets = total_packets as u8;
-
-        let packets = data
-            .chunks(DATA_SIZE)
-            .enumerate()
-            .map(|(index, chunk)| SpiPacket::new(index as u8, total_packets, chunk))
-            .collect::<Result<Vec<_>, _>>()?;
-
-        let packets = if packets.is_empty() {
-            vec![SpiPacket::new(0, 1, &[])?]
-        } else {
-            packets
-        };
-
-        Ok(Self { packets })
+        Ok(Self {
+            data,
+            total_packets: total_packets as u8,
+        })
     }
+
     pub fn len(&self) -> usize {
-        self.packets.len()
+        self.total_packets as usize
     }
 
-    pub fn packets(&self) -> &[SpiPacket] {
-        &self.packets
+    pub fn is_empty(&self) -> bool {
+        false
     }
 
-    pub fn iter(&self) -> impl Iterator<Item = &SpiPacket> {
-        self.packets.iter()
-    }
-
-    pub fn payload(&self) -> Vec<u8> {
-        let total_size: usize = self.packets.iter().map(|p| p.data_length as usize).sum();
-
-        let mut output = Vec::with_capacity(total_size);
-
-        for packet in &self.packets {
-            output.extend_from_slice(packet.payload());
+    /// Yields each 256-byte `SpiPacket` on the stack without allocating a `Vec<SpiPacket>`.
+    pub fn iter(&self) -> SpiPacketIter<'a> {
+        SpiPacketIter {
+            data: self.data,
+            total_packets: self.total_packets,
+            current_index: 0,
         }
-
-        output
     }
 }
+
+pub struct SpiPacketIter<'a> {
+    data: &'a [u8],
+    total_packets: u8,
+    current_index: u8,
+}
+
+impl<'a> Iterator for SpiPacketIter<'a> {
+    type Item = SpiPacket;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.current_index >= self.total_packets {
+            return None;
+        }
+
+        let index = self.current_index;
+        self.current_index += 1;
+
+        let start = index as usize * DATA_SIZE;
+        let end = (start + DATA_SIZE).min(self.data.len());
+        let chunk = if start < self.data.len() {
+            &self.data[start..end]
+        } else {
+            &[]
+        };
+
+        // Bounds and length were already validated in `SpiPackets::from_payload`
+        Some(SpiPacket::new(index, self.total_packets, chunk).expect("validated packet chunk"))
+    }
+
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        let remaining = (self.total_packets - self.current_index) as usize;
+        (remaining, Some(remaining))
+    }
+}
+
+impl<'a> ExactSizeIterator for SpiPacketIter<'a> {}
 
 #[cfg(test)]
 mod tests {
@@ -206,19 +213,31 @@ mod tests {
     #[test]
     fn test_packet_serialization_round_trip() {
         let payload: Vec<u8> = (0..1000).map(|i| (i % 256) as u8).collect();
-
         let packets = SpiPackets::from_payload(&payload).unwrap();
-        let bytes = packets.payload();
 
-        let decoded_packets = bytes
-            .chunks_exact(PACKET_SIZE)
-            .map(SpiPacket::from_bytes)
-            .collect::<Result<Vec<_>, _>>()
-            .unwrap();
+        let mut wire_bytes = Vec::new();
+        for packet in packets.iter() {
+            wire_bytes.extend_from_slice(&packet.to_bytes());
+        }
 
-        let decoded = SpiPackets::from_vec(decoded_packets);
+        let mut reassembled = Vec::new();
+        for frame in wire_bytes.chunks_exact(PACKET_SIZE) {
+            let decoded_packet = SpiPacket::from_bytes(frame).unwrap();
+            reassembled.extend_from_slice(decoded_packet.payload());
+        }
 
-        assert_eq!(decoded.payload(), payload);
-        assert_eq!(decoded.packets(), packets.packets());
+        assert_eq!(reassembled, payload);
+    }
+
+    #[test]
+    fn test_empty_payload_produces_single_packet() {
+        let packets = SpiPackets::from_payload(&[]).unwrap();
+        let items: Vec<SpiPacket> = packets.iter().collect();
+
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].packet_number, 0);
+        assert_eq!(items[0].total_packets, 1);
+        assert_eq!(items[0].data_length, 0);
+        assert!(items[0].is_last());
     }
 }

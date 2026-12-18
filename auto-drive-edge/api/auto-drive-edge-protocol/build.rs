@@ -1,12 +1,6 @@
-use std::{fs, path::Path};
+use std::path::Path;
 
 const DEST_DIR: &str = "../../../auto-drive-editor/src/";
-
-const INPUT_FILES: &[&str] = &[
-    "ts/LogComponentOrigin.ts",
-    "ts/LogLevel.ts",
-    "ts/LogMessage.ts",
-];
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("cargo:rerun-if-changed=bindings");
@@ -35,19 +29,26 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         dest_dir.display()
     );
 
-    for src_str in INPUT_FILES {
-        println!("cargo:rerun-if-changed={}", src_str);
+    // As of 17th Dec. 2026, the web editor is written in JavaScript and therefore does not benefit from these types.
+    // If in the future the editor does migrate to TypeScript, expose these files.
+    // const INPUT_FILES: &[&str] = &[
+    //     "ts/LogComponentOrigin.ts",
+    //     "ts/LogLevel.ts",
+    //     "ts/LogMessage.ts",
+    // ];
+    // for src_str in INPUT_FILES {
+    //     println!("cargo:rerun-if-changed={}", src_str);
 
-        let src_path = Path::new(src_str);
+    //     let src_path = Path::new(src_str);
 
-        if src_path.exists() {
-            let file_name = src_path.file_name().expect("Invalid file path");
-            let dest_path = dest_dir.join(file_name);
+    //     if src_path.exists() {
+    //         let file_name = src_path.file_name().expect("Invalid file path");
+    //         let dest_path = dest_dir.join(file_name);
 
-            fs::copy(src_path, &dest_path)
-                .unwrap_or_else(|e| panic!("Failed to copy {} to {:?}: {}", src_str, dest_path, e));
-        }
-    }
+    //         std::fs::copy(src_path, &dest_path)
+    //             .unwrap_or_else(|e| panic!("Failed to copy {} to {:?}: {}", src_str, dest_path, e));
+    //     }
+    // }
 
     Ok(())
 }

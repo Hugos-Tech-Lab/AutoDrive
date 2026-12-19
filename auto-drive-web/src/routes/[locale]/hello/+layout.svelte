@@ -8,7 +8,7 @@
   import StatusLeds, {
     type StatusLed,
   } from "$lib/components/Game/Panel/StatusLeds.svelte";
-  import BugLayer from "$lib/components/Game/Panel/BugLayer.svelte";
+  import Bug from "$lib/components/Game/Panel/Bug.svelte";
 
   let { children } = $props();
 
@@ -230,7 +230,8 @@
       </div>
     </div>
 
-    <BugLayer />
+    <div class="bug-spot"><Bug angle={-35} /></div>
+    <span class="gap" aria-hidden="true"></span>
   </nav>
 
   <main class="stage">
@@ -331,6 +332,26 @@
     gap: 2rem;
     padding: 2rem 1.5rem;
     border-right: 2px solid #000;
+  }
+
+  /* A small dark gap in the seam between the top bar and the side panel. */
+  .gap {
+    position: absolute;
+    top: -1px;
+    left: 2.5rem;
+    z-index: 2;
+    width: 16px;
+    height: 4px;
+    border-radius: 0 0 8px 8px;
+    background: #0b0c0f;
+  }
+
+  /* Where the bug sits on the side panel. */
+  .bug-spot {
+    position: absolute;
+    right: 2.25rem;
+    bottom: 5.5rem;
+    z-index: 2;
   }
 
   .top-leds {
@@ -502,7 +523,8 @@
     }
 
     .top-leds,
-    .menu-footer {
+    .menu-footer,
+    .bug-spot {
       display: none;
     }
 

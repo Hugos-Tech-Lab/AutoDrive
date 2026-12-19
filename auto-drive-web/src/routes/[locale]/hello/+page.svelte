@@ -98,17 +98,9 @@
     transform: scale(1.08);
   }
 
-  /* The page fades in once when it opens. */
   .home {
     max-width: 46rem;
     margin: 0 auto;
-    animation: fade-in 0.6s ease-out;
-  }
-
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-    }
   }
 
   /* Fills the first screen, so the steps start below the fold. */
@@ -210,9 +202,4 @@
     box-shadow: 0 0 0 var(--btn-shadow);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .home {
-      animation: none;
-    }
-  }
 </style>

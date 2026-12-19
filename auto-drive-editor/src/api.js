@@ -19,12 +19,13 @@ export const BUILTIN_CODE = `
 void print(string input)
   int len = input.length + 1
   int ptr = alloc(len)
-
+  int cur = ptr
+ 
   for char c in input
-    writeInt(ptr++, c)
-
-  writeInt(ptr++, '\n')
-
+    writeInt(cur++, c)
+ 
+  writeInt(cur++, '\n')
+ 
   print(ptr, input.length)
   allocReset()
 

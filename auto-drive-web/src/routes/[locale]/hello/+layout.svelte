@@ -19,9 +19,8 @@
   const items = [
     { slug: "", label: "HOME" },
     { slug: "vehicles", label: "VEHICLES" },
-    { slug: "arenas", label: "ARENAS" },
     { slug: "leaderboard", label: "LEADERBOARD" },
-    { slug: "play", label: "PLAY" },
+    { slug: "editor", label: "EDITOR" },
   ];
 
   const base = $derived(`/${page.params.locale}/hello`);
@@ -29,13 +28,33 @@
 
   const path = $derived(page.url.pathname.replace(/\/$/, ""));
 
+  // Account pages live under HOME in the menu.
+  const accountSlugs = ["create-account", "sign-in", "account"];
+
   // A top-level item is current on its own page and on any page below it
-  // (VEHICLES stays highlighted on /vehicles/<plate>). Pages outside the
-  // menu (sign in, account...) highlight nothing.
+  // (VEHICLES stays highlighted on /vehicles/<plate>, HOME on the account
+  // pages).
   const isCurrent = (slug: string) => {
     const href = hrefFor(slug);
-    return slug ? path === href || path.startsWith(`${href}/`) : path === href;
+    if (!slug) {
+      return path === href || accountSlugs.some((s) => path === hrefFor(s));
+    }
+    return path === href || path.startsWith(`${href}/`);
   };
+
+  // HOME expands into the account buttons while you're in it: sign up or
+  // sign in for guests, your account once signed in.
+  const homeOpen = $derived(isCurrent(""));
+  const accountLinks = $derived(
+    auth.current.status === "AUTHENTICATED"
+      ? [{ slug: "account", label: "ACCOUNT" }]
+      : auth.current.status === "GUEST"
+        ? [
+            { slug: "create-account", label: "CREATE ACCOUNT" },
+            { slug: "sign-in", label: "SIGN IN" },
+          ]
+        : [],
+  );
 
   const vehicleHref = (plate: string) =>
     `${hrefFor("vehicles")}/${encodeURIComponent(plate)}`;
@@ -118,7 +137,7 @@
         {/if}
         <a href={hrefFor("account")}>{player}</a>
       {:else}
-        <a href={hrefFor("sign-in")}>SIGN IN</a>
+        <a href={hrefFor("sign-in")}>GUEST</a>
       {/if}
     </span>
   </header>
@@ -127,13 +146,12 @@
     href: string,
     label: string,
     current: boolean,
-    variant: "" | "play" | "sub" = "",
+    variant: "" | "sub" = "",
   )}
     <a
       {href}
       class:active={current}
       class:pressed={pressed === href}
-      class:play={variant === "play"}
       class:sub={variant === "sub"}
       draggable="false"
       aria-current={current && path === href ? "page" : undefined}
@@ -158,8 +176,22 @@
             hrefFor(item.slug),
             item.label,
             isCurrent(item.slug),
-            item.slug === "play" ? "play" : "",
           )}
+
+          {#if item.slug === "" && homeOpen && accountLinks.length}
+            <ul class="submenu" aria-label="Account">
+              {#each accountLinks as link (link.slug)}
+                <li>
+                  {@render menuButton(
+                    hrefFor(link.slug),
+                    link.label,
+                    path === hrefFor(link.slug),
+                    "sub",
+                  )}
+                </li>
+              {/each}
+            </ul>
+          {/if}
 
           {#if item.slug === "vehicles" && vehiclesOpen}
             <ul class="submenu" aria-label="Vehicles">
@@ -230,8 +262,7 @@
     grid-template-areas:
       "top top"
       "menu stage";
-    background: radial-gradient(ellipse at 70% 40%, #12203a 0%, transparent 60%),
-      repeating-linear-gradient(0deg, transparent 0 3px, #ffffff05 3px 4px),
+    background: repeating-linear-gradient(0deg, transparent 0 3px, #ffffff05 3px 4px),
       var(--bg);
     color: var(--text);
     letter-spacing: 0.08em;
@@ -410,10 +441,6 @@
     -webkit-user-select: none;
     -webkit-user-drag: none;
     -webkit-touch-callout: none;
-  }
-
-  .menu a.play {
-    --fill: var(--accent);
   }
 
   .menu a:focus-visible {

@@ -56,7 +56,7 @@
           ▸ WATCH LIVE
         </button>
         {#if auth.current.status === "AUTHENTICATED"}
-          <a class="cta" draggable="false" href={`${base}/play`}>PLAY ▸</a>
+          <a class="cta" draggable="false" href={`${base}/editor`}>EDITOR ▸</a>
         {:else if auth.current.status === "GUEST"}
           <a class="cta" draggable="false" href={`${base}/create-account`}>CREATE ACCOUNT</a>
         {/if}

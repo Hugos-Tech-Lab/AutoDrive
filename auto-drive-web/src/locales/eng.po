@@ -738,9 +738,8 @@ msgstr "Lab worker"
 msgid "LAB"
 msgstr "LAB"
 
-#: src/routes/[locale]/hello/+layout.svelte
-msgid "SIGN IN"
-msgstr "SIGN IN"
+#~ msgid "SIGN IN"
+#~ msgstr "SIGN IN"
 
 #: src/routes/[locale]/hello/+page.svelte
 msgid "AutoDrive: code a real car"
@@ -753,9 +752,8 @@ msgstr "THINK YOU CAN CODE? <0>PROVE IT.</0>"
 #~ msgid "Write a script. It drives a real car in our lab. Fastest time wins."
 #~ msgstr "Write a script. It drives a real car in our lab. Fastest time wins."
 
-#: src/routes/[locale]/hello/+page.svelte
-msgid "PLAY ▸"
-msgstr "PLAY ▸"
+#~ msgid "PLAY ▸"
+#~ msgstr "PLAY ▸"
 
 #: src/routes/[locale]/hello/+page.svelte
 msgid "CREATE ACCOUNT"
@@ -998,10 +996,8 @@ msgstr "Pick a car from the menu"
 #~ msgid "BUGS FIXED"
 #~ msgstr "BUGS FIXED"
 
-#. 0: led.label ?? led.colour
-#: src/lib/components/Game/Panel/PanelLeds.svelte
-msgid "{0} light"
-msgstr "{0} light"
+#~ msgid "{0} light"
+#~ msgstr "{0} light"
 
 #. 0: n
 #: src/routes/[locale]/hello/+layout.svelte
@@ -1015,3 +1011,15 @@ msgstr "Runs started in the lab"
 #: src/routes/[locale]/hello/+layout.svelte
 msgid "SCRIPTS RAN"
 msgstr "SCRIPTS RAN"
+
+#: src/routes/[locale]/hello/+layout.svelte
+msgid "Account"
+msgstr "Account"
+
+#: src/routes/[locale]/hello/+layout.svelte
+msgid "GUEST"
+msgstr "GUEST"
+
+#: src/routes/[locale]/hello/+page.svelte
+msgid "EDITOR ▸"
+msgstr "EDITOR ▸"

@@ -2,4 +2,4 @@
   import ComingSoon from "$lib/components/Game/ComingSoon.svelte";
 </script>
 
-<ComingSoon label="PLAY" />
+<ComingSoon label="EDITOR" />

@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { page } from "$app/state";
   import { getAuth } from "$lib/auth.svelte";
-  import { createLabFeed } from "$lib/live/labFeed.svelte";
+  import { getLabFeed } from "$lib/live/labFeed.svelte";
   import LabCam from "$lib/components/Game/Home/LabCam.svelte";
   import DemoMonitor from "$lib/components/Game/Home/DemoMonitor.svelte";
   import LabStatus from "$lib/components/Game/Home/LabStatus.svelte";
@@ -10,8 +10,7 @@
   import labPhoto from "../../../assets/hugo-in-the-lab.jpg";
 
   const auth = getAuth();
-  const feed = createLabFeed();
-  onMount(() => feed.start());
+  const feed = getLabFeed(); // opened by the layout
 
   const base = $derived(`/${page.params.locale}/hello`);
 

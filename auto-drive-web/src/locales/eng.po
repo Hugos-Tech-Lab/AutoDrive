@@ -994,3 +994,24 @@ msgstr "VEHICLES"
 #: src/routes/[locale]/hello/vehicles/+page.svelte
 msgid "Pick a car from the menu"
 msgstr "Pick a car from the menu"
+
+#~ msgid "BUGS FIXED"
+#~ msgstr "BUGS FIXED"
+
+#. 0: led.label ?? led.colour
+#: src/lib/components/Game/Panel/PanelLeds.svelte
+msgid "{0} light"
+msgstr "{0} light"
+
+#. 0: n
+#: src/routes/[locale]/hello/+layout.svelte
+msgid "{0} registered"
+msgstr "{0} registered"
+
+#: src/routes/[locale]/hello/+layout.svelte
+msgid "Runs started in the lab"
+msgstr "Runs started in the lab"
+
+#: src/routes/[locale]/hello/+layout.svelte
+msgid "SCRIPTS RAN"
+msgstr "SCRIPTS RAN"

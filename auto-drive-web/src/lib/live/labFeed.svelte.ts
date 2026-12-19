@@ -1,3 +1,4 @@
+import { getContext, setContext } from 'svelte';
 import { endpointRoot } from '../../endpoint';
 import type { AutoScriptMetadata } from '../../../../auto-drive-edge/api/auto-drive-edge-protocol/ts/AutoScriptMetadata';
 
@@ -91,6 +92,23 @@ export function createLabFeed() {
     get carsOnline() {
       return carsOnline;
     },
+    /** True once the edge has sent script data through the cloud. */
+    get edgeReporting() {
+      return scripts !== null;
+    },
+    /**
+     * How many runs the lab has started. Run numbers count up from 0, so this
+     * is the highest started run number + 1 (still right if old runs drop off
+     * the stream).
+     */
+    get scriptsRan(): number | null {
+      if (!scripts) return null;
+      let highest = -1;
+      for (const s of scripts) {
+        if (!isQueued(s)) highest = Math.max(highest, s.run_number ?? -1);
+      }
+      return highest + 1;
+    },
     get queued(): number | null {
       return scripts ? scripts.filter(isQueued).length : null;
     },
@@ -122,3 +140,16 @@ export function createLabFeed() {
 }
 
 export type LabFeed = ReturnType<typeof createLabFeed>;
+
+const FEED_KEY = Symbol('lab-feed');
+
+/** Share one feed (one SSE connection) with every page under a layout. */
+export function provideLabFeed(feed: LabFeed) {
+  setContext(FEED_KEY, feed);
+}
+
+export function getLabFeed(): LabFeed {
+  const feed = getContext<LabFeed | undefined>(FEED_KEY);
+  if (!feed) throw new Error('getLabFeed() used outside a layout that calls provideLabFeed()');
+  return feed;
+}

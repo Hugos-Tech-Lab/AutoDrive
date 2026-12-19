@@ -4,6 +4,11 @@
   import { afterNavigate } from "$app/navigation";
   import { createAuthState, provideAuth } from "$lib/auth.svelte";
   import { createVehicleList } from "$lib/live/vehicles.svelte";
+  import { createLabFeed, provideLabFeed } from "$lib/live/labFeed.svelte";
+  import StatusLeds, {
+    type StatusLed,
+  } from "$lib/components/Game/Panel/StatusLeds.svelte";
+  import BugLayer from "$lib/components/Game/Panel/BugLayer.svelte";
 
   let { children } = $props();
 
@@ -49,6 +54,46 @@
   let pressed = $state<string | null>(null);
   afterNavigate(() => (pressed = null));
 
+  // One live connection to the lab, shared with the pages (home uses it too).
+  const feed = createLabFeed();
+  provideLabFeed(feed);
+  onMount(() => feed.start());
+
+  // Status lights on the top panel.
+  const statusLeds = $derived.by((): StatusLed[] => {
+    const cloud: StatusLed =
+      feed.connection === "live"
+        ? { label: "CLOUD", state: "ok", detail: "connected" }
+        : feed.connection === "offline"
+          ? { label: "CLOUD", state: "down", detail: "unreachable" }
+          : { label: "CLOUD", state: "pending", detail: "connecting" };
+
+    // Script updates only reach the cloud from the edge computer in the lab.
+    const edge: StatusLed =
+      feed.connection === "offline"
+        ? { label: "EDGE", state: "unknown", detail: "unknown, cloud unreachable" }
+        : feed.edgeReporting
+          ? { label: "EDGE", state: "ok", detail: "reporting" }
+          : { label: "EDGE", state: "pending", detail: "waiting for data" };
+
+    const n = feed.carsOnline;
+    const cars: StatusLed =
+      n === null
+        ? { label: "CARS", state: "unknown", detail: "unknown" }
+        : n > 0
+          ? { label: "CARS", state: "ok", detail: `${n} registered` }
+          : { label: "CARS", state: "down", detail: "none registered" };
+
+    // No camera status is published yet; these stay unlit until it is.
+    const cam = (label: string): StatusLed => ({
+      label,
+      state: "unknown",
+      detail: "no status available yet",
+    });
+
+    return [cloud, edge, cars, cam("CAM 1"), cam("CAM 2")];
+  });
+
   const player = $derived(
     auth.current.status === "AUTHENTICATED"
       ? (auth.current.username || "PLAYER").toUpperCase()
@@ -61,6 +106,9 @@
 <div class="shell">
   <header class="topbar">
     <a class="title" href={hrefFor("")}>AutoDrive</a>
+    <div class="top-leds">
+      <StatusLeds leds={statusLeds} />
+    </div>
     <span class="player">
       {#if auth.current.status === "LOADING"}
         <span class="blink">...</span>
@@ -140,6 +188,17 @@
         </li>
       {/each}
     </ul>
+
+    <div class="menu-footer">
+      <div class="counter" title="Runs started in the lab">
+        <span class="engraved">SCRIPTS RAN</span>
+        <span class="digits">
+          {feed.scriptsRan === null ? "---" : String(feed.scriptsRan).padStart(3, "0")}
+        </span>
+      </div>
+    </div>
+
+    <BugLayer />
   </nav>
 
   <main class="stage">
@@ -236,8 +295,49 @@
   .menu {
     grid-area: menu;
     position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
     padding: 2rem 1.5rem;
     border-right: 2px solid #000;
+  }
+
+  .top-leds {
+    margin: 0 auto;
+  }
+
+  /* Bottom of the side panel: the scripts-ran counter. */
+  .menu-footer {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .counter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .engraved {
+    color: #1c1f24;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-shadow: 0 1px 0 #ffffff1f;
+    user-select: none;
+  }
+
+  /* A small inset display window with red digits. */
+  .digits {
+    padding: 2px 6px;
+    border: 1px solid #1c1f24;
+    background: #0b0c0f;
+    color: var(--neon);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.15em;
   }
 
   /* Grey metal control panels (top bar and side menu): flat grey, bevelled
@@ -374,7 +474,13 @@
         "stage";
     }
 
+    .top-leds,
+    .menu-footer {
+      display: none;
+    }
+
     .menu {
+      flex-direction: row;
       padding: 1rem 1.25rem 1.25rem;
       border-right: none;
       border-bottom: 2px solid #000;

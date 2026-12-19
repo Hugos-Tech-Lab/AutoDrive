@@ -754,8 +754,9 @@ msgstr "THINK YOU CAN CODE? <0>PROVE IT.</0>"
 #~ msgid "PLAY ▸"
 #~ msgstr "PLAY ▸"
 
-#~ msgid "CREATE ACCOUNT"
-#~ msgstr "CREATE ACCOUNT"
+#: src/routes/[locale]/hello/+page.svelte
+msgid "CREATE ACCOUNT"
+msgstr "CREATE ACCOUNT"
 
 #~ msgid "▸ WATCH LIVE"
 #~ msgstr "▸ WATCH LIVE"
@@ -1014,35 +1015,29 @@ msgstr "Someone writing a driving script in the AutoDrive editor"
 msgid "Screen recording: typing a short driving script in the editor, with code completion popping up."
 msgstr "Screen recording: typing a short driving script in the editor, with code completion popping up."
 
-#: src/routes/[locale]/hello/+page.svelte
-msgid "Press deploy"
-msgstr "Press deploy"
+#~ msgid "Press deploy"
+#~ msgstr "Press deploy"
 
 #~ msgid "One click sends your script to a real car waiting in the lab."
 #~ msgstr "One click sends your script to a real car waiting in the lab."
 
-#: src/routes/[locale]/hello/+page.svelte
-msgid "The deploy button being pressed"
-msgstr "The deploy button being pressed"
+#~ msgid "The deploy button being pressed"
+#~ msgstr "The deploy button being pressed"
 
-#: src/routes/[locale]/hello/+page.svelte
-msgid "Close-up: the cursor pressing DEPLOY, then the run appearing in the queue."
-msgstr "Close-up: the cursor pressing DEPLOY, then the run appearing in the queue."
+#~ msgid "Close-up: the cursor pressing DEPLOY, then the run appearing in the queue."
+#~ msgstr "Close-up: the cursor pressing DEPLOY, then the run appearing in the queue."
 
-#: src/routes/[locale]/hello/+page.svelte
-msgid "Watch it drive"
-msgstr "Watch it drive"
+#~ msgid "Watch it drive"
+#~ msgstr "Watch it drive"
 
 #~ msgid "Your code takes the wheel. Fastest time around the track wins."
 #~ msgstr "Your code takes the wheel. Fastest time around the track wins."
 
-#: src/routes/[locale]/hello/+page.svelte
-msgid "The car driving itself around the lab track"
-msgstr "The car driving itself around the lab track"
+#~ msgid "The car driving itself around the lab track"
+#~ msgstr "The car driving itself around the lab track"
 
-#: src/routes/[locale]/hello/+page.svelte
-msgid "Overhead camera: the car driving around the lab track, ideally with the lap timer running."
-msgstr "Overhead camera: the car driving around the lab track, ideally with the lap timer running."
+#~ msgid "Overhead camera: the car driving around the lab track, ideally with the lap timer running."
+#~ msgstr "Overhead camera: the car driving around the lab track, ideally with the lap timer running."
 
 #~ msgid "SCROLL ▾"
 #~ msgstr "SCROLL ▾"
@@ -1054,3 +1049,30 @@ msgstr "Overhead camera: the car driving around the lab track, ideally with the 
 #: src/lib/components/Game/Home/MediaSlot.svelte
 msgid "{0} PLACEHOLDER"
 msgstr "{0} PLACEHOLDER"
+
+#~ msgid "Code your script"
+#~ msgstr "Code your script"
+
+#: src/routes/[locale]/hello/+page.svelte
+msgid "Deploy and watch"
+msgstr "Deploy and watch"
+
+#: src/routes/[locale]/hello/+page.svelte
+msgid "The script being deployed and the car driving it in the lab"
+msgstr "The script being deployed and the car driving it in the lab"
+
+#: src/routes/[locale]/hello/+page.svelte
+msgid "Pressing DEPLOY, then the car driving the script in the lab."
+msgstr "Pressing DEPLOY, then the car driving the script in the lab."
+
+#: src/routes/[locale]/hello/+page.svelte
+msgid "WEB EDITOR ▸"
+msgstr "WEB EDITOR ▸"
+
+#: src/routes/[locale]/hello/+page.svelte
+msgid "How to get started?"
+msgstr "How to get started?"
+
+#: src/routes/[locale]/hello/+page.svelte
+msgid "Create an account and explore examples in the Web Editor."
+msgstr "Create an account and explore examples in the Web Editor."

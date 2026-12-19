@@ -1,42 +1,35 @@
 <script lang="ts">
+  import { page } from "$app/state";
+  import { getAuth } from "$lib/auth.svelte";
   import Monitor from "$lib/components/Game/Home/Monitor.svelte";
   import MediaSlot from "$lib/components/Game/Home/MediaSlot.svelte";
   import labPhoto from "../../../assets/hugo-in-the-lab.jpg";
 
-  // The story told as you scroll. Drop the real files into static/home/
-  // with these names and they replace the placeholders automatically.
+  // The story told as you scroll. Each video lives in static/home/; if a
+  // file is missing, its frame shows a placeholder instead.
   const steps = [
     {
       n: "01",
       title: "Write your script",
-      screen: "EDITOR",
-      kind: "image",
-      src: "/home/01-write-code.gif",
+      kind: "video",
+      src: "/home/01-write-code.webm",
       alt: "Someone writing a driving script in the AutoDrive editor",
       placeholder:
         "Screen recording: typing a short driving script in the editor, with code completion popping up.",
     },
     {
       n: "02",
-      title: "Press deploy",
-      screen: "DEPLOY",
-      kind: "image",
-      src: "/home/02-press-deploy.gif",
-      alt: "The deploy button being pressed",
-      placeholder:
-        "Close-up: the cursor pressing DEPLOY, then the run appearing in the queue.",
-    },
-    {
-      n: "03",
-      title: "Watch it drive",
-      screen: "CAM 01",
+      title: "Deploy and watch",
       kind: "video",
-      src: "/home/03-car-driving.mp4",
-      alt: "The car driving itself around the lab track",
+      src: "/home/02-deploy-and-watch.webm",
+      alt: "The script being deployed and the car driving it in the lab",
       placeholder:
-        "Overhead camera: the car driving around the lab track, ideally with the lap timer running.",
+        "Pressing DEPLOY, then the car driving the script in the lab.",
     },
   ] as const;
+
+  const auth = getAuth();
+  const base = $derived(`/${page.params.locale}/hello`);
 </script>
 
 <svelte:head>
@@ -58,7 +51,7 @@
     {#each steps as step (step.n)}
       <li class="step">
         <h2>{step.title}</h2>
-        <Monitor label={step.screen} live={step.kind === "video"}>
+        <Monitor>
           <MediaSlot
             src={step.src}
             kind={step.kind}
@@ -69,6 +62,19 @@
       </li>
     {/each}
   </ol>
+
+  <div class="cta">
+    <h2>How to get started?</h2>
+    <p>Create an account and explore examples in the Web Editor.</p>
+    <div class="buttons">
+      {#if auth.current.status !== "AUTHENTICATED"}
+        <a class="button primary" draggable="false" href={`${base}/create-account`}>
+          CREATE ACCOUNT
+        </a>
+      {/if}
+      <a class="button" draggable="false" href={`${base}/editor`}>WEB EDITOR ▸</a>
+    </div>
+  </div>
 </div>
 
 <style>
@@ -94,7 +100,7 @@
 
   /* The page fades in once when it opens. */
   .home {
-    max-width: 60rem;
+    max-width: 46rem;
     margin: 0 auto;
     animation: fade-in 0.6s ease-out;
   }
@@ -107,7 +113,7 @@
 
   /* Fills the first screen, so the steps start below the fold. */
   .hero {
-    min-height: 70vh;
+    min-height: 50vh;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -135,16 +141,73 @@
   .steps {
     list-style: none;
     margin: 0;
-    padding: 0 0 6rem;
+    padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 8rem;
+    gap: 4rem;
   }
 
   .step h2 {
-    margin: 0 0 1.25rem;
+    margin: 0 0 1rem;
     color: var(--text);
     font-size: clamp(1.4rem, 3vw, 2rem);
+  }
+
+  /* Closing call to action. */
+  .cta {
+    margin: 4rem 0 0;
+    padding-bottom: 3rem;
+  }
+
+  .cta h2 {
+    margin: 0;
+    color: var(--text);
+    font-size: clamp(1.4rem, 3vw, 2rem);
+  }
+
+  .cta p {
+    margin: 0.75rem 0 2rem;
+    color: var(--dim);
+    font-size: 1.1rem;
+    letter-spacing: 0.04em;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+  }
+
+  /* Same raised block as the menu buttons: no hover change, pressing
+     pushes it right and down onto its shadow. Colours from the layout. */
+  .button {
+    --fill: var(--btn-fill);
+    display: inline-block;
+    padding: 10px 1.25rem;
+    border: 2px solid var(--btn-edge);
+    border-radius: 2px;
+    background: var(--fill);
+    box-shadow: 4px 4px 0 var(--btn-shadow);
+    color: var(--btn-ink);
+    font-size: 16px;
+    text-decoration: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .button.primary {
+    --fill: var(--neon);
+  }
+
+  .button:focus-visible {
+    outline: 2px dashed var(--text);
+    outline-offset: 4px;
+  }
+
+  .button:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 var(--btn-shadow);
   }
 
   @media (prefers-reduced-motion: reduce) {

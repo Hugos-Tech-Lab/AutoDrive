@@ -7,8 +7,8 @@
     flash = false,
     children,
   }: {
-    /** Shown in the monitor's title bar, e.g. "CAM 01". */
-    label: string;
+    /** Shown in the monitor's title bar, e.g. "CAM 01". No bar without it (or live). */
+    label?: string;
     /** Adds a blinking "● LIVE" tag to the title bar. */
     live?: boolean;
     /** Briefly highlights the monitor (used by WATCH LIVE). */
@@ -18,12 +18,14 @@
 </script>
 
 <figure class="monitor" class:flash>
-  <figcaption class="bar">
-    <span>{label}</span>
-    {#if live}
-      <span class="live"><span class="dot">●</span> LIVE</span>
-    {/if}
-  </figcaption>
+  {#if label || live}
+    <figcaption class="bar">
+      <span>{label ?? ""}</span>
+      {#if live}
+        <span class="live"><span class="dot">●</span> LIVE</span>
+      {/if}
+    </figcaption>
+  {/if}
   <div class="screen">
     {@render children()}
     <span class="scanlines" aria-hidden="true"></span>

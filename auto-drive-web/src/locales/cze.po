@@ -754,8 +754,9 @@ msgstr "UMÍŠ PROGRAMOVAT? <0>DOKAŽ TO.</0>"
 #~ msgid "PLAY ▸"
 #~ msgstr "HRÁT ▸"
 
-#~ msgid "CREATE ACCOUNT"
-#~ msgstr "VYTVOŘIT ÚČET"
+#: src/routes/[locale]/hello/+page.svelte
+msgid "CREATE ACCOUNT"
+msgstr "VYTVOŘIT ÚČET"
 
 #~ msgid "▸ WATCH LIVE"
 #~ msgstr "▸ SLEDOVAT ŽIVĚ"
@@ -1014,35 +1015,29 @@ msgstr "Někdo píše řídicí skript v editoru AutoDrive"
 msgid "Screen recording: typing a short driving script in the editor, with code completion popping up."
 msgstr "Záznam obrazovky: psaní krátkého řídicího skriptu v editoru s nabídkou doplňování kódu."
 
-#: src/routes/[locale]/hello/+page.svelte
-msgid "Press deploy"
-msgstr "Stiskni deploy"
+#~ msgid "Press deploy"
+#~ msgstr "Stiskni deploy"
 
 #~ msgid "One click sends your script to a real car waiting in the lab."
 #~ msgstr "Jedním kliknutím pošleš skript do skutečného auta, které čeká v laboratoři."
 
-#: src/routes/[locale]/hello/+page.svelte
-msgid "The deploy button being pressed"
-msgstr "Stisknutí tlačítka deploy"
+#~ msgid "The deploy button being pressed"
+#~ msgstr "Stisknutí tlačítka deploy"
 
-#: src/routes/[locale]/hello/+page.svelte
-msgid "Close-up: the cursor pressing DEPLOY, then the run appearing in the queue."
-msgstr "Detail: kurzor stiskne DEPLOY a běh se objeví ve frontě."
+#~ msgid "Close-up: the cursor pressing DEPLOY, then the run appearing in the queue."
+#~ msgstr "Detail: kurzor stiskne DEPLOY a běh se objeví ve frontě."
 
-#: src/routes/[locale]/hello/+page.svelte
-msgid "Watch it drive"
-msgstr "Sleduj, jak jede"
+#~ msgid "Watch it drive"
+#~ msgstr "Sleduj, jak jede"
 
 #~ msgid "Your code takes the wheel. Fastest time around the track wins."
 #~ msgstr "Tvůj kód přebírá volant. Vyhrává nejrychlejší čas na trati."
 
-#: src/routes/[locale]/hello/+page.svelte
-msgid "The car driving itself around the lab track"
-msgstr "Auto samo jede po trati v laboratoři"
+#~ msgid "The car driving itself around the lab track"
+#~ msgstr "Auto samo jede po trati v laboratoři"
 
-#: src/routes/[locale]/hello/+page.svelte
-msgid "Overhead camera: the car driving around the lab track, ideally with the lap timer running."
-msgstr "Stropní kamera: auto jede po trati v laboratoři, ideálně s běžícím časem kola."
+#~ msgid "Overhead camera: the car driving around the lab track, ideally with the lap timer running."
+#~ msgstr "Stropní kamera: auto jede po trati v laboratoři, ideálně s běžícím časem kola."
 
 #~ msgid "SCROLL ▾"
 #~ msgstr "POSUŇ ▾"
@@ -1054,3 +1049,30 @@ msgstr "Stropní kamera: auto jede po trati v laboratoři, ideálně s běžíc�
 #: src/lib/components/Game/Home/MediaSlot.svelte
 msgid "{0} PLACEHOLDER"
 msgstr "{0} ZÁSTUPCE"
+
+#~ msgid "Code your script"
+#~ msgstr ""
+
+#: src/routes/[locale]/hello/+page.svelte
+msgid "Deploy and watch"
+msgstr "Nasaď a sleduj"
+
+#: src/routes/[locale]/hello/+page.svelte
+msgid "The script being deployed and the car driving it in the lab"
+msgstr "Nasazení skriptu a auto, které ho v laboratoři odjede"
+
+#: src/routes/[locale]/hello/+page.svelte
+msgid "Pressing DEPLOY, then the car driving the script in the lab."
+msgstr "Stisk DEPLOY a pak auto, které skript v laboratoři odjede."
+
+#: src/routes/[locale]/hello/+page.svelte
+msgid "WEB EDITOR ▸"
+msgstr "WEBOVÝ EDITOR ▸"
+
+#: src/routes/[locale]/hello/+page.svelte
+msgid "How to get started?"
+msgstr "Jak začít?"
+
+#: src/routes/[locale]/hello/+page.svelte
+msgid "Create an account and explore examples in the Web Editor."
+msgstr "Vytvoř si účet a prozkoumej příklady ve webovém editoru."

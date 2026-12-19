@@ -1,36 +1,42 @@
 <script lang="ts">
-  import { onMount } from "svelte";
-  import { page } from "$app/state";
-  import { getAuth } from "$lib/auth.svelte";
-  import { getLabFeed } from "$lib/live/labFeed.svelte";
-  import LabCam from "$lib/components/Game/Home/LabCam.svelte";
-  import DemoMonitor from "$lib/components/Game/Home/DemoMonitor.svelte";
-  import LabStatus from "$lib/components/Game/Home/LabStatus.svelte";
-  import HowItWorks from "$lib/components/Game/Home/HowItWorks.svelte";
+  import Monitor from "$lib/components/Game/Home/Monitor.svelte";
+  import MediaSlot from "$lib/components/Game/Home/MediaSlot.svelte";
   import labPhoto from "../../../assets/hugo-in-the-lab.jpg";
 
-  const auth = getAuth();
-  const feed = getLabFeed(); // opened by the layout
-
-  const base = $derived(`/${page.params.locale}/hello`);
-
-  let wall: HTMLElement;
-  let flash = $state(false);
-  let flashTimer: ReturnType<typeof setTimeout> | undefined;
-
-  // Until the Vehicles section exists, WATCH LIVE points at the live monitors.
-  function watchLive() {
-    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    wall.scrollIntoView({
-      behavior: smooth ? "smooth" : "auto",
-      block: "start",
-    });
-    flash = true;
-    clearTimeout(flashTimer);
-    flashTimer = setTimeout(() => (flash = false), 1600);
-  }
-
-  onMount(() => () => clearTimeout(flashTimer));
+  // The story told as you scroll. Drop the real files into static/home/
+  // with these names and they replace the placeholders automatically.
+  const steps = [
+    {
+      n: "01",
+      title: "Write your script",
+      screen: "EDITOR",
+      kind: "image",
+      src: "/home/01-write-code.gif",
+      alt: "Someone writing a driving script in the AutoDrive editor",
+      placeholder:
+        "Screen recording: typing a short driving script in the editor, with code completion popping up.",
+    },
+    {
+      n: "02",
+      title: "Press deploy",
+      screen: "DEPLOY",
+      kind: "image",
+      src: "/home/02-press-deploy.gif",
+      alt: "The deploy button being pressed",
+      placeholder:
+        "Close-up: the cursor pressing DEPLOY, then the run appearing in the queue.",
+    },
+    {
+      n: "03",
+      title: "Watch it drive",
+      screen: "CAM 01",
+      kind: "video",
+      src: "/home/03-car-driving.mp4",
+      alt: "The car driving itself around the lab track",
+      placeholder:
+        "Overhead camera: the car driving around the lab track, ideally with the lap timer running.",
+    },
+  ] as const;
 </script>
 
 <svelte:head>
@@ -45,31 +51,24 @@
 <div class="home">
   <header class="hero">
     <h1>THINK YOU CAN CODE? <em>PROVE IT.</em></h1>
-    <p>Write scripts to control tiny vehicles in our lab.</p>
+    <p>Write scripts to control vehicles remotely in our lab.</p>
   </header>
 
-  <div class="wall" bind:this={wall}>
-    <div class="main">
-      <LabCam {feed} {flash} />
-      <div class="ctas">
-        <button type="button" class="cta primary" onclick={watchLive}>
-          ▸ WATCH LIVE
-        </button>
-        {#if auth.current.status === "AUTHENTICATED"}
-          <a class="cta" draggable="false" href={`${base}/editor`}>EDITOR ▸</a>
-        {:else if auth.current.status === "GUEST"}
-          <a class="cta" draggable="false" href={`${base}/create-account`}>CREATE ACCOUNT</a>
-        {/if}
-      </div>
-    </div>
-
-    <div class="side">
-      <DemoMonitor />
-      <LabStatus {feed} {flash} />
-    </div>
-  </div>
-
-  <HowItWorks />
+  <ol class="steps">
+    {#each steps as step (step.n)}
+      <li class="step">
+        <h2>{step.title}</h2>
+        <Monitor label={step.screen} live={step.kind === "video"}>
+          <MediaSlot
+            src={step.src}
+            kind={step.kind}
+            alt={step.alt}
+            placeholder={step.placeholder}
+          />
+        </Monitor>
+      </li>
+    {/each}
+  </ol>
 </div>
 
 <style>
@@ -93,17 +92,30 @@
     transform: scale(1.08);
   }
 
+  /* The page fades in once when it opens. */
   .home {
-    max-width: 72rem;
+    max-width: 60rem;
     margin: 0 auto;
+    animation: fade-in 0.6s ease-out;
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Fills the first screen, so the steps start below the fold. */
+  .hero {
+    min-height: 70vh;
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    justify-content: center;
   }
 
   .hero h1 {
     margin: 0;
-    font-size: clamp(1.6rem, 4vw, 2.75rem);
+    font-size: clamp(1.8rem, 5vw, 3.25rem);
     line-height: 1.15;
     color: var(--text);
   }
@@ -111,77 +123,33 @@
   .hero em {
     font-style: normal;
     color: var(--neon);
-    text-shadow: 0 0 16px #ff3c3c66;
   }
 
   .hero p {
-    margin: 0.75rem 0 0;
+    margin: 1rem 0 0;
     color: var(--dim);
+    font-size: 1.1rem;
     letter-spacing: 0.04em;
   }
 
-  .wall {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 1.25rem;
-    align-items: start;
-    scroll-margin-top: 1rem;
-  }
-
-  .main,
-  .side {
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 6rem;
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
-    min-width: 0;
+    gap: 8rem;
   }
 
-  .ctas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
+  .step h2 {
+    margin: 0 0 1.25rem;
+    color: var(--text);
+    font-size: clamp(1.4rem, 3vw, 2rem);
   }
 
-  /* Same feel as the original buttons in app.css: a light block with a hard
-     black shadow, no hover change, and pressing pushes it into the page
-     (right and down onto its shadow). Colours come from the shell layout. */
-  .cta {
-    --fill: var(--btn-fill);
-    display: inline-block;
-    padding: 10px 1.25rem;
-    border: 2px solid var(--btn-edge);
-    border-radius: 2px;
-    background: var(--fill);
-    box-shadow: 4px 4px 0 var(--btn-shadow);
-    color: var(--btn-ink);
-    font: inherit;
-    font-size: 16px;
-    letter-spacing: inherit;
-    text-decoration: none;
-    cursor: pointer;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-user-drag: none;
-  }
-
-  .cta:focus-visible {
-    outline: 2px dashed var(--text);
-    outline-offset: 4px;
-  }
-
-  .cta:active {
-    transform: translate(4px, 4px);
-    box-shadow: 0 0 0 var(--btn-shadow);
-  }
-
-  .cta.primary {
-    --fill: var(--neon);
-  }
-
-  @media (max-width: 900px) {
-    .wall {
-      grid-template-columns: 1fr;
+  @media (prefers-reduced-motion: reduce) {
+    .home {
+      animation: none;
     }
   }
-
 </style>

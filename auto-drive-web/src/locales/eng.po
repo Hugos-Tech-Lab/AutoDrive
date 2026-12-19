@@ -719,9 +719,8 @@ msgstr "Hi World"
 #~ msgid "CONCEPT VIDEO"
 #~ msgstr "CONCEPT VIDEO"
 
-#: src/lib/components/Game/Home/DemoMonitor.svelte
-msgid "COMING SOON"
-msgstr "COMING SOON"
+#~ msgid "COMING SOON"
+#~ msgstr "COMING SOON"
 
 #~ msgid "Write the best script. Drive the lab."
 #~ msgstr "Write the best script. Drive the lab."
@@ -755,101 +754,75 @@ msgstr "THINK YOU CAN CODE? <0>PROVE IT.</0>"
 #~ msgid "PLAY ▸"
 #~ msgstr "PLAY ▸"
 
-#: src/routes/[locale]/hello/+page.svelte
-msgid "CREATE ACCOUNT"
-msgstr "CREATE ACCOUNT"
+#~ msgid "CREATE ACCOUNT"
+#~ msgstr "CREATE ACCOUNT"
 
-#: src/routes/[locale]/hello/+page.svelte
-msgid "▸ WATCH LIVE"
-msgstr "▸ WATCH LIVE"
+#~ msgid "▸ WATCH LIVE"
+#~ msgstr "▸ WATCH LIVE"
 
-#: src/lib/components/Game/Home/DemoMonitor.svelte
-msgid "DEMO"
-msgstr "DEMO"
+#~ msgid "DEMO"
+#~ msgstr "DEMO"
 
-#: src/lib/components/Game/Home/LabCam.svelte
-msgid "Overhead camera view of the lab, with the track marked out on the floor"
-msgstr "Overhead camera view of the lab, with the track marked out on the floor"
+#~ msgid "Overhead camera view of the lab, with the track marked out on the floor"
+#~ msgstr "Overhead camera view of the lab, with the track marked out on the floor"
 
-#: src/lib/components/Game/Home/LabCam.svelte
-#: src/lib/components/Game/Home/LabStatus.svelte
 #: src/routes/[locale]/hello/+layout.svelte
 msgid "SIGNAL LOST"
 msgstr "SIGNAL LOST"
 
-#: src/lib/components/Game/Home/LabCam.svelte
-msgid "Live lab feed unavailable"
-msgstr "Live lab feed unavailable"
+#~ msgid "Live lab feed unavailable"
+#~ msgstr "Live lab feed unavailable"
 
-#. 0: run.elapsedSeconds.toFixed(0)
-#: src/lib/components/Game/Home/LabCam.svelte
-msgid "{0}s"
-msgstr "{0}s"
+#~ msgid "{0}s"
+#~ msgstr "{0}s"
 
-#: src/lib/components/Game/Home/LabCam.svelte
-msgid "NOW DRIVING"
-msgstr "NOW DRIVING"
+#~ msgid "NOW DRIVING"
+#~ msgstr "NOW DRIVING"
 
-#: src/lib/components/Game/Home/LabCam.svelte
-msgid "Tuning in…"
-msgstr "Tuning in…"
+#~ msgid "Tuning in…"
+#~ msgstr "Tuning in…"
 
-#: src/lib/components/Game/Home/LabCam.svelte
-msgid "LAB IDLE:"
-msgstr "LAB IDLE:"
+#~ msgid "LAB IDLE:"
+#~ msgstr "LAB IDLE:"
 
-#: src/lib/components/Game/Home/LabCam.svelte
-msgid "be the next driver"
-msgstr "be the next driver"
+#~ msgid "be the next driver"
+#~ msgstr "be the next driver"
 
-#: src/lib/components/Game/Home/LabStatus.svelte
-msgid "CARS ONLINE"
-msgstr "CARS ONLINE"
+#~ msgid "CARS ONLINE"
+#~ msgstr "CARS ONLINE"
 
-#: src/lib/components/Game/Home/LabStatus.svelte
-msgid "DRIVING"
-msgstr "DRIVING"
+#~ msgid "DRIVING"
+#~ msgstr "DRIVING"
 
-#: src/lib/components/Game/Home/LabStatus.svelte
-msgid "IN THE QUEUE"
-msgstr "IN THE QUEUE"
+#~ msgid "IN THE QUEUE"
+#~ msgstr "IN THE QUEUE"
 
-#. 0: feed.bestRecent.seconds.toFixed(2)
-#: src/lib/components/Game/Home/LabStatus.svelte
-msgid "{0}s <0/>"
-msgstr "{0}s <0/>"
+#~ msgid "{0}s <0/>"
+#~ msgstr "{0}s <0/>"
 
-#: src/lib/components/Game/Home/LabStatus.svelte
-msgid "BEST RECENT"
-msgstr "BEST RECENT"
+#~ msgid "BEST RECENT"
+#~ msgstr "BEST RECENT"
 
-#: src/lib/components/Game/Home/HowItWorks.svelte
-msgid "WRITE"
-msgstr "WRITE"
+#~ msgid "WRITE"
+#~ msgstr "WRITE"
 
-#: src/lib/components/Game/Home/HowItWorks.svelte
-msgid "Code a driving script in the browser editor, using the AutoDrive SDK."
-msgstr "Code a driving script in the browser editor, using the AutoDrive SDK."
+#~ msgid "Code a driving script in the browser editor, using the AutoDrive SDK."
+#~ msgstr "Code a driving script in the browser editor, using the AutoDrive SDK."
 
-#: src/lib/components/Game/Home/HowItWorks.svelte
-msgid "QUEUE"
-msgstr "QUEUE"
+#~ msgid "QUEUE"
+#~ msgstr "QUEUE"
 
-#: src/lib/components/Game/Home/HowItWorks.svelte
-msgid "Your script is sent to a real car in the lab and runs on its onboard chips."
-msgstr "Your script is sent to a real car in the lab and runs on its onboard chips."
+#~ msgid "Your script is sent to a real car in the lab and runs on its onboard chips."
+#~ msgstr "Your script is sent to a real car in the lab and runs on its onboard chips."
 
-#: src/lib/components/Game/Home/HowItWorks.svelte
-msgid "RACE"
-msgstr "RACE"
+#~ msgid "RACE"
+#~ msgstr "RACE"
 
-#: src/lib/components/Game/Home/HowItWorks.svelte
-msgid "The clock runs until the car finishes. Fastest time takes the leaderboard."
-msgstr "The clock runs until the car finishes. Fastest time takes the leaderboard."
+#~ msgid "The clock runs until the car finishes. Fastest time takes the leaderboard."
+#~ msgstr "The clock runs until the car finishes. Fastest time takes the leaderboard."
 
-#: src/lib/components/Game/Home/HowItWorks.svelte
-msgid "HOW IT WORKS"
-msgstr "HOW IT WORKS"
+#~ msgid "HOW IT WORKS"
+#~ msgstr "HOW IT WORKS"
 
 #: src/lib/components/Game/Home/Monitor.svelte
 msgid "<0/> LIVE"
@@ -960,9 +933,8 @@ msgstr "New here? <0>Create an account</0>"
 #~ msgid "Control a car in our lab with code."
 #~ msgstr "Control a car in our lab with code."
 
-#: src/routes/[locale]/hello/+page.svelte
-msgid "Write scripts to control tiny vehicles in our lab."
-msgstr "Write scripts to control tiny vehicles in our lab."
+#~ msgid "Write scripts to control tiny vehicles in our lab."
+#~ msgstr "Write scripts to control tiny vehicles in our lab."
 
 #: src/routes/[locale]/hello/+layout.svelte
 msgid "AutoDrive"
@@ -1020,6 +992,65 @@ msgstr "Account"
 msgid "GUEST"
 msgstr "GUEST"
 
+#~ msgid "EDITOR ▸"
+#~ msgstr "EDITOR ▸"
+
 #: src/routes/[locale]/hello/+page.svelte
-msgid "EDITOR ▸"
-msgstr "EDITOR ▸"
+msgid "Write scripts to control vehicles remotely in our lab."
+msgstr "Write scripts to control vehicles remotely in our lab."
+
+#: src/routes/[locale]/hello/+page.svelte
+msgid "Write your script"
+msgstr "Write your script"
+
+#~ msgid "Code the driving logic in the browser editor. Sensors in, motor speeds out."
+#~ msgstr "Code the driving logic in the browser editor. Sensors in, motor speeds out."
+
+#: src/routes/[locale]/hello/+page.svelte
+msgid "Someone writing a driving script in the AutoDrive editor"
+msgstr "Someone writing a driving script in the AutoDrive editor"
+
+#: src/routes/[locale]/hello/+page.svelte
+msgid "Screen recording: typing a short driving script in the editor, with code completion popping up."
+msgstr "Screen recording: typing a short driving script in the editor, with code completion popping up."
+
+#: src/routes/[locale]/hello/+page.svelte
+msgid "Press deploy"
+msgstr "Press deploy"
+
+#~ msgid "One click sends your script to a real car waiting in the lab."
+#~ msgstr "One click sends your script to a real car waiting in the lab."
+
+#: src/routes/[locale]/hello/+page.svelte
+msgid "The deploy button being pressed"
+msgstr "The deploy button being pressed"
+
+#: src/routes/[locale]/hello/+page.svelte
+msgid "Close-up: the cursor pressing DEPLOY, then the run appearing in the queue."
+msgstr "Close-up: the cursor pressing DEPLOY, then the run appearing in the queue."
+
+#: src/routes/[locale]/hello/+page.svelte
+msgid "Watch it drive"
+msgstr "Watch it drive"
+
+#~ msgid "Your code takes the wheel. Fastest time around the track wins."
+#~ msgstr "Your code takes the wheel. Fastest time around the track wins."
+
+#: src/routes/[locale]/hello/+page.svelte
+msgid "The car driving itself around the lab track"
+msgstr "The car driving itself around the lab track"
+
+#: src/routes/[locale]/hello/+page.svelte
+msgid "Overhead camera: the car driving around the lab track, ideally with the lap timer running."
+msgstr "Overhead camera: the car driving around the lab track, ideally with the lap timer running."
+
+#~ msgid "SCROLL ▾"
+#~ msgstr "SCROLL ▾"
+
+#~ msgid "STEP {0} / 03"
+#~ msgstr "STEP {0} / 03"
+
+#. 0: kind === "video" ? "VIDEO" \\: "GIF"
+#: src/lib/components/Game/Home/MediaSlot.svelte
+msgid "{0} PLACEHOLDER"
+msgstr "{0} PLACEHOLDER"

@@ -14,6 +14,7 @@
     localTickOffset: number;
     onRetryVehicles: () => void;
     onRunError?: (message: string) => void;
+    onCancelError?: (message: string) => void;
   }
 
   let {
@@ -25,9 +26,11 @@
     localTickOffset,
     onRetryVehicles,
     onRunError,
+    onCancelError,
   }: Props = $props();
 
   let pendingRuns = $state<Record<string, boolean>>({});
+  let cancelingRuns = $state<Record<string, boolean>>({});
   let inspectingRuns = $state<Record<string, boolean>>({});
 
   function displayTime(
@@ -67,6 +70,33 @@
       onRunError?.("Network error starting script");
     } finally {
       delete pendingRuns[key];
+    }
+  }
+
+  async function cancel(run_uuid: string | undefined) {
+    if (!run_uuid) return;
+    console.log("Canceling", run_uuid);
+    cancelingRuns[run_uuid] = true;
+
+    try {
+      const response = await fetch(`${endpointRoot()}/autoscript/cancel`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ run_uuid }),
+      });
+
+      if (!response.ok) {
+        const msg = response.statusText || "Failed to cancel queued run";
+        console.error("Failed to cancel run:", msg);
+        onCancelError?.(msg);
+      }
+    } catch (error) {
+      console.error("Error executing cancel request:", error);
+      onCancelError?.("Network error canceling script");
+    } finally {
+      delete cancelingRuns[run_uuid];
     }
   }
 
@@ -166,7 +196,7 @@
                 </div>
               </td>
               <td class="py-3 px-4">
-                <div class="flex items-center justify-center">
+                <div class="flex items-center justify-center gap-2">
                   <button
                     type="button"
                     disabled={!entry.run_uuid || inspectingRuns[entry.run_uuid]}
@@ -176,6 +206,16 @@
                     {entry.run_uuid && inspectingRuns[entry.run_uuid]
                       ? "Inspecting..."
                       : "Inspect"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!entry.run_uuid || cancelingRuns[entry.run_uuid]}
+                    class="px-3 py-1.5 text-xs font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-300 transition rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                    onclick={() => cancel(entry.run_uuid)}
+                  >
+                    {entry.run_uuid && cancelingRuns[entry.run_uuid]
+                      ? "Canceling..."
+                      : "Cancel"}
                   </button>
                 </div>
               </td>

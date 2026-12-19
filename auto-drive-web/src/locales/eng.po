@@ -221,6 +221,7 @@ msgid "Time Trials"
 msgstr "Time Trials"
 
 #: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
 #: src/lib/components/LiveTimeTrials.svelte
 msgid "Cancel"
 msgstr "Cancel"
@@ -750,3 +751,15 @@ msgstr "Hi World"
 
 #~ msgid "Experiment"
 #~ msgstr "Experiment"
+
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
+msgid "Failed to cancel queued run"
+msgstr "Failed to cancel queued run"
+
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
+msgid "Network error canceling script"
+msgstr "Network error canceling script"
+
+#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
+msgid "Canceling..."
+msgstr "Canceling..."

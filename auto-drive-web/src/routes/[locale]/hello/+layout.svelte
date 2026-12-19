@@ -3,6 +3,7 @@
   import { page } from "$app/state";
   import { afterNavigate } from "$app/navigation";
   import { createAuthState, provideAuth } from "$lib/auth.svelte";
+  import { createVehicleList } from "$lib/live/vehicles.svelte";
 
   let { children } = $props();
 
@@ -23,16 +24,28 @@
 
   const path = $derived(page.url.pathname.replace(/\/$/, ""));
 
-  // The menu item for the current page; null on pages outside the menu
-  // (sign in, create account, account), so nothing is highlighted there.
-  const activeSlug = $derived(
-    items.find((i) => path === hrefFor(i.slug))?.slug ?? null,
-  );
+  // A top-level item is current on its own page and on any page below it
+  // (VEHICLES stays highlighted on /vehicles/<plate>). Pages outside the
+  // menu (sign in, account...) highlight nothing.
+  const isCurrent = (slug: string) => {
+    const href = hrefFor(slug);
+    return slug ? path === href || path.startsWith(`${href}/`) : path === href;
+  };
 
-  // The item being pressed stays pressed in (but keeps its normal colour)
-  // from pointer-down until the new page has loaded; the current page stays
-  // down and highlighted until then too. Without this, :active ends on
-  // release and the button pops up for a moment before .active takes over.
+  const vehicleHref = (plate: string) =>
+    `${hrefFor("vehicles")}/${encodeURIComponent(plate)}`;
+
+  // VEHICLES expands into one button per connected car while you're in it.
+  const vehiclesOpen = $derived(isCurrent("vehicles"));
+  const vehicles = createVehicleList();
+  $effect(() => {
+    if (vehiclesOpen) return vehicles.watch();
+  });
+
+  // The button being pressed (by href) stays pressed in, keeping its normal
+  // colour, from pointer-down until the new page has loaded; the current
+  // page stays down and highlighted until then too. Without this, :active
+  // ends on release and the button pops up for a moment before .active.
   let pressed = $state<string | null>(null);
   afterNavigate(() => (pressed = null));
 
@@ -62,28 +75,68 @@
     </span>
   </header>
 
+  {#snippet menuButton(
+    href: string,
+    label: string,
+    current: boolean,
+    variant: "" | "play" | "sub" = "",
+  )}
+    <a
+      {href}
+      class:active={current}
+      class:pressed={pressed === href}
+      class:play={variant === "play"}
+      class:sub={variant === "sub"}
+      draggable="false"
+      aria-current={current && path === href ? "page" : undefined}
+      onpointerdown={(e) => {
+        if (e.button === 0) pressed = href;
+      }}
+      onpointerleave={(e) => {
+        // Dragged off while still held: the click is cancelled.
+        if (e.buttons !== 0) pressed = null;
+      }}
+      onpointercancel={() => (pressed = null)}
+    >
+      {label}
+    </a>
+  {/snippet}
+
   <nav class="menu">
     <ul>
       {#each items as item (item.slug)}
         <li>
-          <a
-            href={hrefFor(item.slug)}
-            class:active={activeSlug === item.slug}
-            class:pressed={pressed === item.slug}
-            class:play={item.slug === "play"}
-            draggable="false"
-            aria-current={activeSlug === item.slug ? "page" : undefined}
-            onpointerdown={(e) => {
-              if (e.button === 0) pressed = item.slug;
-            }}
-            onpointerleave={(e) => {
-              // Dragged off while still held: the click is cancelled.
-              if (e.buttons !== 0) pressed = null;
-            }}
-            onpointercancel={() => (pressed = null)}
-          >
-            {item.label}
-          </a>
+          {@render menuButton(
+            hrefFor(item.slug),
+            item.label,
+            isCurrent(item.slug),
+            item.slug === "play" ? "play" : "",
+          )}
+
+          {#if item.slug === "vehicles" && vehiclesOpen}
+            <ul class="submenu" aria-label="Vehicles">
+              {#each vehicles.plates as plate (plate)}
+                <li>
+                  {@render menuButton(
+                    vehicleHref(plate),
+                    plate,
+                    path === vehicleHref(plate),
+                    "sub",
+                  )}
+                </li>
+              {:else}
+                <li class="note">
+                  {#if vehicles.status === "error"}
+                    SIGNAL LOST
+                  {:else if vehicles.status === "ready"}
+                    NO CARS ONLINE
+                  {:else}
+                    SCANNING…
+                  {/if}
+                </li>
+              {/each}
+            </ul>
+          {/if}
         </li>
       {/each}
     </ul>
@@ -281,6 +334,24 @@
     --fill: var(--neon);
   }
 
+  /* Vehicle buttons under VEHICLES: indented, smaller, same press feel.
+     They come after VEHICLES in the page, so they sit in front of it. */
+  .menu ul.submenu {
+    margin: -2px 0 0 1.25rem;
+  }
+
+  .menu a.sub {
+    padding: 6px 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  .note {
+    margin-top: 4px;
+    padding: 6px 0.75rem;
+    color: var(--text);
+    font-size: 0.8rem;
+  }
+
   .stage {
     grid-area: stage;
     overflow: auto;
@@ -321,6 +392,16 @@
 
     .menu a {
       white-space: nowrap;
+    }
+
+    /* Vehicle buttons continue the row to the right of VEHICLES. */
+    .menu li {
+      display: flex;
+      align-items: flex-start;
+    }
+
+    .menu ul.submenu {
+      margin: 0 0 0 0.75rem;
     }
   }
 </style>

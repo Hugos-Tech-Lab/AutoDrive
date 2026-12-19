@@ -473,6 +473,7 @@ msgstr "Don't have an account? <0>Create one</0>"
 
 #: src/lib/components/Dashboard/Dashboard.svelte
 #: src/lib/components/Dashboard/Dashboard.svelte
+#: src/routes/[locale]/hello/+layout.svelte
 msgid "Vehicles"
 msgstr "Vehicles"
 
@@ -774,6 +775,7 @@ msgstr "Overhead camera view of the lab, with the track marked out on the floor"
 
 #: src/lib/components/Game/Home/LabCam.svelte
 #: src/lib/components/Game/Home/LabStatus.svelte
+#: src/routes/[locale]/hello/+layout.svelte
 msgid "SIGNAL LOST"
 msgstr "SIGNAL LOST"
 
@@ -967,3 +969,28 @@ msgstr "Write scripts to control tiny vehicles in our lab."
 #: src/routes/[locale]/hello/+layout.svelte
 msgid "AutoDrive"
 msgstr "AutoDrive"
+
+#: src/routes/[locale]/hello/+layout.svelte
+msgid "NO CARS ONLINE"
+msgstr "NO CARS ONLINE"
+
+#: src/routes/[locale]/hello/+layout.svelte
+msgid "SCANNING…"
+msgstr "SCANNING…"
+
+#. 0: plate
+#: src/routes/[locale]/hello/vehicles/[plate]/+page.svelte
+msgid "{0} · AutoDrive"
+msgstr "{0} · AutoDrive"
+
+#: src/routes/[locale]/hello/vehicles/+page.svelte
+msgid "Vehicles · AutoDrive"
+msgstr "Vehicles · AutoDrive"
+
+#: src/routes/[locale]/hello/vehicles/+page.svelte
+msgid "VEHICLES"
+msgstr "VEHICLES"
+
+#: src/routes/[locale]/hello/vehicles/+page.svelte
+msgid "Pick a car from the menu"
+msgstr "Pick a car from the menu"

@@ -1,0 +1,326 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { page } from "$app/state";
+  import { afterNavigate } from "$app/navigation";
+  import { createAuthState, provideAuth } from "$lib/auth.svelte";
+
+  let { children } = $props();
+
+  const auth = createAuthState();
+  provideAuth(auth);
+  onMount(() => auth.destroy);
+
+  const items = [
+    { slug: "", label: "HOME" },
+    { slug: "vehicles", label: "VEHICLES" },
+    { slug: "arenas", label: "ARENAS" },
+    { slug: "leaderboard", label: "LEADERBOARD" },
+    { slug: "play", label: "PLAY" },
+  ];
+
+  const base = $derived(`/${page.params.locale}/hello`);
+  const hrefFor = (slug: string) => (slug ? `${base}/${slug}` : base);
+
+  const path = $derived(page.url.pathname.replace(/\/$/, ""));
+
+  // The menu item for the current page; null on pages outside the menu
+  // (sign in, create account, account), so nothing is highlighted there.
+  const activeSlug = $derived(
+    items.find((i) => path === hrefFor(i.slug))?.slug ?? null,
+  );
+
+  // The item being pressed stays pressed in (but keeps its normal colour)
+  // from pointer-down until the new page has loaded; the current page stays
+  // down and highlighted until then too. Without this, :active ends on
+  // release and the button pops up for a moment before .active takes over.
+  let pressed = $state<string | null>(null);
+  afterNavigate(() => (pressed = null));
+
+  const player = $derived(
+    auth.current.status === "AUTHENTICATED"
+      ? (auth.current.username || "PLAYER").toUpperCase()
+      : auth.current.status === "GUEST"
+        ? "GUEST"
+        : null,
+  );
+</script>
+
+<div class="shell">
+  <header class="topbar">
+    <a class="title" href={hrefFor("")}>AutoDrive</a>
+    <span class="player">
+      {#if auth.current.status === "LOADING"}
+        <span class="blink">...</span>
+      {:else if auth.current.status === "AUTHENTICATED"}
+        {#if auth.current.role === "lab_worker"}
+          <span class="badge" title="Lab worker">LAB</span>
+        {/if}
+        <a href={hrefFor("account")}>{player}</a>
+      {:else}
+        <a href={hrefFor("sign-in")}>SIGN IN</a>
+      {/if}
+    </span>
+  </header>
+
+  <nav class="menu">
+    <ul>
+      {#each items as item (item.slug)}
+        <li>
+          <a
+            href={hrefFor(item.slug)}
+            class:active={activeSlug === item.slug}
+            class:pressed={pressed === item.slug}
+            class:play={item.slug === "play"}
+            draggable="false"
+            aria-current={activeSlug === item.slug ? "page" : undefined}
+            onpointerdown={(e) => {
+              if (e.button === 0) pressed = item.slug;
+            }}
+            onpointerleave={(e) => {
+              // Dragged off while still held: the click is cancelled.
+              if (e.buttons !== 0) pressed = null;
+            }}
+            onpointercancel={() => (pressed = null)}
+          >
+            {item.label}
+          </a>
+        </li>
+      {/each}
+    </ul>
+  </nav>
+
+  <main class="stage">
+    {@render children()}
+  </main>
+</div>
+
+<style>
+  .shell {
+    --bg: #07080d;
+    --panel: #0e1119;
+    --line: #1f2636;
+    --text: #d8e1f0;
+    --dim: #5c6780;
+    --neon: #ff3c3c;
+    --accent: #ff3c8e;
+
+    /* Buttons: light block, dark text, hard black shadow (app.css style). */
+    --btn-fill: #e6edf7;
+    --btn-ink: #08060d;
+    --btn-edge: #000;
+    --btn-shadow: #000;
+
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 15rem 1fr;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "top top"
+      "menu stage";
+    background: radial-gradient(ellipse at 70% 40%, #12203a 0%, transparent 60%),
+      repeating-linear-gradient(0deg, transparent 0 3px, #ffffff05 3px 4px),
+      var(--bg);
+    color: var(--text);
+    letter-spacing: 0.08em;
+  }
+
+  .topbar {
+    grid-area: top;
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 2rem;
+    border-bottom: 2px solid #000;
+    font-size: 1.5rem;
+  }
+
+  .title {
+    text-decoration: none;
+    color: var(--neon);
+    /* Hard black outline drawn behind the letters (no blur, so no glow). */
+    text-shadow:
+      -2px -2px 0 #000,
+      0 -2px 0 #000,
+      2px -2px 0 #000,
+      2px 0 0 #000,
+      2px 2px 0 #000,
+      0 2px 0 #000,
+      -2px 2px 0 #000,
+      -2px 0 0 #000;
+  }
+
+  .player {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text);
+  }
+
+  .player a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .player a:hover,
+  .player a:focus-visible {
+    color: var(--neon);
+    outline: none;
+  }
+
+  .badge {
+    padding: 0.1rem 0.4rem;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 0.75rem;
+  }
+
+  .blink {
+    animation: blink 1s steps(2, start) infinite;
+  }
+
+  .menu {
+    grid-area: menu;
+    position: relative;
+    padding: 2rem 1.5rem;
+    border-right: 2px solid #000;
+  }
+
+  /* Grey metal control panels (top bar and side menu): flat grey, bevelled
+     edges, and a screw in each corner. */
+  .topbar,
+  .menu {
+    background: #3a3f48;
+    box-shadow:
+      inset 1px 1px 0 #ffffff26,
+      inset -1px -1px 0 #00000066;
+  }
+
+  .topbar::before,
+  .topbar::after,
+  .menu::before,
+  .menu::after {
+    content: "";
+    position: absolute;
+    left: 0.6rem;
+    right: 0.6rem;
+    height: 8px;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 4px 4px, #9aa1ab 0 2px, #1c1f24 2.5px 3.5px, transparent 4px) left / 8px 8px no-repeat,
+      radial-gradient(circle at 4px 4px, #9aa1ab 0 2px, #1c1f24 2.5px 3.5px, transparent 4px) right / 8px 8px no-repeat;
+  }
+
+  .topbar::before,
+  .menu::before {
+    top: 0.6rem;
+  }
+
+  .topbar::after,
+  .menu::after {
+    bottom: 0.6rem;
+  }
+
+  .menu ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* A stack of raised blocks that touch (shared 2px borders). Like the
+     original app.css buttons: no hover change, pressing pushes the block
+     right and down onto its shadow, and the current page stays pressed in.
+     All items are positioned with z-index auto, so they paint in order:
+     each sits in front of the one above, and a pressed item slides under
+     the next one instead of covering it. */
+  .menu li + li {
+    margin-top: -2px;
+  }
+
+  .menu a {
+    --fill: var(--btn-fill);
+    display: flex;
+    align-items: center;
+    padding: 10px 0.75rem;
+    position: relative;
+    border: 2px solid var(--btn-edge);
+    border-radius: 2px;
+    background: var(--fill);
+    box-shadow: 4px 4px 0 var(--btn-shadow);
+    color: var(--btn-ink);
+    text-decoration: none;
+    font-size: 1.1rem;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+  }
+
+  .menu a.play {
+    --fill: var(--accent);
+  }
+
+  .menu a:focus-visible {
+    outline: 2px dashed var(--text);
+    outline-offset: 4px;
+  }
+
+  /* Pushed in: the current page (.active) and the item being pressed
+     (.pressed, set by the script on pointer-down). Not :active, so dragging
+     off a held button pops it back up. Only .active changes colour. */
+  .menu a.pressed,
+  .menu a.active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 var(--btn-shadow);
+  }
+
+  .menu a.active {
+    --fill: var(--neon);
+  }
+
+  .stage {
+    grid-area: stage;
+    overflow: auto;
+    padding: 2rem;
+  }
+
+  @keyframes blink {
+    to {
+      visibility: hidden;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .shell {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto 1fr;
+      grid-template-areas:
+        "top"
+        "menu"
+        "stage";
+    }
+
+    .menu {
+      padding: 1rem 1.25rem 1.25rem;
+      border-right: none;
+      border-bottom: 2px solid #000;
+      overflow-x: auto;
+    }
+
+    .menu ul {
+      flex-direction: row;
+    }
+
+    .menu li + li {
+      margin-top: 0;
+      margin-left: -2px;
+    }
+
+    .menu a {
+      white-space: nowrap;
+    }
+  }
+</style>

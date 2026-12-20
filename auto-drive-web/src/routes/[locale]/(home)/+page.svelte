@@ -13,6 +13,7 @@
       title: "Write your script",
       kind: "video",
       src: "/home/01-write-code.webm",
+      cursor: "vertical-text",
       alt: "Someone writing a driving script in the AutoDrive editor",
       placeholder:
         "Screen recording: typing a short driving script in the editor, with code completion popping up.",
@@ -22,6 +23,7 @@
       title: "Deploy and watch",
       kind: "video",
       src: "/home/02-deploy-and-watch.webm",
+      cursor: "crosshair",
       alt: "The script being deployed and the car driving it in the lab",
       placeholder:
         "Pressing DEPLOY, then the car driving the script in the lab.",
@@ -51,14 +53,16 @@
     {#each steps as step (step.n)}
       <li class="step">
         <h2>{step.title}</h2>
-        <Monitor>
-          <MediaSlot
-            src={step.src}
-            kind={step.kind}
-            alt={step.alt}
-            placeholder={step.placeholder}
-          />
-        </Monitor>
+        <div style:cursor={step.cursor}>
+          <Monitor>
+            <MediaSlot
+              src={step.src}
+              kind={step.kind}
+              alt={step.alt}
+              placeholder={step.placeholder}
+            />
+          </Monitor>
+        </div>
       </li>
     {/each}
   </ol>

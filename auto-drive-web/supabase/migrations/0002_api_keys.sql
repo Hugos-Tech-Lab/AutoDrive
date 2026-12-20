@@ -6,7 +6,8 @@
 -- again. To get a new one, revoke the old key first.
 --
 -- The upload service checks a key with `public.verify_api_key(key)` using the
--- service role; it returns the owner's user id, or null for an unknown key.
+-- service role; it returns one row with the owner's user id and username, or
+-- no rows for an unknown key.
 --
 -- Safe to run more than once.
 
@@ -92,25 +93,29 @@ grant execute on function public.create_api_key() to authenticated;
 
 -- Checking a key (for the upload service) ---------------------------------------
 
--- Returns the key owner's user id and marks the key as used, or null when the
--- key is unknown (or was revoked).
-create or replace function public.verify_api_key(key text)
-returns uuid
-language plpgsql
+-- Marks the key as used and returns one row with its owner's user id and
+-- username, or no rows when the key is unknown (or was revoked). The username
+-- is null if the owner has no profile.
+--
+-- Earlier versions returned only the user id, and a function's return type
+-- cannot be changed in place.
+drop function if exists public.verify_api_key(text);
+create function public.verify_api_key(key text)
+returns table (user_id uuid, username text)
+language sql
 volatile
 security definer
 set search_path = ''
 as $$
-declare
-  owner uuid;
-begin
-  update public.api_keys
-  set last_used_at = now()
-  where key_hash = sha256(convert_to(coalesce(key, ''), 'UTF8'))
-  returning user_id into owner;
-
-  return owner;
-end;
+  with used as (
+    update public.api_keys k
+    set last_used_at = now()
+    where k.key_hash = sha256(convert_to(coalesce(key, ''), 'UTF8'))
+    returning k.user_id
+  )
+  select used.user_id, p.username
+  from used
+  left join public.profiles p on p.id = used.user_id;
 $$;
 
 revoke execute on function public.verify_api_key(text) from public, anon, authenticated;

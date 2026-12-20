@@ -32,6 +32,13 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now()
 );
 
+-- If `profiles` already existed (from a Supabase starter template, for
+-- example), `create table if not exists` left it as it was. Add the columns it
+-- lacks; the usernames and their rules are repaired after the backfill below.
+alter table public.profiles add column if not exists username text;
+alter table public.profiles add column if not exists role public.app_role not null default 'player';
+alter table public.profiles add column if not exists created_at timestamptz not null default now();
+
 -- Usernames are unique regardless of case ("Hugo" and "hugo" clash).
 create unique index if not exists profiles_username_lower_key
   on public.profiles (lower(username));
@@ -103,6 +110,44 @@ begin
     insert into public.profiles (id, username)
     values (u.id, public.make_username(u.display_name, u.id));
   end loop;
+end
+$$;
+
+-- Repair profiles from an older `profiles` table: give a username to those
+-- without one, and replace any that break the username rules, from the
+-- signup display name where possible. One at a time, like the backfill.
+do $$
+declare
+  u record;
+begin
+  for u in
+    select p.id, au.raw_user_meta_data ->> 'display_name' as display_name
+    from public.profiles p
+    join auth.users au on au.id = p.id
+    where p.username is null
+       or p.username !~ '^[A-Za-z0-9_]{3,20}$'
+    order by au.created_at
+  loop
+    update public.profiles
+    set username = public.make_username(u.display_name, u.id)
+    where id = u.id;
+  end loop;
+end
+$$;
+
+-- Then enforce the rules the table definition above would have set.
+alter table public.profiles alter column username set not null;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.profiles'::regclass
+      and conname = 'profiles_username_check'
+  ) then
+    alter table public.profiles
+      add constraint profiles_username_check check (username ~ '^[A-Za-z0-9_]{3,20}$');
+  end if;
 end
 $$;
 

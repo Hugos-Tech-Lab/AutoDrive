@@ -11,14 +11,15 @@ use crate::{
         },
         vehicle::overview::vehicle_overview,
     },
+    supabase::Supabase,
 };
 pub mod auto_script;
 pub mod vehicle;
 
-pub async fn http_server(edge: EdgeClient) {
+pub async fn http_server(edge: EdgeClient, supabase: Supabase) {
     let server = tokio::spawn(async move {
         let auto_script_cancel = auto_script_cancel(edge.clone());
-        let auto_script_enqueue = auto_script_enqueue(edge.clone());
+        let auto_script_enqueue = auto_script_enqueue(edge.clone(), supabase.clone());
         let auto_script_logs = auto_script_logs(edge.clone());
         let auto_script_overview = auto_script_overview(edge.clone());
         let auto_script_run = auto_script_run(edge.clone());

@@ -12,7 +12,7 @@
     type StatusLed,
   } from "$lib/components/Game/Panel/StatusLeds.svelte";
   import Bug from "$lib/components/Game/Panel/Bug.svelte";
-  import SeriesPicker from "$lib/components/Game/Panel/SeriesPicker.svelte";
+  import SeriesDropdown from "$lib/components/Game/Panel/SeriesDropdown.svelte";
   import { createSeriesState, provideSeries } from "$lib/series.svelte";
 
   let { children } = $props();
@@ -159,7 +159,7 @@
   <header class="topbar">
     <div class="brand">
       <a class="title" href={hrefFor("")}>AutoDrive</a>
-      <SeriesPicker {series} />
+      <SeriesDropdown {series} />
     </div>
     <div class="top-leds">
       <StatusLeds leds={statusLeds} />

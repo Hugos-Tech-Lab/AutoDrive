@@ -715,6 +715,11 @@ msgstr ""
 msgid "An API key allows you to upload scripts to vehicles. Anyone with the key can upload as you, so keep it secret."
 msgstr ""
 
-#: src/lib/components/Game/Panel/SeriesPicker.svelte
+#: src/lib/components/Game/Panel/SeriesDropdown.svelte
 msgid "SERIES"
+msgstr ""
+
+
+#: src/lib/components/Game/Panel/SeriesDropdown.svelte
+msgid "More series to come"
 msgstr ""

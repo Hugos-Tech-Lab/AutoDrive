@@ -3,7 +3,7 @@
   import { getAuth } from "$lib/auth.svelte";
   import Monitor from "$lib/components/Game/Home/Monitor.svelte";
   import MediaSlot from "$lib/components/Game/Home/MediaSlot.svelte";
-  import labPhoto from "../../assets/hugo-in-the-lab.jpg";
+  import labPhoto from "../../../assets/hugo-in-the-lab.jpg";
 
   // The story told as you scroll. Each video lives in static/home/; if a
   // file is missing, its frame shows a placeholder instead.

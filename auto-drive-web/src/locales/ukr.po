@@ -16,7 +16,6 @@ msgid "/**"
 msgstr "/**"
 
 #: src/routes/+error.svelte
-#: src/routes/not-found/+page.svelte
 msgid "Not found"
 msgstr "Не знайдено"
 
@@ -59,15 +58,15 @@ msgstr "Працівник лабораторії"
 msgid "LAB"
 msgstr "LAB"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "AutoDrive: code a real car"
 msgstr "AutoDrive: запрограмуй справжнє авто"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "THINK YOU CAN CODE? <0>PROVE IT.</0>"
 msgstr "ВМІЄШ ПРОГРАМУВАТИ? <0>ДОВЕДИ.</0>"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "CREATE ACCOUNT"
 msgstr "СТВОРИТИ АКАУНТ"
 
@@ -83,99 +82,99 @@ msgstr "ЇДЕ"
 msgid "<0/> LIVE"
 msgstr "<0/> НАЖИВО"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "Account · AutoDrive"
 msgstr "Акаунт · AutoDrive"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "USERNAME"
 msgstr "ІМ'Я КОРИСТУВАЧА"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "EMAIL"
 msgstr "ЕЛ. ПОШТА"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "LAB WORKER"
 msgstr "ПРАЦІВНИК ЛАБОРАТОРІЇ"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "PLAYER"
 msgstr "ГРАВЕЦЬ"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "ROLE"
 msgstr "РОЛЬ"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "PLAYING SINCE"
 msgstr "ГРАЄ З"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "SIGN OUT"
 msgstr "ВИЙТИ"
 
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "Username: 3 to 20 letters, numbers or underscores."
 msgstr "Ім'я користувача: від 3 до 20 літер, цифр або підкреслень."
 
 #. 0: MIN_PASSWORD
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "Password: at least {0} characters."
 msgstr "Пароль: щонайменше {0} символів."
 
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "An account with this email already exists. Sign in instead."
 msgstr "Акаунт із цією поштою вже існує. Увійди натомість."
 
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "Create account · AutoDrive"
 msgstr "Створити акаунт · AutoDrive"
 
 #. 0: email
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "Almost there. We sent a confirmation link to {0}. Open it to start playing."
 msgstr "Майже готово. Ми надіслали посилання для підтвердження на {0}. Відкрий його, щоб почати гру."
 
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "Confirmed? <0>Sign in</0>"
 msgstr "Підтверджено? <0>Увійди</0>"
 
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "USERNAME <0/> <1>Shown on the leaderboard. Letters, numbers, _</1>"
 msgstr "ІМ'Я КОРИСТУВАЧА <0/> <1>Показується в таблиці лідерів. Літери, цифри, _</1>"
 
-#: src/routes/[locale]/create-account/+page.svelte
-#: src/routes/[locale]/sign-in/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/+page.svelte
 msgid "EMAIL <0/>"
 msgstr "ЕЛ. ПОШТА <0/>"
 
 #. 1.0: MIN_PASSWORD
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "PASSWORD <0/> <1>At least {0} characters</1>"
 msgstr "ПАРОЛЬ <0/> <1>Щонайменше {0} символів</1>"
 
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "Already playing? <0>Sign in</0>"
 msgstr "Вже граєш? <0>Увійди</0>"
 
-#: src/routes/[locale]/sign-in/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/+page.svelte
 msgid "Wrong email or password."
 msgstr "Неправильна пошта або пароль."
 
-#: src/routes/[locale]/sign-in/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/+page.svelte
 msgid "Confirm your email first: check your inbox for the link."
 msgstr "Спершу підтвердь пошту: посилання в твоїй скриньці."
 
-#: src/routes/[locale]/sign-in/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/+page.svelte
 msgid "Sign in · AutoDrive"
 msgstr "Вхід · AutoDrive"
 
-#: src/routes/[locale]/sign-in/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/+page.svelte
 msgid "PASSWORD <0/>"
 msgstr "ПАРОЛЬ <0/>"
 
-#: src/routes/[locale]/sign-in/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/+page.svelte
 msgid "New here? <0>Create an account</0>"
 msgstr "Вперше тут? <0>Створи акаунт</0>"
 
@@ -225,19 +224,19 @@ msgstr ""
 msgid "GUEST"
 msgstr "ГІСТЬ"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Write scripts to control vehicles remotely in our lab."
 msgstr "Пиши скрипти, щоб дистанційно керувати авто в нашій лабораторії."
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Write your script"
 msgstr "Напиши свій скрипт"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Someone writing a driving script in the AutoDrive editor"
 msgstr "Хтось пише скрипт керування в редакторі AutoDrive"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Screen recording: typing a short driving script in the editor, with code completion popping up."
 msgstr "Запис екрана: набір короткого скрипту керування в редакторі з підказками автодоповнення."
 
@@ -246,15 +245,15 @@ msgstr "Запис екрана: набір короткого скрипту к
 msgid "{0} PLACEHOLDER"
 msgstr "{0} ЗАГЛУШКА"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Deploy and watch"
 msgstr "Розгорни й дивись"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "The script being deployed and the car driving it in the lab"
 msgstr "Скрипт розгортається, і авто виконує його в лабораторії"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Pressing DEPLOY, then the car driving the script in the lab."
 msgstr "Натискання DEPLOY, а потім авто виконує скрипт у лабораторії."
 
@@ -264,7 +263,7 @@ msgstr "Натискання DEPLOY, а потім авто виконує ск�
 #~ msgid "How to get started?"
 #~ msgstr "Як почати?"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Create an account and explore examples in the Web Editor."
 msgstr "Створи акаунт і переглянь приклади у веб-редакторі."
 
@@ -433,10 +432,10 @@ msgstr ""
 msgid "Sign in to send it home."
 msgstr ""
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Get Started"
 msgstr ""
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "WEB EDITOR"
 msgstr ""

@@ -16,7 +16,6 @@ msgid "/**"
 msgstr "/**"
 
 #: src/routes/+error.svelte
-#: src/routes/not-found/+page.svelte
 msgid "Not found"
 msgstr ""
 
@@ -59,15 +58,15 @@ msgstr "Pracovník laboratoře"
 msgid "LAB"
 msgstr "LAB"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "AutoDrive: code a real car"
 msgstr "AutoDrive: naprogramuj skutečné auto"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "THINK YOU CAN CODE? <0>PROVE IT.</0>"
 msgstr "UMÍŠ PROGRAMOVAT? <0>DOKAŽ TO.</0>"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "CREATE ACCOUNT"
 msgstr "VYTVOŘIT ÚČET"
 
@@ -83,99 +82,99 @@ msgstr "JEDE"
 msgid "<0/> LIVE"
 msgstr "<0/> ŽIVĚ"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "Account · AutoDrive"
 msgstr "Účet · AutoDrive"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "USERNAME"
 msgstr "UŽIVATELSKÉ JMÉNO"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "EMAIL"
 msgstr "E-MAIL"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "LAB WORKER"
 msgstr "PRACOVNÍK LABORATOŘE"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "PLAYER"
 msgstr "HRÁČ"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "ROLE"
 msgstr "ROLE"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "PLAYING SINCE"
 msgstr "HRAJE OD"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "SIGN OUT"
 msgstr "ODHLÁSIT"
 
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "Username: 3 to 20 letters, numbers or underscores."
 msgstr "Uživatelské jméno: 3 až 20 písmen, číslic nebo podtržítek."
 
 #. 0: MIN_PASSWORD
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "Password: at least {0} characters."
 msgstr "Heslo: alespoň {0} znaků."
 
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "An account with this email already exists. Sign in instead."
 msgstr "Účet s tímto e-mailem už existuje. Přihlas se."
 
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "Create account · AutoDrive"
 msgstr "Vytvořit účet · AutoDrive"
 
 #. 0: email
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "Almost there. We sent a confirmation link to {0}. Open it to start playing."
 msgstr "Skoro hotovo. Poslali jsme potvrzovací odkaz na {0}. Otevři ho a začni hrát."
 
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "Confirmed? <0>Sign in</0>"
 msgstr "Potvrzeno? <0>Přihlas se</0>"
 
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "USERNAME <0/> <1>Shown on the leaderboard. Letters, numbers, _</1>"
 msgstr "UŽIVATELSKÉ JMÉNO <0/> <1>Zobrazí se v žebříčku. Písmena, číslice, _</1>"
 
-#: src/routes/[locale]/create-account/+page.svelte
-#: src/routes/[locale]/sign-in/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/+page.svelte
 msgid "EMAIL <0/>"
 msgstr "E-MAIL <0/>"
 
 #. 1.0: MIN_PASSWORD
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "PASSWORD <0/> <1>At least {0} characters</1>"
 msgstr "HESLO <0/> <1>Alespoň {0} znaků</1>"
 
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "Already playing? <0>Sign in</0>"
 msgstr "Už hraješ? <0>Přihlas se</0>"
 
-#: src/routes/[locale]/sign-in/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/+page.svelte
 msgid "Wrong email or password."
 msgstr "Špatný e-mail nebo heslo."
 
-#: src/routes/[locale]/sign-in/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/+page.svelte
 msgid "Confirm your email first: check your inbox for the link."
 msgstr "Nejdřív potvrď e-mail: odkaz najdeš ve schránce."
 
-#: src/routes/[locale]/sign-in/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/+page.svelte
 msgid "Sign in · AutoDrive"
 msgstr "Přihlášení · AutoDrive"
 
-#: src/routes/[locale]/sign-in/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/+page.svelte
 msgid "PASSWORD <0/>"
 msgstr "HESLO <0/>"
 
-#: src/routes/[locale]/sign-in/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/+page.svelte
 msgid "New here? <0>Create an account</0>"
 msgstr "Jsi tu nový? <0>Vytvoř si účet</0>"
 
@@ -225,19 +224,19 @@ msgstr ""
 msgid "GUEST"
 msgstr "HOST"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Write scripts to control vehicles remotely in our lab."
 msgstr "Piš skripty a ovládej vozidla v naší laboratoři na dálku."
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Write your script"
 msgstr "Napiš svůj skript"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Someone writing a driving script in the AutoDrive editor"
 msgstr "Někdo píše řídicí skript v editoru AutoDrive"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Screen recording: typing a short driving script in the editor, with code completion popping up."
 msgstr "Záznam obrazovky: psaní krátkého řídicího skriptu v editoru s nabídkou doplňování kódu."
 
@@ -246,15 +245,15 @@ msgstr "Záznam obrazovky: psaní krátkého řídicího skriptu v editoru s nab
 msgid "{0} PLACEHOLDER"
 msgstr "{0} ZÁSTUPCE"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Deploy and watch"
 msgstr "Nasaď a sleduj"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "The script being deployed and the car driving it in the lab"
 msgstr "Nasazení skriptu a auto, které ho v laboratoři odjede"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Pressing DEPLOY, then the car driving the script in the lab."
 msgstr "Stisk DEPLOY a pak auto, které skript v laboratoři odjede."
 
@@ -264,7 +263,7 @@ msgstr "Stisk DEPLOY a pak auto, které skript v laboratoři odjede."
 #~ msgid "How to get started?"
 #~ msgstr "Jak začít?"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Create an account and explore examples in the Web Editor."
 msgstr "Vytvoř si účet a prozkoumej příklady ve webovém editoru."
 
@@ -433,10 +432,10 @@ msgstr ""
 msgid "Sign in to send it home."
 msgstr ""
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Get Started"
 msgstr ""
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "WEB EDITOR"
 msgstr ""

@@ -16,7 +16,6 @@ msgid "/**"
 msgstr "/**"
 
 #: src/routes/+error.svelte
-#: src/routes/not-found/+page.svelte
 msgid "Not found"
 msgstr "Not found"
 
@@ -59,15 +58,15 @@ msgstr "Lab worker"
 msgid "LAB"
 msgstr "LAB"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "AutoDrive: code a real car"
 msgstr "AutoDrive: code a real car"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "THINK YOU CAN CODE? <0>PROVE IT.</0>"
 msgstr "THINK YOU CAN CODE? <0>PROVE IT.</0>"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "CREATE ACCOUNT"
 msgstr "CREATE ACCOUNT"
 
@@ -83,99 +82,99 @@ msgstr "DRIVING"
 msgid "<0/> LIVE"
 msgstr "<0/> LIVE"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "Account · AutoDrive"
 msgstr "Account · AutoDrive"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "USERNAME"
 msgstr "USERNAME"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "EMAIL"
 msgstr "EMAIL"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "LAB WORKER"
 msgstr "LAB WORKER"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "PLAYER"
 msgstr "PLAYER"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "ROLE"
 msgstr "ROLE"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "PLAYING SINCE"
 msgstr "PLAYING SINCE"
 
-#: src/routes/[locale]/account/+page.svelte
+#: src/routes/[locale]/(home)/account/+page.svelte
 msgid "SIGN OUT"
 msgstr "SIGN OUT"
 
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "Username: 3 to 20 letters, numbers or underscores."
 msgstr "Username: 3 to 20 letters, numbers or underscores."
 
 #. 0: MIN_PASSWORD
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "Password: at least {0} characters."
 msgstr "Password: at least {0} characters."
 
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "An account with this email already exists. Sign in instead."
 msgstr "An account with this email already exists. Sign in instead."
 
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "Create account · AutoDrive"
 msgstr "Create account · AutoDrive"
 
 #. 0: email
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "Almost there. We sent a confirmation link to {0}. Open it to start playing."
 msgstr "Almost there. We sent a confirmation link to {0}. Open it to start playing."
 
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "Confirmed? <0>Sign in</0>"
 msgstr "Confirmed? <0>Sign in</0>"
 
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "USERNAME <0/> <1>Shown on the leaderboard. Letters, numbers, _</1>"
 msgstr "USERNAME <0/> <1>Shown on the leaderboard. Letters, numbers, _</1>"
 
-#: src/routes/[locale]/create-account/+page.svelte
-#: src/routes/[locale]/sign-in/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/+page.svelte
 msgid "EMAIL <0/>"
 msgstr "EMAIL <0/>"
 
 #. 1.0: MIN_PASSWORD
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "PASSWORD <0/> <1>At least {0} characters</1>"
 msgstr "PASSWORD <0/> <1>At least {0} characters</1>"
 
-#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/(home)/create-account/+page.svelte
 msgid "Already playing? <0>Sign in</0>"
 msgstr "Already playing? <0>Sign in</0>"
 
-#: src/routes/[locale]/sign-in/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/+page.svelte
 msgid "Wrong email or password."
 msgstr "Wrong email or password."
 
-#: src/routes/[locale]/sign-in/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/+page.svelte
 msgid "Confirm your email first: check your inbox for the link."
 msgstr "Confirm your email first: check your inbox for the link."
 
-#: src/routes/[locale]/sign-in/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/+page.svelte
 msgid "Sign in · AutoDrive"
 msgstr "Sign in · AutoDrive"
 
-#: src/routes/[locale]/sign-in/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/+page.svelte
 msgid "PASSWORD <0/>"
 msgstr "PASSWORD <0/>"
 
-#: src/routes/[locale]/sign-in/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/+page.svelte
 msgid "New here? <0>Create an account</0>"
 msgstr "New here? <0>Create an account</0>"
 
@@ -225,19 +224,19 @@ msgstr "Account"
 msgid "GUEST"
 msgstr "GUEST"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Write scripts to control vehicles remotely in our lab."
 msgstr "Write scripts to control vehicles remotely in our lab."
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Write your script"
 msgstr "Write your script"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Someone writing a driving script in the AutoDrive editor"
 msgstr "Someone writing a driving script in the AutoDrive editor"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Screen recording: typing a short driving script in the editor, with code completion popping up."
 msgstr "Screen recording: typing a short driving script in the editor, with code completion popping up."
 
@@ -246,15 +245,15 @@ msgstr "Screen recording: typing a short driving script in the editor, with code
 msgid "{0} PLACEHOLDER"
 msgstr "{0} PLACEHOLDER"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Deploy and watch"
 msgstr "Deploy and watch"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "The script being deployed and the car driving it in the lab"
 msgstr "The script being deployed and the car driving it in the lab"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Pressing DEPLOY, then the car driving the script in the lab."
 msgstr "Pressing DEPLOY, then the car driving the script in the lab."
 
@@ -264,7 +263,7 @@ msgstr "Pressing DEPLOY, then the car driving the script in the lab."
 #~ msgid "How to get started?"
 #~ msgstr "How to get started?"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Create an account and explore examples in the Web Editor."
 msgstr "Create an account and explore examples in the Web Editor."
 
@@ -433,10 +432,10 @@ msgstr "Sent home."
 msgid "Sign in to send it home."
 msgstr "Sign in to send it home."
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "Get Started"
 msgstr "Get Started"
 
-#: src/routes/[locale]/+page.svelte
+#: src/routes/[locale]/(home)/+page.svelte
 msgid "WEB EDITOR"
 msgstr "WEB EDITOR"

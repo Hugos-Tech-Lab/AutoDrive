@@ -166,7 +166,7 @@
 
   .kicker {
     margin: 0 0 0.75rem;
-    color: var(--accent);
+    color: var(--neon);
     font-size: 0.9rem;
   }
 

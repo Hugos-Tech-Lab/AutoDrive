@@ -65,7 +65,7 @@
 
   a:hover,
   a:focus-visible {
-    color: var(--accent);
+    color: var(--neon);
     outline: none;
   }
 

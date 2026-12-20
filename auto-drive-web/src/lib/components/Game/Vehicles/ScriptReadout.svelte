@@ -27,6 +27,8 @@
   import { currentAccessToken, getAuth } from "$lib/auth.svelte";
   import type { CarPose } from "$lib/components/Map.svelte";
   import type { VehicleListStatus } from "$lib/live/vehicles.svelte";
+  import { streamScriptLogs } from "$lib/autoscript/logs";
+  import { tick } from "svelte";
 
   let {
     runUuid,
@@ -187,6 +189,88 @@
     }
   }
 
+  // Inspect: the cloud turns the uploaded Wasm into WAT text, which is
+  // saved as a .wat file. Anyone may inspect, signed in or not.
+  let inspectBusy = $state<string | null>(null);
+  let inspectError = $state<{ run: string; message: string } | null>(null);
+  const inspectErrorHere = $derived(inspectError?.run === runUuid ? inspectError.message : null);
+
+  async function inspect() {
+    if (inspectBusy || !meta) return;
+    const run = runUuid;
+    const fileName = `run-${String(meta.run_number ?? 0).padStart(3, "0")}-${meta.uploaded_script_hash.slice(0, 12)}.wat`;
+    inspectBusy = run;
+    inspectError = null;
+    try {
+      const res = await fetch(`${endpointRoot()}/autoscript/inspect`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ run_uuid: run }),
+      });
+      const text = await res.text().catch(() => "");
+      if (!res.ok) throw new Error(text || `HTTP ${res.status}`);
+      const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+    } catch (err) {
+      const message =
+        err instanceof TypeError ? "NETWORK ERROR" : err instanceof Error ? err.message : "FAILED";
+      inspectError = { run, message: message.toUpperCase() };
+    } finally {
+      inspectBusy = null;
+    }
+  }
+
+  // Logs: the cloud replays the run's history, then streams new lines while
+  // it is still going. One stream per selected run, hung up on when the
+  // selection changes or the panel closes.
+  type LogLine = { level?: string; text: string };
+  let logLines = $state<LogLine[]>([]);
+  let logState = $state<"connecting" | "open" | "ended" | "error">("connecting");
+  let logError = $state("");
+  let logEl = $state<HTMLElement | undefined>();
+
+  async function pushLog(line: LogLine) {
+    // Follow the bottom unless the viewer has scrolled up to read.
+    const el = logEl;
+    const atBottom = !el || el.scrollHeight - el.scrollTop - el.clientHeight < 24;
+    logLines.push(line);
+    if (atBottom) {
+      await tick();
+      logEl?.scrollTo({ top: logEl.scrollHeight });
+    }
+  }
+
+  $effect(() => {
+    const run = runUuid;
+    const ctrl = new AbortController();
+    logLines = [];
+    logState = "connecting";
+    logError = "";
+    streamScriptLogs(run, ctrl.signal, (log) => {
+      logState = "open";
+      pushLog(
+        typeof log === "string"
+          ? { text: log }
+          : { level: log.level, text: `${log.component_origin}: ${log.message}` },
+      );
+    })
+      .then(() => {
+        if (!ctrl.signal.aborted) logState = "ended";
+      })
+      .catch((err) => {
+        if (ctrl.signal.aborted) return;
+        logState = "error";
+        logError = (
+          err instanceof TypeError ? "NETWORK ERROR" : err instanceof Error ? err.message : "FAILED"
+        ).toUpperCase();
+      });
+    return () => ctrl.abort();
+  });
+
   // The clone's run number, once the feed shows it.
   const newRunNumber = $derived.by(() => {
     const id = resultHere?.ok ? resultHere.newRun : undefined;
@@ -278,6 +362,20 @@
       </dd>
     </dl>
 
+    <div class="inspect">
+      <button
+        type="button"
+        disabled={inspectBusy !== null}
+        title={`Download the source of run ${runNo(meta.run_number)} as WebAssembly text (.wat)`}
+        onclick={inspect}
+      >
+        {inspectBusy === runUuid ? "FETCHING SOURCE…" : "INSPECT SOURCE (.WAT)"}
+      </button>
+      {#if inspectErrorHere}
+        <p class="note down" role="alert">{inspectErrorHere}</p>
+      {/if}
+    </div>
+
     {#if !stopped && mayAct}
       <div class="cancel">
         <button
@@ -364,6 +462,36 @@
       {:else if resultHere && !resultHere.ok}
         <p class="note down" role="alert">{resultHere.plate}: {resultHere.message}</p>
       {/if}
+    </div>
+
+    <div class="logs">
+      <div class="logs-head">
+        <h3>LOGS</h3>
+        {#if logState === "error"}
+          <span class="down">SIGNAL LOST</span>
+        {:else if logState === "connecting"}
+          <span>CONNECTING…</span>
+        {:else if !stopped && logState === "open"}
+          <span class="ok">LIVE</span>
+        {/if}
+      </div>
+      <!-- Not announced line by line: the panel above is aria-live. -->
+      <ol class="console" bind:this={logEl} aria-live="off" aria-label="Script logs">
+        {#each logLines as line, i (i)}
+          <li data-level={line.level}>
+            {#if line.level}<span class="level">{line.level.toUpperCase()}</span>{/if}
+            {line.text}
+          </li>
+        {:else}
+          <li class="empty">
+            {logState === "error"
+              ? logError
+              : logState === "connecting"
+                ? "Fetching logs…"
+                : "No log lines yet."}
+          </li>
+        {/each}
+      </ol>
     </div>
   {/if}
 </section>
@@ -564,6 +692,43 @@
     cursor: not-allowed;
   }
 
+  .inspect {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  /* Same raised block as CLONE: reading the source changes nothing. */
+  .inspect button {
+    width: 100%;
+    padding: 6px 0.75rem;
+    border: 2px solid #000;
+    border-radius: 2px;
+    background: var(--paint-wear), #2a2e36;
+    box-shadow: 4px 4px 0 #000;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .inspect button:active:not(:disabled) {
+    transform: translate(4px, 4px);
+    box-shadow: none;
+  }
+
+  .inspect button:focus-visible {
+    outline: 1px dashed var(--text);
+    outline-offset: 3px;
+  }
+
+  .inspect button:disabled {
+    color: var(--dim);
+    cursor: wait;
+  }
+
   .cancel {
     display: flex;
     flex-direction: column;
@@ -619,5 +784,58 @@
     margin: 0;
     font-size: 0.68rem;
     overflow-wrap: anywhere;
+  }
+
+  .logs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid #1c1f24;
+  }
+
+  .logs-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: var(--dim);
+    font-size: 0.65rem;
+  }
+
+  /* An inset window that scrolls, like the Web Deploy log. */
+  .console {
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem 0.6rem;
+    height: 14rem;
+    overflow-y: auto;
+    border: 1px solid #1c1f24;
+    background: #050608;
+    box-shadow: inset 2px 2px 0 #000a;
+    font-size: 0.68rem;
+    line-height: 1.55;
+  }
+
+  .console li {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .console li.empty {
+    color: var(--dim);
+  }
+
+  .console li[data-level="Error"] {
+    color: #ff7a7a;
+  }
+
+  .console li[data-level="Warn"] {
+    color: #ffd36b;
+  }
+
+  .level {
+    margin-right: 0.4rem;
+    opacity: 0.7;
   }
 </style>

@@ -356,7 +356,6 @@
     --text: #d8e1f0;
     --dim: #5c6780;
     --neon: #ff3c3c;
-    --accent: #ff3c8e;
 
     /* Buttons: light block, dark text, hard black shadow (app.css style). */
     --btn-fill: #e6edf7;
@@ -461,8 +460,8 @@
 
   .badge {
     padding: 0.1rem 0.4rem;
-    border: 1px solid var(--accent);
-    color: var(--accent);
+    border: 1px solid var(--neon);
+    color: var(--neon);
     font-size: 0.75rem;
   }
 

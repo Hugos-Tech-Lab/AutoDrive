@@ -212,8 +212,8 @@
   }
 
   .role.lab {
-    border-color: var(--accent);
-    color: var(--accent);
+    border-color: var(--neon);
+    color: var(--neon);
   }
 
   .loading {

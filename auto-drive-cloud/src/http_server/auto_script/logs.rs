@@ -17,7 +17,7 @@ pub fn auto_script_logs(
 ) -> impl Filter<Extract = impl warp::Reply, Error = warp::Rejection> + Clone {
     warp::path!("autoscript" / "logs")
         .and(warp::get())
-        .and(warp::body::json::<AutoScriptLogsRequest>())
+        .and(warp::query::<AutoScriptLogsRequest>())
         .and_then(move |request: AutoScriptLogsRequest| {
             let edge = hardware.clone();
 
@@ -43,7 +43,13 @@ pub fn auto_script_logs(
                 let logs_stream = auto_script.logs.stream_with_history().await;
 
                 let logs_stream = logs_stream.filter_map(|auto_script_event| async move {
-                    let log = auto_script_event.unwrap();
+                    let log = match auto_script_event {
+                        Ok(log) => log,
+                        Err(err) => {
+                            warn!("skipping logs ({:?})", err);
+                            return None;
+                        }
+                    };
                     let formatted_log = match serde_json::to_string(&log) {
                         Ok(log) => log,
                         Err(err) => {

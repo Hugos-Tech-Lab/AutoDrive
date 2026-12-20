@@ -75,8 +75,8 @@
 <div class="home">
   <header class="hero">
     <p class="kicker">PLAYER · {(username || "PLAYER").toUpperCase()}</p>
-    <h1>YOUR CAR IS <em>WAITING.</em></h1>
-    <p class="lead">Write a script, send to the lab, and watch it drive.</p>
+    <h1>THE HARDWARE IS <em>WAITING.</em></h1>
+    <p class="lead">Write some code, send to the lab, and watch things move.</p>
     <div class="start">
       <HomeButton primary big href={`${base}/script/editor`}>
         START SCRIPTING
@@ -170,7 +170,7 @@
 
   .kicker {
     margin: 0 0 0.75rem;
-    color: var(--accent);
+    color: var(--neon);
     font-size: 0.9rem;
   }
 

@@ -39,7 +39,7 @@
     if (!vehicle || deploying) return;
     deploying = run_uuid;
     deployError = "";
-    try { 
+    try {
       const res = await fetch(`${endpointRoot()}/autoscript/run`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },

@@ -1,4 +1,4 @@
-FROM rust:1.99.1 AS build
+FROM rust:1.99.1-bookworm AS build
 
 ARG GIT_HASH
 ENV GIT_HASH=${GIT_HASH}

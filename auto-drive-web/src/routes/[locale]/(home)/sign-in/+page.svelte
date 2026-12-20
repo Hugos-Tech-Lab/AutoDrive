@@ -65,6 +65,7 @@
         required
       />
     </label>
+    <a class="forgot" href={`${base}/sign-in/forgot-password`}>Forgot password?</a>
 
     <button type="submit" class="submit" disabled={loading}>
       {loading ? "SIGNING IN…" : "SIGN IN"}

@@ -440,3 +440,36 @@ msgstr ""
 #: src/routes/[locale]/editor/+page.svelte
 msgid "AutoDrive editor"
 msgstr ""
+
+#~ msgid "PASSWORD <0/> <1>Forgot password?</1>"
+#~ msgstr ""
+
+#: src/routes/[locale]/(home)/sign-in/+page.svelte
+msgid "Forgot password?"
+msgstr ""
+
+#: src/routes/[locale]/(home)/forgot-password/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/forgot-password/+page.svelte
+msgid "Forgot password · AutoDrive"
+msgstr ""
+
+#. 0: email
+#. 0: email
+#: src/routes/[locale]/(home)/forgot-password/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/forgot-password/+page.svelte
+msgid "If an account uses {0}, a reset link is on its way. Open it to pick a new password."
+msgstr ""
+
+#: src/routes/[locale]/(home)/forgot-password/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/forgot-password/+page.svelte
+msgid "EMAIL <0/> <1>We'll email you a link to reset your password</1>"
+msgstr ""
+
+#: src/routes/[locale]/(home)/forgot-password/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/forgot-password/+page.svelte
+msgid "Remembered it? <0>Sign in</0>"
+msgstr ""
+
+#: src/routes/[locale]/+layout.svelte
+msgid "Sign in"
+msgstr ""

@@ -32,7 +32,17 @@
   const path = $derived(page.url.pathname.replace(/\/$/, ""));
 
   // Account pages live under HOME in the menu.
-  const accountSlugs = ["create-account", "sign-in", "account"];
+  // Pages under SIGN IN that only show in the menu while you're on them.
+  const signInPages = [
+    { slug: "sign-in/forgot-password", label: "FORGOT PASSWORD" },
+    { slug: "sign-in/reset-password", label: "NEW PASSWORD" },
+  ];
+  const accountSlugs = [
+    "create-account",
+    "sign-in",
+    ...signInPages.map((p) => p.slug),
+    "account",
+  ];
 
   // A top-level item is current on its own page and on any page below it
   // (VEHICLES stays highlighted on /vehicles/<plate>, HOME on the account
@@ -48,10 +58,12 @@
   // HOME expands into the account buttons while you're in it: sign up or
   // sign in for guests, your account once signed in.
   const homeOpen = $derived(isCurrent(""));
+  // The pages under SIGN IN keep the guest buttons, even on NEW PASSWORD,
+  // where the emailed link has already signed the player in.
   const accountLinks = $derived(
-    auth.current.status === "AUTHENTICATED"
+    auth.current.status === "AUTHENTICATED" && !isCurrent("sign-in")
       ? [{ slug: "account", label: "ACCOUNT" }]
-      : auth.current.status === "GUEST"
+      : auth.current.status !== "LOADING"
         ? [
             { slug: "create-account", label: "CREATE ACCOUNT" },
             { slug: "sign-in", label: "SIGN IN" },
@@ -187,12 +199,30 @@
             <ul class="submenu" aria-label="Account">
               {#each accountLinks as link (link.slug)}
                 <li>
+                  <!-- SIGN IN stays highlighted on the pages below it. -->
                   {@render menuButton(
                     hrefFor(link.slug),
                     link.label,
-                    path === hrefFor(link.slug),
+                    isCurrent(link.slug),
                     "sub",
                   )}
+
+                  <!-- FORGOT PASSWORD and NEW PASSWORD only appear while
+                       you're on them. -->
+                  {#if link.slug === "sign-in"}
+                    {#each signInPages.filter((p) => path === hrefFor(p.slug)) as sub (sub.slug)}
+                      <ul class="submenu" aria-label="Sign in">
+                        <li>
+                          {@render menuButton(
+                            hrefFor(sub.slug),
+                            sub.label,
+                            true,
+                            "sub",
+                          )}
+                        </li>
+                      </ul>
+                    {/each}
+                  {/if}
                 </li>
               {/each}
             </ul>

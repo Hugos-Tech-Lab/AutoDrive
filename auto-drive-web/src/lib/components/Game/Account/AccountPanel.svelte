@@ -117,6 +117,22 @@
     letter-spacing: 0.04em;
   }
 
+  /* Small link under a field, e.g. "Forgot password?" on sign in. */
+  .account-panel :global(.forgot) {
+    align-self: flex-end;
+    margin-top: -0.6rem;
+    color: #c9d0db;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-shadow: 0 1px 0 #000a;
+  }
+
+  .account-panel :global(.forgot:hover),
+  .account-panel :global(.forgot:focus-visible) {
+    color: var(--neon);
+    outline: none;
+  }
+
   /* Raised block that presses in, like the menu and home buttons. */
   .account-panel :global(.submit) {
     width: calc(100% - 4px);

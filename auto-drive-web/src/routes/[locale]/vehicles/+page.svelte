@@ -18,11 +18,15 @@
   const vehicles = getVehicleList();
 
   const leds = $derived.by((): StatusLed[] => [
-    signal === "live"
-      ? { label: "FEED", state: "ok", detail: "receiving positions" }
-      : signal === "lost"
-        ? { label: "FEED", state: "down", detail: "position feed lost" }
-        : { label: "FEED", state: "pending", detail: "connecting" },
+    vehicles.status === "error"
+      ? { label: "FEED", state: "down", detail: "vehicle list unavailable" }
+      : vehicles.status === "ready" && vehicles.plates.length === 0
+        ? { label: "FEED", state: "pending", detail: "no vehicles registered" }
+        : signal === "live"
+          ? { label: "FEED", state: "ok", detail: "receiving positions" }
+          : signal === "lost"
+            ? { label: "FEED", state: "down", detail: "position feed lost" }
+            : { label: "FEED", state: "pending", detail: "connecting" },
   ]);
 </script>
 
@@ -48,7 +52,13 @@
 
       <div class="bay center">
         <div class="glass">
-          <Map bind:signal bind:carsOnMap bind:poses bind:selected />
+          <Map
+            plates={vehicles.plates}
+            bind:signal
+            bind:carsOnMap
+            bind:poses
+            bind:selected
+          />
         </div>
         <StreamSlot label="CAM 1 · LIVE STREAM" />
       </div>

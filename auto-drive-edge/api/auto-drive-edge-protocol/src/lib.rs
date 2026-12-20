@@ -10,4 +10,5 @@ pub mod auto_script_permission_level;
 pub mod log_component_origin;
 pub mod log_level;
 pub mod log_message;
+pub mod position;
 pub mod the_beginner_car_metadata;

@@ -10,7 +10,7 @@
 </script>
 
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import * as PIXI from "pixi.js";
   import { Compass } from "./Vehicles/Map/compass";
   import { createPermanentRoom } from "./Vehicles/Map/permanentRoom";
@@ -19,14 +19,40 @@
   import { createGridLayer } from "./Vehicles/Map/uiGridLayer";
   import { endpointRoot } from "../../endpoint";
 
+  /**
+   * One vehicle's position as the cloud streams it:
+   *   SSE /vehicle/position?number_plate=<plate>
+   *     -> event "position": Position | null (null: the edge has no fix for it)
+   * Mirrors auto-drive-edge-protocol's Position.
+   */
+  type Position = {
+    number_plate: string;
+    x_mm: number;
+    y_mm: number;
+    heading_degrees: number;
+    time_since_month_start_ms: number;
+  };
+
+  function toPose(p: Position): CarPose {
+    return {
+      number_plate: p.number_plate,
+      x: p.x_mm / 10,
+      y: p.y_mm / 10,
+      rotation: (p.heading_degrees * Math.PI) / 180,
+    };
+  }
+
+  // `plates` are the vehicles to follow: one position stream each.
   // The live state is bindable, so a page can show it next to the map.
   // Clicking a car sets `selected` to its plate; clicking the floor clears it.
   let {
+    plates = [],
     signal = $bindable<MapSignal>("connecting"),
     carsOnMap = $bindable(0),
     poses = $bindable<Record<string, CarPose>>({}),
     selected = $bindable<string | null>(null),
   }: {
+    plates?: string[];
     signal?: MapSignal;
     carsOnMap?: number;
     poses?: Record<string, CarPose>;
@@ -34,8 +60,15 @@
   } = $props();
 
   type CarSprite = { body: PIXI.Container; ring: PIXI.Graphics };
-  // Plain (not $state): Pixi objects must not be proxied.
+  // Plain (not $state): Pixi objects and EventSources must not be proxied.
   const cars = new Map<string, CarSprite>();
+  const feeds = new Map<string, EventSource>();
+  let hardwareContainer: PIXI.Container | null = null;
+
+  // Set once Pixi is ready, so the feeds only open when cars can be drawn.
+  let ready = $state(false);
+  // How each vehicle's stream is doing; together they make `signal`.
+  let feedSignals = $state<Record<string, MapSignal>>({});
 
   // Red square around the selected car, in cm (the car is about 21 x 14 cm).
   function createRing() {
@@ -48,6 +81,108 @@
 
   $effect(() => {
     for (const [plate, car] of cars) car.ring.visible = plate === selected;
+  });
+
+  // Live if any vehicle's stream is live; lost only if every one gave up.
+  $effect(() => {
+    const states = Object.values(feedSignals);
+    signal = states.some((s) => s === "live")
+      ? "live"
+      : states.length > 0 && states.every((s) => s === "lost")
+        ? "lost"
+        : "connecting";
+  });
+
+  function addCar(plate: string): CarSprite {
+    const body = createHardware001();
+    const ring = createRing();
+    ring.visible = plate === selected;
+    body.addChild(ring);
+
+    // A generous square to click, bigger than the car itself.
+    body.eventMode = "static";
+    body.cursor = "pointer";
+    body.hitArea = new PIXI.Rectangle(-20, -20, 40, 40);
+    body.on("pointertap", (e) => {
+      e.stopPropagation();
+      selected = plate;
+    });
+
+    hardwareContainer?.addChild(body);
+    const car = { body, ring };
+    cars.set(plate, car);
+    return car;
+  }
+
+  function placeCar(pose: CarPose) {
+    const { body } = cars.get(pose.number_plate) ?? addCar(pose.number_plate);
+    body.x = pose.x;
+    body.y = pose.y;
+    body.rotation = pose.rotation;
+    poses = { ...poses, [pose.number_plate]: pose };
+    carsOnMap = cars.size;
+  }
+
+  function removeCar(plate: string) {
+    const car = cars.get(plate);
+    if (car) {
+      hardwareContainer?.removeChild(car.body);
+      car.body.destroy({ children: true });
+      cars.delete(plate);
+    }
+    if (plate in poses) {
+      const { [plate]: _gone, ...rest } = poses;
+      poses = rest;
+    }
+    carsOnMap = cars.size;
+  }
+
+  function openFeed(plate: string) {
+    const source = new EventSource(
+      `${endpointRoot()}/vehicle/position?number_plate=${encodeURIComponent(plate)}`,
+    );
+    feeds.set(plate, source);
+    feedSignals[plate] = "connecting";
+
+    source.onopen = () => (feedSignals[plate] = "live");
+    source.onerror = () => {
+      // EventSource retries on its own unless the server refused outright
+      // (e.g. 404: the cloud no longer knows this plate).
+      feedSignals[plate] =
+        source.readyState === EventSource.CLOSED ? "lost" : "connecting";
+    };
+    source.addEventListener("position", (event) => {
+      feedSignals[plate] = "live";
+      try {
+        const position = JSON.parse((event as MessageEvent<string>).data) as Position | null;
+        if (position) placeCar(toPose({ ...position, number_plate: plate }));
+        else removeCar(plate);
+      } catch (err) {
+        console.error(`Failed to parse position for ${plate}`, err);
+      }
+    });
+  }
+
+  function closeFeed(plate: string) {
+    feeds.get(plate)?.close();
+    feeds.delete(plate);
+    delete feedSignals[plate];
+    removeCar(plate);
+  }
+
+  // Follow the plate list: open a stream for each new vehicle, close the
+  // streams (and drop the cars) of ones that left.
+  $effect(() => {
+    if (!ready) return;
+    const wanted = new Set(plates);
+    untrack(() => {
+      for (const plate of [...feeds.keys()]) {
+        if (!wanted.has(plate)) closeFeed(plate);
+      }
+      for (const plate of wanted) {
+        if (!feeds.has(plate)) openFeed(plate);
+      }
+    });
   });
 
   // Size of the drawing in CSS pixels; the canvas scales to fit its box.
@@ -73,74 +208,8 @@
 
   onMount(() => {
     let destroyed = false;
-    let sse: EventSource | null = null;
     let resizeObserver: ResizeObserver | null = null;
     const app = new PIXI.Application();
-    const hardwareContainer = new PIXI.Container();
-
-    function addCar(plate: string): CarSprite {
-      const body = createHardware001();
-      const ring = createRing();
-      ring.visible = plate === selected;
-      body.addChild(ring);
-
-      // A generous square to click, bigger than the car itself.
-      body.eventMode = "static";
-      body.cursor = "pointer";
-      body.hitArea = new PIXI.Rectangle(-20, -20, 40, 40);
-      body.on("pointertap", (e) => {
-        e.stopPropagation();
-        selected = plate;
-      });
-
-      hardwareContainer.addChild(body);
-      const car = { body, ring };
-      cars.set(plate, car);
-      return car;
-    }
-
-    function applyPoses(incoming: CarPose[]) {
-      const incomingPlates = new Set(incoming.map((p) => p.number_plate));
-
-      for (const [plate, car] of cars) {
-        if (!incomingPlates.has(plate)) {
-          hardwareContainer.removeChild(car.body);
-          car.body.destroy({ children: true });
-          cars.delete(plate);
-        }
-      }
-
-      const next: Record<string, CarPose> = {};
-      for (const pose of incoming) {
-        const { body } = cars.get(pose.number_plate) ?? addCar(pose.number_plate);
-        body.x = pose.x;
-        body.y = pose.y;
-        body.rotation = pose.rotation;
-        next[pose.number_plate] = pose;
-      }
-
-      poses = next;
-      carsOnMap = cars.size;
-    }
-
-    function connect() {
-      sse = new EventSource(`${endpointRoot()}/hardware/positions`);
-      sse.onopen = () => (signal = "live");
-      sse.onerror = () => {
-        // EventSource retries on its own unless the server refused outright.
-        signal = sse?.readyState === EventSource.CLOSED ? "lost" : "connecting";
-      };
-      sse.addEventListener("positions", (event) => {
-        signal = "live";
-        try {
-          const json = JSON.parse((event as MessageEvent).data);
-          const dataObj = json.data || json;
-          applyPoses(Object.values(dataObj) as CarPose[]);
-        } catch (err) {
-          console.error("Failed to parse hardware positions", err);
-        }
-      });
-    }
 
     (async () => {
       await app.init({
@@ -177,6 +246,7 @@
       worldContainer.y = heightPixels + bottomLeftYCm * scaleFactor;
       worldContainer.scale.set(scaleFactor, -scaleFactor);
 
+      hardwareContainer = new PIXI.Container();
       worldContainer.addChild(createPermanentRoom());
       worldContainer.addChild(createBoundaries001());
       worldContainer.addChild(hardwareContainer);
@@ -203,16 +273,19 @@
       app.stage.hitArea = app.screen;
       app.stage.on("pointertap", () => (selected = null));
 
-      connect();
+      ready = true;
     })();
 
     return () => {
       destroyed = true;
-      sse?.close();
+      ready = false;
+      for (const source of feeds.values()) source.close();
+      feeds.clear();
       resizeObserver?.disconnect();
       // Only tear down once init has finished; otherwise the async block does it.
       if (app.renderer) app.destroy(true, { children: true });
       cars.clear();
+      hardwareContainer = null;
     };
   });
 </script>

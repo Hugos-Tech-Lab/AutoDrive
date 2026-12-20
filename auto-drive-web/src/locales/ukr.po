@@ -1014,3 +1014,8 @@ msgstr ""
 #: src/lib/components/Game/Home/PlayerHome.svelte
 msgid "Write some code, send to the lab, and watch things move."
 msgstr ""
+
+#. 0: runNo(meta.run_number)
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "Download the source of run {0} as WebAssembly text (.wat)"
+msgstr ""

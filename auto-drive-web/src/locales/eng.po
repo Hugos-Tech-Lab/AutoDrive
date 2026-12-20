@@ -1014,3 +1014,8 @@ msgstr "THE HARDWARE IS <0>WAITING.</0>"
 #: src/lib/components/Game/Home/PlayerHome.svelte
 msgid "Write some code, send to the lab, and watch things move."
 msgstr "Write some code, send to the lab, and watch things move."
+
+#. 0: runNo(meta.run_number)
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "Download the source of run {0} as WebAssembly text (.wat)"
+msgstr "Download the source of run {0} as WebAssembly text (.wat)"

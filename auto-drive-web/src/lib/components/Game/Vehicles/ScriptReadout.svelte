@@ -187,6 +187,41 @@
     }
   }
 
+  // Inspect: the cloud turns the uploaded Wasm into WAT text, which is
+  // saved as a .wat file. Anyone may inspect, signed in or not.
+  let inspectBusy = $state<string | null>(null);
+  let inspectError = $state<{ run: string; message: string } | null>(null);
+  const inspectErrorHere = $derived(inspectError?.run === runUuid ? inspectError.message : null);
+
+  async function inspect() {
+    if (inspectBusy || !meta) return;
+    const run = runUuid;
+    const fileName = `run-${String(meta.run_number ?? 0).padStart(3, "0")}-${meta.uploaded_script_hash.slice(0, 12)}.wat`;
+    inspectBusy = run;
+    inspectError = null;
+    try {
+      const res = await fetch(`${endpointRoot()}/autoscript/inspect`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ run_uuid: run }),
+      });
+      const text = await res.text().catch(() => "");
+      if (!res.ok) throw new Error(text || `HTTP ${res.status}`);
+      const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+    } catch (err) {
+      const message =
+        err instanceof TypeError ? "NETWORK ERROR" : err instanceof Error ? err.message : "FAILED";
+      inspectError = { run, message: message.toUpperCase() };
+    } finally {
+      inspectBusy = null;
+    }
+  }
+
   // The clone's run number, once the feed shows it.
   const newRunNumber = $derived.by(() => {
     const id = resultHere?.ok ? resultHere.newRun : undefined;
@@ -277,6 +312,20 @@
         {meta.uploaded_script_hash.slice(0, 12)}
       </dd>
     </dl>
+
+    <div class="inspect">
+      <button
+        type="button"
+        disabled={inspectBusy !== null}
+        title={`Download the source of run ${runNo(meta.run_number)} as WebAssembly text (.wat)`}
+        onclick={inspect}
+      >
+        {inspectBusy === runUuid ? "FETCHING SOURCE…" : "INSPECT SOURCE (.WAT)"}
+      </button>
+      {#if inspectErrorHere}
+        <p class="note down" role="alert">{inspectErrorHere}</p>
+      {/if}
+    </div>
 
     {#if !stopped && mayAct}
       <div class="cancel">
@@ -562,6 +611,43 @@
     background: #2a2e36;
     color: var(--dim);
     cursor: not-allowed;
+  }
+
+  .inspect {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  /* Same raised block as CLONE: reading the source changes nothing. */
+  .inspect button {
+    width: 100%;
+    padding: 6px 0.75rem;
+    border: 2px solid #000;
+    border-radius: 2px;
+    background: var(--paint-wear), #2a2e36;
+    box-shadow: 4px 4px 0 #000;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .inspect button:active:not(:disabled) {
+    transform: translate(4px, 4px);
+    box-shadow: none;
+  }
+
+  .inspect button:focus-visible {
+    outline: 1px dashed var(--text);
+    outline-offset: 3px;
+  }
+
+  .inspect button:disabled {
+    color: var(--dim);
+    cursor: wait;
   }
 
   .cancel {

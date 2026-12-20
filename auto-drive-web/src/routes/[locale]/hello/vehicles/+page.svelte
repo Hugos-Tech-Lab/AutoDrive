@@ -1,4 +1,29 @@
 <script lang="ts">
+  import Map, { type MapSignal, type CarPose } from "$lib/components/Map.svelte";
+  import StatusLeds, {
+    type StatusLed,
+  } from "$lib/components/Game/Panel/StatusLeds.svelte";
+  import ScriptsReadout from "$lib/components/Game/Vehicles/ScriptsReadout.svelte";
+  import VehicleReadout from "$lib/components/Game/Vehicles/VehicleReadout.svelte";
+  import StreamSlot from "$lib/components/Game/Vehicles/StreamSlot.svelte";
+  import { getVehicleList } from "$lib/live/vehicles.svelte";
+
+  let signal = $state<MapSignal>("connecting");
+  let carsOnMap = $state(0);
+  let poses = $state<Record<string, CarPose>>({});
+  let selected = $state<string | null>(null);
+
+  // Every registered vehicle (the layout's shared list), so ones that aren't
+  // on the map can be picked too.
+  const vehicles = getVehicleList();
+
+  const leds = $derived.by((): StatusLed[] => [
+    signal === "live"
+      ? { label: "FEED", state: "ok", detail: "receiving positions" }
+      : signal === "lost"
+        ? { label: "FEED", state: "down", detail: "position feed lost" }
+        : { label: "FEED", state: "pending", detail: "connecting" },
+  ]);
 </script>
 
 <svelte:head>
@@ -6,36 +31,184 @@
 </svelte:head>
 
 <div class="wrap">
-  <div class="panel">
-    <span class="label">VEHICLES</span>
-    <span class="hint">Pick a car from the menu</span>
-  </div>
+  <section class="monitor" aria-label="Lab floor">
+    <header class="bezel-top">
+      <span class="engraved">LAB FLOOR</span>
+      <StatusLeds {leds} />
+      <span class="count" title="Vehicles on the map">
+        <span class="engraved">VEHICLES</span>
+        <span class="digits">{String(carsOnMap).padStart(2, "0")}</span>
+      </span>
+    </header>
+
+    <div class="bays">
+      <div class="bay scripts">
+        <ScriptsReadout vehicle={selected} />
+      </div>
+
+      <div class="bay center">
+        <div class="glass">
+          <Map bind:signal bind:carsOnMap bind:poses bind:selected />
+        </div>
+        <StreamSlot label="CAM 1 · LIVE STREAM" />
+      </div>
+
+      <div class="bay vehicle">
+        <VehicleReadout
+          plate={selected}
+          {poses}
+          registered={vehicles.plates}
+          listStatus={vehicles.status}
+          onselect={(p) => (selected = p)}
+        />
+      </div>
+    </div>
+  </section>
 </div>
 
 <style>
+  /* Fill the whole stage, flush against the top bar and side menu: cancel
+     the stage's 2rem padding. */
   .wrap {
-    height: 100%;
+    margin: -2rem;
+    min-height: calc(100% + 4rem);
     display: flex;
-    align-items: center;
-    justify-content: center;
+    container-type: inline-size;
   }
 
-  .panel {
+  /* Grey metal panel, like the top bar and side menu it joins: bevelled
+     edges and a screw in each corner. Their black borders are the seams. */
+  .monitor {
+    position: relative;
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.4rem 1.6rem;
+    background: #3a3f48;
+    box-shadow:
+      inset 1px 1px 0 #ffffff26,
+      inset -1px -1px 0 #00000066;
+  }
+
+  .monitor::before,
+  .monitor::after {
+    content: "";
+    position: absolute;
+    left: 0.6rem;
+    right: 0.6rem;
+    height: 8px;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 4px 4px, #9aa1ab 0 2px, #1c1f24 2.5px 3.5px, transparent 4px) left / 8px 8px no-repeat,
+      radial-gradient(circle at 4px 4px, #9aa1ab 0 2px, #1c1f24 2.5px 3.5px, transparent 4px) right / 8px 8px no-repeat;
+  }
+
+  .monitor::before {
+    top: 0.6rem;
+  }
+
+  .monitor::after {
+    bottom: 0.6rem;
+  }
+
+  .bezel-top {
+    display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 2.5rem 4rem;
-    border: 1px solid var(--line);
-    background: #0e1119cc;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0 0.5rem;
   }
 
-  .label {
-    font-size: 1.5rem;
-    color: var(--text);
+  .engraved {
+    color: #1c1f24;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-shadow: 0 1px 0 #ffffff1f;
+    user-select: none;
   }
 
-  .hint {
-    color: var(--dim);
+  .count {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .digits {
+    padding: 2px 6px;
+    border: 1px solid #1c1f24;
+    background: #0b0c0f;
+    color: var(--neon);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.15em;
+  }
+
+  /* Scripts | map | car, side by side. */
+  .bays {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr) 14rem;
+    grid-template-areas: "scripts map vehicle";
+    gap: 1rem;
+  }
+
+  .scripts {
+    grid-area: scripts;
+  }
+
+  .vehicle {
+    grid-area: vehicle;
+  }
+
+  .bay {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* Side readouts run the full height of the map and stream. */
+  .scripts > :global(*),
+  .vehicle > :global(*) {
+    flex: 1;
+  }
+
+  /* Map on top, the live stream under it. */
+  .center {
+    grid-area: map;
+    gap: 1.25rem;
+  }
+
+  /* The map sits recessed in the frame. */
+  .glass {
+    border: 2px solid #000;
+    box-shadow:
+      inset 0 0 0 1px #1c1f24,
+      -1px -1px 0 #00000066,
+      1px 1px 0 #ffffff26;
+  }
+
+  /* Not enough room for three: map on top, the two readouts under it. */
+  @container (max-width: 62rem) {
+    .bays {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas:
+        "map map"
+        "scripts vehicle";
+    }
+  }
+
+  @container (max-width: 32rem) {
+    .monitor {
+      padding: 1.2rem 0.9rem;
+    }
+
+    .bays {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "map"
+        "vehicle"
+        "scripts";
+    }
   }
 </style>

@@ -4,10 +4,10 @@ import type { AutoScriptMetadata } from '../../../../auto-drive-edge/api/auto-dr
 
 /**
  * A read-only summary of what is happening in the lab right now, for public
- * pages: cars online, the run(s) driving, the queue, and the best recent time.
+ * pages: the run(s) driving, the queue, and the best recent time.
+ * (The vehicles themselves come from the shared list in vehicles.svelte.ts.)
  *
- * Uses the same endpoints as the dashboard's LiveScripts view:
- *   GET /vehicle/overview         -> { number_plates: string[] }
+ * Uses the same stream as the dashboard's LiveScripts view:
  *   SSE /autoscript/overview      -> event "overview" { auto_scripts: AutoScriptMetadata[] }
  */
 
@@ -20,8 +20,6 @@ export type DrivingRun = {
   /** Seconds since the run started, or null if the start time is unknown. */
   elapsedSeconds: number | null;
 };
-
-const VEHICLE_POLL_MS = 30_000;
 
 const toMs = (iso: string | null) => (iso ? Date.parse(iso) : NaN);
 
@@ -42,25 +40,11 @@ function finishSeconds(s: AutoScriptMetadata): number | null {
 
 export function createLabFeed() {
   let connection = $state<FeedConnection>('connecting');
-  let carsOnline = $state<number | null>(null);
   let scripts = $state<AutoScriptMetadata[] | null>(null);
   let now = $state(Date.now());
 
-  async function loadVehicles() {
-    try {
-      const res = await fetch(`${endpointRoot()}/vehicle/overview`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data: { number_plates?: string[] } = await res.json();
-      carsOnline = data.number_plates?.length ?? 0;
-    } catch {
-      carsOnline = null;
-    }
-  }
-
   /** Opens the connections. Returns a cleanup function for onMount. */
   function start() {
-    loadVehicles();
-    const poll = setInterval(loadVehicles, VEHICLE_POLL_MS);
     const ticker = setInterval(() => (now = Date.now()), 1000);
 
     const source = new EventSource(`${endpointRoot()}/autoscript/overview`);
@@ -78,7 +62,6 @@ export function createLabFeed() {
     });
 
     return () => {
-      clearInterval(poll);
       clearInterval(ticker);
       source.close();
     };
@@ -89,8 +72,9 @@ export function createLabFeed() {
     get connection() {
       return connection;
     },
-    get carsOnline() {
-      return carsOnline;
+    /** Every run the stream currently holds, as sent; null until the first message. */
+    get scripts(): AutoScriptMetadata[] | null {
+      return scripts;
     },
     /** True once the edge has sent script data through the cloud. */
     get edgeReporting() {

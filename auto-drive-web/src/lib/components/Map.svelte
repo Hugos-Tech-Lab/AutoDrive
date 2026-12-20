@@ -1,5 +1,16 @@
+<script lang="ts" module>
+  export type MapSignal = "connecting" | "live" | "lost";
+  /** A car's place on the floor: x, y in cm from the room origin, rotation in radians. */
+  export type CarPose = {
+    number_plate: string;
+    x: number;
+    y: number;
+    rotation: number;
+  };
+</script>
+
 <script lang="ts">
-  import { onMount, onDestroy } from "svelte";
+  import { onMount } from "svelte";
   import * as PIXI from "pixi.js";
   import { Compass } from "./Vehicles/Map/compass";
   import { createPermanentRoom } from "./Vehicles/Map/permanentRoom";
@@ -8,135 +19,201 @@
   import { createGridLayer } from "./Vehicles/Map/uiGridLayer";
   import { endpointRoot } from "../../endpoint";
 
-  let container: HTMLDivElement;
-  let app: PIXI.Application;
+  // The live state is bindable, so a page can show it next to the map.
+  // Clicking a car sets `selected` to its plate; clicking the floor clears it.
+  let {
+    signal = $bindable<MapSignal>("connecting"),
+    carsOnMap = $bindable(0),
+    poses = $bindable<Record<string, CarPose>>({}),
+    selected = $bindable<string | null>(null),
+  }: {
+    signal?: MapSignal;
+    carsOnMap?: number;
+    poses?: Record<string, CarPose>;
+    selected?: string | null;
+  } = $props();
 
-  type Pose = { number_plate: string; x: number; y: number; rotation: number };
+  type CarSprite = { body: PIXI.Container; ring: PIXI.Graphics };
+  // Plain (not $state): Pixi objects must not be proxied.
+  const cars = new Map<string, CarSprite>();
 
-  let hardwareContainer: PIXI.Container;
-  let hardwareMap = new Map<string, PIXI.Container>();
+  // Red square around the selected car, in cm (the car is about 21 x 14 cm).
+  function createRing() {
+    const ring = new PIXI.Graphics();
+    ring.rect(-17, -17, 34, 34);
+    ring.stroke({ color: 0xff3c3c, width: 2.5 });
+    ring.visible = false;
+    return ring;
+  }
 
-  onMount(async () => {
-    app = new PIXI.Application();
-
-    const widthPixels = 800;
-    const heightPixels = 533;
-
-    await app.init({
-      width: widthPixels,
-      height: heightPixels,
-      background: "#ffffff",
-      antialias: true,
-    });
-
-    if (container) {
-      container.appendChild(app.canvas);
-    }
-
-    const pixelsPerMeter = 266;
-    const bottomLeftXCm = 270;
-    const bottomLeftYCm = 100;
-
-    const worldContainer = new PIXI.Container();
-    const scaleFactor = pixelsPerMeter / 100;
-
-    worldContainer.x = -bottomLeftXCm * scaleFactor;
-    worldContainer.y = heightPixels + bottomLeftYCm * scaleFactor;
-
-    worldContainer.scale.set(scaleFactor, -scaleFactor);
-
-    const permanentRoom = createPermanentRoom();
-    const boundaries = createBoundaries001();
-
-    // Initialize the hardware container that will hold all dynamic hardware items
-    hardwareContainer = new PIXI.Container();
-
-    worldContainer.addChild(permanentRoom);
-    worldContainer.addChild(boundaries);
-    worldContainer.addChild(hardwareContainer);
-
-    app.stage.addChild(worldContainer);
-
-    const gridLayer = createGridLayer({
-      widthPixels,
-      heightPixels,
-      pixelsPerMeter,
-      bottomLeftXCm,
-      bottomLeftYCm,
-      worldContainer,
-    });
-
-    app.stage.addChild(gridLayer);
-
-    const compass = new Compass();
-    compass.position.set(50, heightPixels - 50);
-    compass.scale.set(0.5);
-    app.stage.addChild(compass);
+  $effect(() => {
+    for (const [plate, car] of cars) car.ring.visible = plate === selected;
   });
 
-  const sse = new EventSource(`${endpointRoot()}/hardware/positions`);
+  // Size of the drawing in CSS pixels; the canvas scales to fit its box.
+  const widthPixels = 800;
+  const heightPixels = 533;
 
-  sse.addEventListener("positions", (event) => {
-    if (!hardwareContainer) return;
+  // Which part of the room is shown, and how big.
+  const pixelsPerMeter = 266;
+  const bottomLeftXCm = 270;
+  const bottomLeftYCm = 100;
 
-    try {
-      const json = JSON.parse(event.data);
-      const dataObj = json.data || json;
-      const poses: Pose[] = Object.values(dataObj);
+  let container: HTMLDivElement;
 
-      const incomingPlates = new Set(poses.map((p) => p.number_plate));
+  onMount(() => {
+    let destroyed = false;
+    let sse: EventSource | null = null;
+    const app = new PIXI.Application();
+    const hardwareContainer = new PIXI.Container();
 
-      for (const [plate, item] of hardwareMap.entries()) {
+    function addCar(plate: string): CarSprite {
+      const body = createHardware001();
+      const ring = createRing();
+      ring.visible = plate === selected;
+      body.addChild(ring);
+
+      // A generous square to click, bigger than the car itself.
+      body.eventMode = "static";
+      body.cursor = "pointer";
+      body.hitArea = new PIXI.Rectangle(-20, -20, 40, 40);
+      body.on("pointertap", (e) => {
+        e.stopPropagation();
+        selected = plate;
+      });
+
+      hardwareContainer.addChild(body);
+      const car = { body, ring };
+      cars.set(plate, car);
+      return car;
+    }
+
+    function applyPoses(incoming: CarPose[]) {
+      const incomingPlates = new Set(incoming.map((p) => p.number_plate));
+
+      for (const [plate, car] of cars) {
         if (!incomingPlates.has(plate)) {
-          hardwareContainer.removeChild(item);
-          item.destroy({ children: true });
-          hardwareMap.delete(plate);
+          hardwareContainer.removeChild(car.body);
+          car.body.destroy({ children: true });
+          cars.delete(plate);
         }
       }
 
-      poses.forEach((pose) => {
-        let hwItem = hardwareMap.get(pose.number_plate);
+      const next: Record<string, CarPose> = {};
+      for (const pose of incoming) {
+        const { body } = cars.get(pose.number_plate) ?? addCar(pose.number_plate);
+        body.x = pose.x;
+        body.y = pose.y;
+        body.rotation = pose.rotation;
+        next[pose.number_plate] = pose;
+      }
 
-        if (!hwItem) {
-          hwItem = createHardware001();
-          hardwareContainer.addChild(hwItem);
-          hardwareMap.set(pose.number_plate, hwItem);
+      poses = next;
+      carsOnMap = cars.size;
+    }
+
+    function connect() {
+      sse = new EventSource(`${endpointRoot()}/hardware/positions`);
+      sse.onopen = () => (signal = "live");
+      sse.onerror = () => {
+        // EventSource retries on its own unless the server refused outright.
+        signal = sse?.readyState === EventSource.CLOSED ? "lost" : "connecting";
+      };
+      sse.addEventListener("positions", (event) => {
+        signal = "live";
+        try {
+          const json = JSON.parse((event as MessageEvent).data);
+          const dataObj = json.data || json;
+          applyPoses(Object.values(dataObj) as CarPose[]);
+        } catch (err) {
+          console.error("Failed to parse hardware positions", err);
         }
-
-        hwItem.x = pose.x;
-        hwItem.y = pose.y;
-        hwItem.rotation = pose.rotation;
       });
-    } catch (err) {
-      console.error("Failed to parse SSE overview data", err);
     }
-  });
 
-  sse.onerror = (err) => {
-    console.error("SSE Error on hardware overview", err);
-  };
+    (async () => {
+      await app.init({
+        width: widthPixels,
+        height: heightPixels,
+        background: "#ffffff",
+        antialias: true,
+        // Draw at screen density; CSS sizes the canvas (see .screen canvas).
+        resolution: window.devicePixelRatio || 1,
+        autoDensity: false,
+      });
 
-  onDestroy(() => {
-    sse.close();
-    if (app) {
-      app.destroy(true, { children: true });
-    }
+      // Left the page while Pixi was starting up.
+      if (destroyed) {
+        app.destroy(true, { children: true });
+        return;
+      }
+
+      container.appendChild(app.canvas);
+
+      const worldContainer = new PIXI.Container();
+      const scaleFactor = pixelsPerMeter / 100;
+
+      worldContainer.x = -bottomLeftXCm * scaleFactor;
+      worldContainer.y = heightPixels + bottomLeftYCm * scaleFactor;
+      worldContainer.scale.set(scaleFactor, -scaleFactor);
+
+      worldContainer.addChild(createPermanentRoom());
+      worldContainer.addChild(createBoundaries001());
+      worldContainer.addChild(hardwareContainer);
+      app.stage.addChild(worldContainer);
+
+      app.stage.addChild(
+        createGridLayer({
+          widthPixels,
+          heightPixels,
+          pixelsPerMeter,
+          bottomLeftXCm,
+          bottomLeftYCm,
+          worldContainer,
+        }),
+      );
+
+      const compass = new Compass();
+      compass.position.set(50, heightPixels - 50);
+      compass.scale.set(0.5);
+      app.stage.addChild(compass);
+
+      // Clicking the floor (anything but a car) clears the selection.
+      app.stage.eventMode = "static";
+      app.stage.hitArea = app.screen;
+      app.stage.on("pointertap", () => (selected = null));
+
+      connect();
+    })();
+
+    return () => {
+      destroyed = true;
+      sse?.close();
+      // Only tear down once init has finished; otherwise the async block does it.
+      if (app.renderer) app.destroy(true, { children: true });
+      cars.clear();
+    };
   });
 </script>
 
-<div class="pixi-wrapper">
-  <div bind:this={container} class="canvas-container"></div>
-</div>
+<div
+  class="screen"
+  bind:this={container}
+  style:aspect-ratio="{widthPixels} / {heightPixels}"
+  role="img"
+  aria-label="Live map of the lab floor with the cars on it"
+></div>
 
 <style>
-  .pixi-wrapper {
-    font-family: sans-serif;
-    color: #e5e7eb;
-    border: 3px black solid;
-    width: fit-content;
+  .screen {
+    width: 100%;
+    background: #fff;
+    overflow: hidden;
   }
 
-  .canvas-container {
-    overflow: hidden;
+  .screen :global(canvas) {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 </style>

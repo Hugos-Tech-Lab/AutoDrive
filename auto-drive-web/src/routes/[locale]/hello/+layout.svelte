@@ -3,7 +3,10 @@
   import { page } from "$app/state";
   import { afterNavigate } from "$app/navigation";
   import { createAuthState, provideAuth } from "$lib/auth.svelte";
-  import { createVehicleList } from "$lib/live/vehicles.svelte";
+  import {
+    createVehicleList,
+    provideVehicleList,
+  } from "$lib/live/vehicles.svelte";
   import { createLabFeed, provideLabFeed } from "$lib/live/labFeed.svelte";
   import StatusLeds, {
     type StatusLed,
@@ -61,10 +64,12 @@
 
   // VEHICLES expands into one button per connected car while you're in it.
   const vehiclesOpen = $derived(isCurrent("vehicles"));
+
+  // One list of vehicles from the cloud, shared with the pages and the CARS
+  // light. Always watched, since the light is on every page.
   const vehicles = createVehicleList();
-  $effect(() => {
-    if (vehiclesOpen) return vehicles.watch();
-  });
+  provideVehicleList(vehicles);
+  onMount(() => vehicles.watch());
 
   // The button being pressed (by href) stays pressed in, keeping its normal
   // colour, from pointer-down until the new page has loaded; the current
@@ -95,7 +100,7 @@
           ? { label: "EDGE", state: "ok", detail: "reporting" }
           : { label: "EDGE", state: "pending", detail: "waiting for data" };
 
-    const n = feed.carsOnline;
+    const n = vehicles.status === "ready" ? vehicles.plates.length : null;
     const cars: StatusLed =
       n === null
         ? { label: "CARS", state: "unknown", detail: "unknown" }

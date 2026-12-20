@@ -488,6 +488,7 @@ msgstr "<0>WASM MCU</0> Uptime: 00:00:00. Firmware: #abcde."
 #: src/lib/components/Dashboard/Dashboard.svelte
 #: src/lib/components/Dashboard/Dashboard.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
+#: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
 msgid "Scripts"
 msgstr "Scripts"
 
@@ -573,6 +574,7 @@ msgstr "Lifecycle"
 #: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
+#: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
 #: src/lib/live/labFeed.svelte.ts
 msgid "NeverStarted"
 msgstr "NeverStarted"
@@ -580,6 +582,9 @@ msgstr "NeverStarted"
 #: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
+#: src/lib/components/Game/Vehicles/CarReadout.svelte
+#: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 #: src/lib/live/labFeed.svelte.ts
 msgid "Active"
 msgstr "Active"
@@ -587,6 +592,8 @@ msgstr "Active"
 #: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
 #: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
+#: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
+#: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
 msgid "Stopped"
 msgstr "Stopped"
 
@@ -792,8 +799,10 @@ msgstr "SIGNAL LOST"
 #~ msgid "CARS ONLINE"
 #~ msgstr "CARS ONLINE"
 
-#~ msgid "DRIVING"
-#~ msgstr "DRIVING"
+#: src/lib/components/Game/Vehicles/CarReadout.svelte
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "DRIVING"
+msgstr "DRIVING"
 
 #~ msgid "IN THE QUEUE"
 #~ msgstr "IN THE QUEUE"
@@ -962,9 +971,8 @@ msgstr "Vehicles · AutoDrive"
 msgid "VEHICLES"
 msgstr "VEHICLES"
 
-#: src/routes/[locale]/hello/vehicles/+page.svelte
-msgid "Pick a car from the menu"
-msgstr "Pick a car from the menu"
+#~ msgid "Pick a car from the menu"
+#~ msgstr "Pick a car from the menu"
 
 #~ msgid "BUGS FIXED"
 #~ msgstr "BUGS FIXED"
@@ -1076,3 +1084,203 @@ msgstr "How to get started?"
 #: src/routes/[locale]/hello/+page.svelte
 msgid "Create an account and explore examples in the Web Editor."
 msgstr "Create an account and explore examples in the Web Editor."
+
+#: src/routes/[locale]/hello/vehicles/+page.svelte
+msgid "Lab floor"
+msgstr "Lab floor"
+
+#~ msgid "Cars on the map"
+#~ msgstr "Cars on the map"
+
+#~ msgid "CARS"
+#~ msgstr "CARS"
+
+#: src/routes/[locale]/hello/vehicles/+page.svelte
+msgid "LAB FLOOR"
+msgstr "LAB FLOOR"
+
+#~ msgid "Pick a car from the menu for its details."
+#~ msgstr "Pick a car from the menu for its details."
+
+#: src/lib/components/Map.svelte
+msgid "Live map of the lab floor with the cars on it"
+msgstr "Live map of the lab floor with the cars on it"
+
+#: src/lib/components/Game/Vehicles/CarReadout.svelte
+msgid "Selected car"
+msgstr "Selected car"
+
+#: src/lib/components/Game/Vehicles/CarReadout.svelte
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Close"
+msgstr "Close"
+
+#: src/lib/components/Game/Vehicles/CarReadout.svelte
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "OFF MAP"
+msgstr "OFF MAP"
+
+#: src/lib/components/Game/Vehicles/CarReadout.svelte
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "IDLE"
+msgstr "IDLE"
+
+#: src/lib/components/Game/Vehicles/CarReadout.svelte
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "POSITION"
+msgstr "POSITION"
+
+#. 0: meters(pose.x); 1: meters(pose.y)
+#. 0: meters(pose.x); 1: meters(pose.y)
+#: src/lib/components/Game/Vehicles/CarReadout.svelte
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "{0} , {1} m"
+msgstr "{0} , {1} m"
+
+#: src/lib/components/Game/Vehicles/CarReadout.svelte
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "HEADING"
+msgstr "HEADING"
+
+#: src/lib/components/Game/Vehicles/CarReadout.svelte
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "TIME"
+msgstr "TIME"
+
+#: src/lib/components/Game/Vehicles/CarReadout.svelte
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "RUN"
+msgstr "RUN"
+
+#: src/lib/components/Game/Vehicles/CarReadout.svelte
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "AUTHOR"
+msgstr "AUTHOR"
+
+#: src/lib/components/Game/Vehicles/CarReadout.svelte
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "STATUS"
+msgstr "STATUS"
+
+#: src/lib/components/Game/Vehicles/CarReadout.svelte
+msgid "CAR"
+msgstr "CAR"
+
+#: src/lib/components/Game/Vehicles/CarReadout.svelte
+msgid "Click a car on the map."
+msgstr "Click a car on the map."
+
+#. 0: g.more
+#: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
+msgid "+{0} MORE"
+msgstr "+{0} MORE"
+
+#: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
+msgid "SCRIPTS"
+msgstr "SCRIPTS"
+
+#: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
+msgid "Deploy failed"
+msgstr "Deploy failed"
+
+#: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
+msgid "Select a vehicle to deploy."
+msgstr "Select a vehicle to deploy."
+
+#. 0: vehicle
+#: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
+msgid "{0} is driving."
+msgstr "{0} is driving."
+
+#: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
+msgid "Deploy to <0/>"
+msgstr "Deploy to <0/>"
+
+#. 0: vehicle
+#: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
+msgid "{0} is already driving"
+msgstr "{0} is already driving"
+
+#. 0: runNo(r.run); 1: vehicle
+#: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
+msgid "Deploy run {0} to {1}"
+msgstr "Deploy run {0} to {1}"
+
+#: src/routes/[locale]/hello/vehicles/+page.svelte
+msgid "Vehicles on the map"
+msgstr "Vehicles on the map"
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Selected vehicle"
+msgstr "Selected vehicle"
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "VEHICLE"
+msgstr "VEHICLE"
+
+#~ msgid "Click a vehicle on the map."
+#~ msgstr "Click a vehicle on the map."
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Click a vehicle on the map, or pick one below."
+msgstr "Click a vehicle on the map, or pick one below."
+
+#. 0: p
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "{0}: on the map"
+msgstr "{0}: on the map"
+
+#. 0: p
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "{0}: not on the map"
+msgstr "{0}: not on the map"
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "ALL VEHICLES"
+msgstr "ALL VEHICLES"
+
+#: src/lib/components/Game/Vehicles/StreamSlot.svelte
+msgid "NO SIGNAL"
+msgstr "NO SIGNAL"
+
+#: src/lib/components/Game/Vehicles/StreamSlot.svelte
+msgid "LIVE STREAM COMING SOON"
+msgstr "LIVE STREAM COMING SOON"
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Failed"
+msgstr "Failed"
+
+#. 0: plate
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "{0} is driving a script"
+msgstr "{0} is driving a script"
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Sign in to send a vehicle home"
+msgstr "Sign in to send a vehicle home"
+
+#. 0: plate
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Queue the go-home script and deploy it to {0}"
+msgstr "Queue the go-home script and deploy it to {0}"
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "QUEUING…"
+msgstr "QUEUING…"
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "DEPLOYING…"
+msgstr "DEPLOYING…"
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "⌂ GO HOME"
+msgstr "⌂ GO HOME"
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Sent home."
+msgstr "Sent home."
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Sign in to send it home."
+msgstr "Sign in to send it home."

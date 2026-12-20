@@ -77,8 +77,9 @@ msgstr ""
 msgid "CREATE ACCOUNT"
 msgstr ""
 
-#~ msgid "SIGNAL LOST"
-#~ msgstr ""
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "SIGNAL LOST"
+msgstr ""
 
 #: src/lib/components/Game/Home/LabWorkerHome.svelte
 #: src/lib/components/Game/Home/PlayerHome.svelte
@@ -1018,4 +1019,28 @@ msgstr ""
 #. 0: runNo(meta.run_number)
 #: src/lib/components/Game/Vehicles/ScriptReadout.svelte
 msgid "Download the source of run {0} as WebAssembly text (.wat)"
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "CONNECTING…"
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "LIVE"
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "LOGS"
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "Script logs"
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "Fetching logs…"
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "No log lines yet."
 msgstr ""

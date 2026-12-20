@@ -1,4 +1,5 @@
 import { endpointRoot } from '../../endpoint';
+import { readSse, type SseEvent } from './sse';
 
 /**
  * Queues a script with the cloud:
@@ -16,7 +17,7 @@ export const MAX_COMMENT = 50;
 /** The cloud refuses uploads over 32 KB. */
 export const MAX_SCRIPT_BYTES = 32 * 1024;
 
-export type EnqueueEvent = { event: string; data: string };
+export type EnqueueEvent = SseEvent;
 
 export type EnqueueOptions = {
   script: Blob;
@@ -52,32 +53,5 @@ export async function enqueueScript({
     throw new Error(text || `Enqueue failed (HTTP ${res.status})`);
   }
 
-  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-  let buffer = '';
-  let event = 'message';
-  let data: string[] = [];
-
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buffer += value;
-
-    let nl: number;
-    while ((nl = buffer.indexOf('\n')) >= 0) {
-      const line = buffer.slice(0, nl).replace(/\r$/, '');
-      buffer = buffer.slice(nl + 1);
-
-      if (line === '') {
-        // A blank line ends one event.
-        if (data.length) onEvent({ event, data: data.join('\n') });
-        event = 'message';
-        data = [];
-      } else if (line.startsWith('event:')) {
-        event = line.slice(6).trim();
-      } else if (line.startsWith('data:')) {
-        data.push(line.slice(5).replace(/^ /, ''));
-      }
-      // Lines starting with ':' are keep-alive comments.
-    }
-  }
+  await readSse(res.body, onEvent);
 }

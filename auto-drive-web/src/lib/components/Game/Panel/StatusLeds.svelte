@@ -87,10 +87,10 @@
 
   /* Engraved label: dark text with a light edge underneath. */
   .label {
-    color: #1c1f24;
-    font-size: 0.5rem;
+    color: #0b0c0f;
+    font-size: 0.6rem;
     letter-spacing: 0.1em;
-    text-shadow: 0 1px 0 #ffffff1f;
+    text-shadow: 0 1px 0 #ffffff38;
     white-space: nowrap;
     user-select: none;
   }

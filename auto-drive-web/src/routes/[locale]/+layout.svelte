@@ -12,6 +12,8 @@
     type StatusLed,
   } from "$lib/components/Game/Panel/StatusLeds.svelte";
   import Bug from "$lib/components/Game/Panel/Bug.svelte";
+  import SeriesPicker from "$lib/components/Game/Panel/SeriesPicker.svelte";
+  import { createSeriesState, provideSeries } from "$lib/series.svelte";
 
   let { children } = $props();
 
@@ -86,9 +88,14 @@
   // VEHICLES expands into one button per connected car while you're in it.
   const vehiclesOpen = $derived(isCurrent("vehicles"));
 
+  // The series picked in the top bar, shared with every page.
+  const series = createSeriesState();
+  provideSeries(series);
+
   // One list of vehicles from the cloud, shared with the pages and the CARS
-  // light. Always watched, since the light is on every page.
-  const vehicles = createVehicleList();
+  // light, holding only the chosen series' cars. Always watched, since the
+  // light is on every page.
+  const vehicles = createVehicleList(series);
   provideVehicleList(vehicles);
   onMount(() => vehicles.watch());
 
@@ -150,7 +157,10 @@
 
 <div class="shell">
   <header class="topbar">
-    <a class="title" href={hrefFor("")}>AutoDrive</a>
+    <div class="brand">
+      <a class="title" href={hrefFor("")}>AutoDrive</a>
+      <SeriesPicker {series} />
+    </div>
     <div class="top-leds">
       <StatusLeds leds={statusLeds} />
     </div>
@@ -328,12 +338,21 @@
   .topbar {
     grid-area: top;
     position: relative;
-    display: flex;
-    justify-content: space-between;
+    /* Title | lights | player: the outer columns share the spare room
+       equally, so the lights sit in the middle of the bar. */
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
+    gap: 1.5rem;
     padding: 1.25rem 2rem;
     border-bottom: 2px solid #000;
     font-size: 1.5rem;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
   }
 
   .title {
@@ -352,6 +371,8 @@
   }
 
   .player {
+    grid-column: 3;
+    justify-self: end;
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -410,10 +431,6 @@
     z-index: 2;
   }
 
-  .top-leds {
-    margin: 0 auto;
-  }
-
   /* Bottom of the side panel: the scripts-ran counter. */
   .menu-footer {
     margin-top: auto;
@@ -430,10 +447,10 @@
   }
 
   .engraved {
-    color: #1c1f24;
-    font-size: 0.6rem;
+    color: #0b0c0f;
+    font-size: 0.7rem;
     letter-spacing: 0.12em;
-    text-shadow: 0 1px 0 #ffffff1f;
+    text-shadow: 0 1px 0 #ffffff38;
     user-select: none;
   }
 
@@ -553,10 +570,10 @@
   .note {
     margin-top: 4px;
     padding: 6px 0.75rem;
-    color: #1c1f24;
-    font-size: 0.7rem;
+    color: #0b0c0f;
+    font-size: 0.8rem;
     letter-spacing: 0.12em;
-    text-shadow: 0 1px 0 #ffffff1f;
+    text-shadow: 0 1px 0 #ffffff38;
     user-select: none;
   }
 

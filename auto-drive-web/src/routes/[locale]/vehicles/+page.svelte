@@ -137,10 +137,10 @@
   }
 
   .engraved {
-    color: #1c1f24;
-    font-size: 0.7rem;
+    color: #0b0c0f;
+    font-size: 0.8rem;
     letter-spacing: 0.12em;
-    text-shadow: 0 1px 0 #ffffff1f;
+    text-shadow: 0 1px 0 #ffffff38;
     user-select: none;
   }
 

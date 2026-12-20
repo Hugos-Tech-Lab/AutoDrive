@@ -3,10 +3,7 @@
 
 extern crate alloc;
 
-use auto_drive_sdk::functions::{
-    utils::{delay, print},
-    vehicle::helpers::go_home::go_home,
-};
+use auto_drive_sdk::functions::utils::{delay, print};
 use the_beginner_car_wasm_protocol::guest::{set_left_motor_pwm, set_right_motor_pwm};
 
 #[auto_drive_sdk::main]

@@ -8,6 +8,8 @@ use the_beginner_car_wasm_protocol::guest::{set_left_motor_pwm, set_right_motor_
 
 #[auto_drive_sdk::main]
 fn main() {
-    go_home();
-    go_home();
+    // go_home();
+    // go_home();
+
+    print("hi");
 }

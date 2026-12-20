@@ -26,7 +26,6 @@ dist-ssr
 .wuchale
 .svelte-kit
 build
-!cyth.wasm
 
 # Scripts the site deploys itself (e.g. GO HOME) are part of the source.
 !src/lib/assets/scripts/*.wasm

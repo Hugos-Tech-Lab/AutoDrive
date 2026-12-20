@@ -1,7 +1,3 @@
 ## The website for AutoDrive.
 
-### Components
-
-#### Landing page.
-
-#### Dasboard.
+Pages live in `src/routes/[locale]/`: home, vehicles, leaderboard, editor and the account pages.

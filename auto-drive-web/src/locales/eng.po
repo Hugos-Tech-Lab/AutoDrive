@@ -983,3 +983,21 @@ msgstr "Stop run {0}"
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "x"
 msgstr "x"
+
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "Content-Type"
+msgstr "Content-Type"
+
+#. 0: token
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "Bearer {0}"
+msgstr "Bearer {0}"
+
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "Sign in to deploy your runs."
+msgstr "Sign in to deploy your runs."
+
+#. 0: meta.owner_name || "its author"
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "Only {0} or a lab worker can deploy this run."
+msgstr "Only {0} or a lab worker can deploy this run."

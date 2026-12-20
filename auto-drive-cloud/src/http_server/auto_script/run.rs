@@ -2,7 +2,7 @@ use auto_drive_edge_protocol::auto_drive_edge_service::v1::StartAutoScriptReques
 use serde::{Deserialize, Serialize};
 use warp::{Filter, http::StatusCode};
 
-use crate::edge_client::EdgeClient;
+use crate::{auth::authorize_run, edge_client::EdgeClient, supabase::Supabase};
 
 #[derive(Deserialize)]
 pub struct RunAutoScriptPayload {
@@ -16,20 +16,42 @@ struct ApiResponse {
     message: String,
 }
 
+/// POST /autoscript/run { run_uuid, number_plate } -> { success, message }
+/// Only the run's owner or a lab worker may deploy it.
 pub fn auto_script_run(
-    edge_client: EdgeClient,
+    edge: EdgeClient,
+    supabase: Supabase,
 ) -> impl Filter<Extract = (impl warp::Reply,), Error = warp::Rejection> + Clone {
-    let edge_client = edge_client.handle.clone();
+    let edge_client = edge.handle.clone();
 
     warp::path!("autoscript" / "run")
         .and(warp::post())
         .and(warp::header::optional::<String>("authorization"))
         .and(warp::body::json::<RunAutoScriptPayload>())
         .and_then(
-            move |_auth_header: Option<String>, payload: RunAutoScriptPayload| {
+            move |auth_header: Option<String>, payload: RunAutoScriptPayload| {
                 let mut edge_client = edge_client.clone();
+                let edge = edge.clone();
+                let supabase = supabase.clone();
 
                 async move {
+                    if let Err(err) = authorize_run(
+                        &supabase,
+                        &edge,
+                        auth_header.as_deref(),
+                        &payload.run_uuid,
+                    )
+                    .await
+                    {
+                        let reply = warp::reply::json(&ApiResponse {
+                            success: false,
+                            message: err.message,
+                        });
+                        return Ok::<_, warp::Rejection>(warp::reply::with_status(
+                            reply, err.status,
+                        ));
+                    }
+
                     let request = StartAutoScriptRequest {
                         run_uuid: payload.run_uuid,
                         number_plate: payload.number_plate,

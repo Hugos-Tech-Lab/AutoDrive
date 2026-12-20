@@ -1,7 +1,7 @@
 <script lang="ts">
   import { getLabFeed } from "$lib/live/labFeed.svelte";
   import type { CarPose } from "$lib/components/Map.svelte";
-  import { getAuth } from "$lib/auth.svelte";
+  import { currentAccessToken, getAuth } from "$lib/auth.svelte";
   import { sendHome, type GoHomeStep } from "./goHome";
 
   let {
@@ -34,12 +34,13 @@
   );
 
   async function goHome() {
-    const session = auth.current.session;
-    if (!plate || !session || homeBusy) return;
+    if (!plate || !auth.current.session || homeBusy) return;
     const target = plate;
     home = { plate: target, step: "enqueuing" };
     try {
-      await sendHome(target, session.access_token, (step) => {
+      const token = await currentAccessToken();
+      if (!token) throw new Error("Sign in first");
+      await sendHome(target, token, (step) => {
         home = { plate: target, step };
       });
       home = { plate: target, step: "sent" };

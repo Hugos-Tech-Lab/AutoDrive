@@ -102,6 +102,15 @@ impl AutoScripts {
         Ok(())
     }
 
+    /// Username of whoever queued run `run_uuid`, if the edge knows the run.
+    pub fn owner_of(&self, run_uuid: &str) -> Option<String> {
+        self.auto_scripts
+            .borrow()
+            .iter()
+            .find(|auto_script| auto_script.metadata.run_uuid == run_uuid)
+            .map(|auto_script| auto_script.metadata.owner_name.clone())
+    }
+
     pub fn stream(&self) -> impl Stream<Item = Vec<AutoScript>> + Send + Sync + 'static {
         WatchStream::new(self.auto_scripts.clone())
     }

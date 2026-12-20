@@ -79,6 +79,15 @@ export function viewerOf(state: AuthState): Viewer | null {
   return state.role;
 }
 
+/**
+ * The signed-in session's access token, refreshed first if it has expired,
+ * or null when signed out. The cloud accepts it as `Authorization: Bearer`.
+ */
+export async function currentAccessToken(): Promise<string | null> {
+  const { data } = await supabase.auth.getSession();
+  return data.session?.access_token ?? null;
+}
+
 const AUTH_KEY = Symbol('auth');
 
 /** Call once in a layout, during component init. */

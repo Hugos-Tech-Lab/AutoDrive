@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use std::convert::Infallible;
 use warp::{Filter, Reply, http::StatusCode};
 
-use crate::edge_client::EdgeClient;
+use crate::{auth::authorize_run, edge_client::EdgeClient, supabase::Supabase};
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct CloneAutoScriptRequest {
@@ -20,15 +20,38 @@ struct CloneAutoScriptResponse {
 
 /// POST /autoscript/clone { existing_run_uuid } -> { success, message, run_uuid? }
 /// Queues a copy of an existing run (same script, owner and comment).
+/// Only the run's owner or a lab worker may clone it.
 pub fn auto_script_clone(
     edge: EdgeClient,
+    supabase: Supabase,
 ) -> impl Filter<Extract = (impl warp::Reply,), Error = warp::Rejection> + Clone {
     warp::path!("autoscript" / "clone")
         .and(warp::post())
+        .and(warp::header::optional::<String>("authorization"))
         .and(warp::body::json::<CloneAutoScriptRequest>())
-        .and_then(move |clone_request: CloneAutoScriptRequest| {
+        .and_then(move |auth_header: Option<String>, clone_request: CloneAutoScriptRequest| {
             let edge = edge.clone();
+            let supabase = supabase.clone();
             async move {
+                if let Err(err) = authorize_run(
+                    &supabase,
+                    &edge,
+                    auth_header.as_deref(),
+                    &clone_request.existing_run_uuid,
+                )
+                .await
+                {
+                    let reply = CloneAutoScriptResponse {
+                        success: false,
+                        message: err.message,
+                        run_uuid: None,
+                    };
+                    return Ok::<_, Infallible>(
+                        warp::reply::with_status(warp::reply::json(&reply), err.status)
+                            .into_response(),
+                    );
+                }
+
                 let (reply, status) = match edge
                     .scripts
                     .clone_auto_script(clone_request.existing_run_uuid)

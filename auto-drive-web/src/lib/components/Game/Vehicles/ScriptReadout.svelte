@@ -24,6 +24,7 @@
   import { getLabFeed } from "$lib/live/labFeed.svelte";
   import { formatDate } from "$lib/formatDate";
   import { endpointRoot } from "../../../../endpoint";
+  import { currentAccessToken, getAuth } from "$lib/auth.svelte";
   import type { CarPose } from "$lib/components/Map.svelte";
   import type { VehicleListStatus } from "$lib/live/vehicles.svelte";
 
@@ -52,6 +53,7 @@
   } = $props();
 
   const feed = getLabFeed();
+  const auth = getAuth();
   const locale = $derived(page.params.locale ?? "eng");
 
   const meta = $derived(feed.scripts?.find((s) => s.run_uuid === runUuid));
@@ -65,6 +67,21 @@
   });
 
   const queued = $derived(meta?.lifecycle === "NeverStarted");
+
+  // The cloud lets only the run's owner, or a lab worker, deploy, clone or
+  // cancel it.
+  const mayAct = $derived.by(() => {
+    const a = auth.current;
+    if (a.status !== "AUTHENTICATED" || !meta) return false;
+    return a.role === "lab_worker" || a.username === meta.owner_name;
+  });
+  const signedOut = $derived(auth.current.status === "GUEST");
+
+  async function authHeaders(): Promise<Record<string, string>> {
+    const token = await currentAccessToken();
+    if (!token) throw new Error("Sign in first");
+    return { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
+  }
 
   // Vehicles already driving a script can't take another.
   const busy = $derived(
@@ -88,7 +105,7 @@
   async function post(path: string, body: unknown) {
     const res = await fetch(`${endpointRoot()}${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: await authHeaders(),
       body: JSON.stringify(body),
     });
     const data = await res.json().catch(() => ({}));
@@ -154,7 +171,7 @@
     try {
       const res = await fetch(`${endpointRoot()}/autoscript/cancel`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await authHeaders(),
         body: JSON.stringify({ run_uuid: run }),
       });
       if (!res.ok) {
@@ -261,7 +278,7 @@
       </dd>
     </dl>
 
-    {#if !stopped}
+    {#if !stopped && mayAct}
       <div class="cancel">
         <button
           type="button"
@@ -281,7 +298,15 @@
 
     <div class="deploy">
       <h3>DEPLOY</h3>
-      {#if registered.length}
+      {#if !mayAct}
+        <p class="hint">
+          {signedOut
+            ? "Sign in to deploy your runs."
+            : auth.current.status === "LOADING"
+              ? "CHECKING SIGN-IN…"
+              : `Only ${meta.owner_name || "its author"} or a lab worker can deploy this run.`}
+        </p>
+      {:else if registered.length}
         <ul>
           {#each registered as p (p)}
             <li class="vehicle-row">

@@ -5,7 +5,9 @@ export const getUsername = async (user: User) => {
   let username = "";
   try {
     const userId = user.id;
-    const storageKey = `username:${userId}`;
+    // Renamed from `username:` when this started reading the profile, so
+    // older cached display names are not reused.
+    const storageKey = `profile-username:${userId}`;
     const cacheDuration = 60 * 60 * 1000; // 1 hour
 
     const cached = localStorage.getItem(storageKey);
@@ -37,6 +39,16 @@ export const getUsername = async (user: User) => {
   return username;
 };
 
-export const getUsernameFromSupabase = (user: User) => {
-  return user.user_metadata?.display_name;
+/**
+ * The username in the player's profile: the name runs are queued under, and
+ * what the cloud compares when deciding who may deploy or cancel a run. It
+ * can differ from the sign-up `display_name`, which is cleaned up to make it.
+ */
+export const getUsernameFromSupabase = async (user: User): Promise<string> => {
+  const { data } = await supabase
+    .from("profiles")
+    .select("username")
+    .eq("id", user.id)
+    .maybeSingle();
+  return data?.username ?? user.user_metadata?.display_name;
 };

@@ -8,6 +8,9 @@ import { enqueueScript } from '../../../autoscript/enqueue';
  *
  *   POST /autoscript/enqueue  multipart { file, args } -> SSE; event "run_uuid" carries the run
  *   POST /autoscript/run      { run_uuid, number_plate } -> { success, message? }
+ *
+ * Both need the player's access token: the cloud only deploys a run for its
+ * owner (or a lab worker).
  */
 
 /** Stored as the run's comment, so the queue shows what it is (cloud limit: < 50 chars). */
@@ -29,7 +32,10 @@ export async function sendHome(
   onStep?.('deploying');
   const res = await fetch(`${endpointRoot()}/autoscript/run`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
     body: JSON.stringify({ run_uuid: runUuid, number_plate: numberPlate }),
   });
   const data = await res.json().catch(() => ({}));

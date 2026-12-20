@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy, tick } from "svelte";
   import { page } from "$app/state";
-  import { getAuth } from "$lib/auth.svelte";
+  import { currentAccessToken, getAuth } from "$lib/auth.svelte";
   import {
     enqueueScript,
     MAX_COMMENT,
@@ -84,11 +84,13 @@
     lines = [];
 
     try {
+      const accessToken = await currentAccessToken();
+      if (!accessToken) throw new Error("Sign in first");
       await enqueueScript({
         script: file,
         filename: file.name,
         comment: comment.trim(),
-        accessToken: auth.current.session.access_token,
+        accessToken,
         signal: abort.signal,
         onEvent: ({ event, data }: { event: string; data: string }) => {
           if (event === "run_uuid") runUuid = data.trim();

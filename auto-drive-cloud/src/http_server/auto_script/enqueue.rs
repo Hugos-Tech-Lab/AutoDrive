@@ -1,6 +1,7 @@
 use std::convert::Infallible;
 use std::time::Duration;
 
+use crate::auth::authenticate;
 use crate::edge_client::EdgeClient;
 use crate::supabase::Supabase;
 
@@ -49,28 +50,10 @@ async fn handle_enqueue(
     edge_client: EdgeClient,
     supabase: Supabase,
 ) -> Result<warp::reply::Response, Infallible> {
-    let api_key = auth_header
-        .as_deref()
-        .and_then(|header| header.strip_prefix("Bearer "))
-        .map(str::trim)
-        .unwrap_or_default();
-
-    let owner = match supabase.verify_api_key(api_key).await {
-        Ok(Some(owner)) => owner,
-        Ok(None) => {
-            return Ok(warp::reply::with_status(
-                "Unauthorized: Invalid or missing API key",
-                StatusCode::UNAUTHORIZED,
-            )
-            .into_response());
-        }
+    let owner = match authenticate(&supabase, auth_header.as_deref()).await {
+        Ok(caller) => caller,
         Err(err) => {
-            warn!("could not verify API key with Supabase: {err:#}");
-            return Ok(warp::reply::with_status(
-                "Could not verify the AUTH_TOKEN (API KEY) right now, try again later",
-                StatusCode::SERVICE_UNAVAILABLE,
-            )
-            .into_response());
+            return Ok(warp::reply::with_status(err.message, err.status).into_response());
         }
     };
 

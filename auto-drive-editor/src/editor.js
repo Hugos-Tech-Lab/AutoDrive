@@ -1,10 +1,10 @@
 import {
   ENQUEUE_URL,
   CANCEL_URL,
-  AUTH_TOKEN,
   BUILTIN_CODE,
   HOST_FUNCTIONS,
 } from "./api.js";
+import { accessToken, SIGN_IN_URL } from "./auth.js";
 
 class EditorConsole {
   constructor(model, editorTabs, editor) {
@@ -109,9 +109,15 @@ class EditorConsole {
     formData.append("args", "");
 
     try {
+      const token = await accessToken();
+      if (!token) {
+        this.error(`Sign in to run scripts: ${SIGN_IN_URL}`);
+        return;
+      }
+
       const response = await fetch(ENQUEUE_URL, {
         method: "POST",
-        headers: { Authorization: `Bearer ${AUTH_TOKEN}` },
+        headers: { Authorization: `Bearer ${token}` },
         body: formData,
         signal: controller.signal,
       });
@@ -291,11 +297,14 @@ class EditorConsole {
 
   async cancelRun(runUuid) {
     try {
+      const token = await accessToken();
+      if (!token) throw new Error(`sign in first: ${SIGN_IN_URL}`);
+
       const response = await fetch(CANCEL_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${AUTH_TOKEN}`,
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ run_uuid: runUuid }),
       });

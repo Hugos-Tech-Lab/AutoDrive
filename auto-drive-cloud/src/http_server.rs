@@ -18,12 +18,12 @@ pub mod vehicle;
 
 pub async fn http_server(edge: EdgeClient, supabase: Supabase) {
     let server = tokio::spawn(async move {
-        let auto_script_cancel = auto_script_cancel(edge.clone());
+        let auto_script_cancel = auto_script_cancel(edge.clone(), supabase.clone());
         let auto_script_enqueue = auto_script_enqueue(edge.clone(), supabase.clone());
         let auto_script_logs = auto_script_logs(edge.clone());
         let auto_script_overview = auto_script_overview(edge.clone());
-        let auto_script_run = auto_script_run(edge.clone());
-        let auto_script_clone = auto_script_clone(edge.clone());
+        let auto_script_run = auto_script_run(edge.clone(), supabase.clone());
+        let auto_script_clone = auto_script_clone(edge.clone(), supabase.clone());
         let auto_script_inspect = auto_script_inspect(edge.clone());
 
         let vehicle_overview = vehicle_overview(edge.clone());

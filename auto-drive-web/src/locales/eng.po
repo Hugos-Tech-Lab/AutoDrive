@@ -756,9 +756,8 @@ msgstr "PLAYER · {0}"
 msgid "YOUR CAR IS <0>WAITING.</0>"
 msgstr "YOUR CAR IS <0>WAITING.</0>"
 
-#: src/lib/components/Game/Home/PlayerHome.svelte
-msgid "Write a script, send it to the lab, and watch a real car drive it."
-msgstr "Write a script, send it to the lab, and watch a real car drive it."
+#~ msgid "Write a script, send it to the lab, and watch a real car drive it."
+#~ msgstr "Write a script, send it to the lab, and watch a real car drive it."
 
 #. 0: formatSeconds(myBest)
 #: src/lib/components/Game/Home/PlayerHome.svelte
@@ -857,3 +856,7 @@ msgstr "NOW"
 #: src/lib/components/Game/Home/LabWorkerHome.svelte
 msgid "LAST RUN"
 msgstr "LAST RUN"
+
+#: src/lib/components/Game/Home/PlayerHome.svelte
+msgid "Write a script, send to the lab, and watch it drive."
+msgstr "Write a script, send to the lab, and watch it drive."

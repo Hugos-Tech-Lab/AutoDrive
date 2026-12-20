@@ -30,7 +30,10 @@
     const me = username.toLowerCase();
     return feed.scripts
       .filter((s) => s.owner_name.toLowerCase() === me)
-      .sort((a, b) => Date.parse(b.script_queue_time) - Date.parse(a.script_queue_time));
+      .sort(
+        (a, b) =>
+          Date.parse(b.script_queue_time) - Date.parse(a.script_queue_time),
+      );
   });
 
   const myBest = $derived.by(() => {
@@ -48,21 +51,36 @@
 
   // Other ways into scripting, under the big button.
   const tools = $derived([
-    { href: `${base}/script`, label: "HOW TO SCRIPT", hint: "A short guide to your first script." },
-    { href: `${base}/script/deploy`, label: "WEB DEPLOY", hint: "Send a script to the lab queue." },
-    { href: `${base}/script/api-key`, label: "API KEY", hint: "Upload from your own tools." },
+    {
+      href: `${base}/script`,
+      label: "HOW TO SCRIPT",
+      hint: "A short guide to your first script.",
+    },
+    {
+      href: `${base}/script/deploy`,
+      label: "WEB DEPLOY",
+      hint: "Send a script to the lab queue.",
+    },
+    {
+      href: `${base}/script/api-key`,
+      label: "API KEY",
+      hint: "Upload from your own tools.",
+    },
   ]);
 
-  const count = (n: number | null) => (n === null ? "--" : String(n).padStart(2, "0"));
+  const count = (n: number | null) =>
+    n === null ? "--" : String(n).padStart(2, "0");
 </script>
 
 <div class="home">
   <header class="hero">
     <p class="kicker">PLAYER · {(username || "PLAYER").toUpperCase()}</p>
     <h1>YOUR CAR IS <em>WAITING.</em></h1>
-    <p class="lead">Write a script, send it to the lab, and watch a real car drive it.</p>
+    <p class="lead">Write a script, send to the lab, and watch it drive.</p>
     <div class="start">
-      <HomeButton primary big href={`${base}/script/editor`}>START SCRIPTING</HomeButton>
+      <HomeButton primary big href={`${base}/script/editor`}>
+        START SCRIPTING
+      </HomeButton>
     </div>
   </header>
 
@@ -83,7 +101,9 @@
 
       {#if myRuns === null}
         <p class="empty">
-          {feed.connection === "offline" ? "The lab can't be reached right now." : "Loading…"}
+          {feed.connection === "offline"
+            ? "The lab can't be reached right now."
+            : "Loading…"}
         </p>
       {:else if myRuns.length === 0}
         <p class="empty">
@@ -99,7 +119,9 @@
               <span class="num">#{run.run_number}</span>
               <span class="tone {status.tone}">{status.label}</span>
               <span class="where">{run.vehicle_number_plate ?? ""}</span>
-              <span class="time">{time === null ? "" : formatSeconds(time)}</span>
+              <span class="time">
+                {time === null ? "" : formatSeconds(time)}
+              </span>
             </li>
           {/each}
         </ol>
@@ -111,13 +133,24 @@
 
     <HomePanel title="LAB RIGHT NOW">
       <dl class="stats">
-        <div><dt>CARS ONLINE</dt><dd>{count(carsOnline)}</dd></div>
-        <div><dt>DRIVING</dt><dd>{count(feed.scripts ? feed.driving.length : null)}</dd></div>
-        <div><dt>IN QUEUE</dt><dd>{count(feed.queued)}</dd></div>
+        <div>
+          <dt>CARS ONLINE</dt>
+          <dd>{count(carsOnline)}</dd>
+        </div>
+        <div>
+          <dt>DRIVING</dt>
+          <dd>{count(feed.scripts ? feed.driving.length : null)}</dd>
+        </div>
+        <div>
+          <dt>IN QUEUE</dt>
+          <dd>{count(feed.queued)}</dd>
+        </div>
       </dl>
       {#if feed.bestRecent}
         <p class="best">
-          Time to beat: <strong>{formatSeconds(feed.bestRecent.seconds)}</strong>
+          Time to beat: <strong>
+            {formatSeconds(feed.bestRecent.seconds)}
+          </strong>
           by {feed.bestRecent.owner}
         </p>
       {/if}

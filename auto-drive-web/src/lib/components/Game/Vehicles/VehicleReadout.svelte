@@ -72,7 +72,10 @@
 
   const meters = (cm: number) => (cm / 100).toFixed(2);
   const degrees = (rad: number) =>
-    String(Math.round((((rad * 180) / Math.PI) % 360 + 360) % 360)).padStart(3, "0");
+    String(Math.round(((((rad * 180) / Math.PI) % 360) + 360) % 360)).padStart(
+      3,
+      "0",
+    );
   const clock = (s: number) =>
     `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 </script>
@@ -81,7 +84,9 @@
   {#if plate}
     <header class="head">
       <h2>{plate}</h2>
-      <button type="button" class="close" aria-label="Close" onclick={onclose}>×</button>
+      <button type="button" class="close" aria-label="Close" onclick={onclose}>
+        x
+      </button>
     </header>
 
     <dl>
@@ -132,7 +137,7 @@
         {:else if homeHere?.step === "deploying"}
           DEPLOYING…
         {:else}
-          ⌂ GO HOME
+          GO HOME
         {/if}
       </button>
       {#if homeHere?.step === "sent"}
@@ -145,9 +150,11 @@
     </div>
   {:else}
     <h2 class="head muted">VEHICLE</h2>
-    <p class="hint">Click a vehicle on the map or pick one in its corner, or pick a script to deploy it.</p>
+    <p class="hint">
+      Click a vehicle on the map or pick one in its corner, or pick a script to
+      deploy it.
+    </p>
   {/if}
-
 </section>
 
 <style>

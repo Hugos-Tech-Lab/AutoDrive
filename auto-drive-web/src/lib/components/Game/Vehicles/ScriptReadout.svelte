@@ -130,6 +130,46 @@
     }
   }
 
+  // A run can be cancelled until it has stopped: a queued one stops at
+  // once, a running one goes through CANCELLING first.
+  const stopped = $derived(
+    !!meta?.lifecycle && typeof meta.lifecycle === "object" && "Stopped" in meta.lifecycle,
+  );
+  const cancelling = $derived(
+    !!meta?.lifecycle &&
+      typeof meta.lifecycle === "object" &&
+      "Active" in meta.lifecycle &&
+      meta.lifecycle.Active === "Cancelling",
+  );
+  let cancelBusy = $state<string | null>(null);
+  let cancelError = $state<{ run: string; message: string } | null>(null);
+  const cancelErrorHere = $derived(cancelError?.run === runUuid ? cancelError.message : null);
+
+  // Unlike run and clone, cancel answers in plain text, not JSON.
+  async function cancel() {
+    if (cancelBusy) return;
+    const run = runUuid;
+    cancelBusy = run;
+    cancelError = null;
+    try {
+      const res = await fetch(`${endpointRoot()}/autoscript/cancel`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ run_uuid: run }),
+      });
+      if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        throw new Error(text || `HTTP ${res.status}`);
+      }
+    } catch (err) {
+      const message =
+        err instanceof TypeError ? "NETWORK ERROR" : err instanceof Error ? err.message : "FAILED";
+      cancelError = { run, message: message.toUpperCase() };
+    } finally {
+      cancelBusy = null;
+    }
+  }
+
   // The clone's run number, once the feed shows it.
   const newRunNumber = $derived.by(() => {
     const id = resultHere?.ok ? resultHere.newRun : undefined;
@@ -220,6 +260,24 @@
         {meta.uploaded_script_hash.slice(0, 12)}
       </dd>
     </dl>
+
+    {#if !stopped}
+      <div class="cancel">
+        <button
+          type="button"
+          disabled={cancelling || cancelBusy !== null}
+          title={queued
+            ? `Remove run ${runNo(meta.run_number)} from the queue`
+            : `Stop run ${runNo(meta.run_number)}`}
+          onclick={cancel}
+        >
+          {cancelling ? "CANCELLING…" : cancelBusy === runUuid ? "SENDING CANCEL…" : "CANCEL"}
+        </button>
+        {#if cancelErrorHere}
+          <p class="note down" role="alert">{cancelErrorHere}</p>
+        {/if}
+      </div>
+    {/if}
 
     <div class="deploy">
       <h3>DEPLOY</h3>
@@ -476,6 +534,44 @@
 
   .deploy li button:disabled,
   .deploy li button.clone:disabled {
+    background: #2a2e36;
+    color: var(--dim);
+    cursor: not-allowed;
+  }
+
+  .cancel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  /* Same raised block as the deploy buttons, in the alarm colour. */
+  .cancel button {
+    width: 100%;
+    padding: 6px 0.75rem;
+    border: 2px solid #000;
+    border-radius: 2px;
+    background: var(--neon);
+    box-shadow: 4px 4px 0 #000;
+    color: #000;
+    font: inherit;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .cancel button:active:not(:disabled) {
+    transform: translate(4px, 4px);
+    box-shadow: none;
+  }
+
+  .cancel button:focus-visible {
+    outline: 1px dashed var(--text);
+    outline-offset: 3px;
+  }
+
+  .cancel button:disabled {
     background: #2a2e36;
     color: var(--dim);
     cursor: not-allowed;

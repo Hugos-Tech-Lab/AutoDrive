@@ -38,6 +38,7 @@ msgid "NeverStarted"
 msgstr "NeverStarted"
 
 #: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
 #: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 #: src/lib/live/labFeed.svelte.ts
@@ -46,6 +47,7 @@ msgstr "Active"
 
 #: src/lib/components/Game/Home/LabWorkerHome.svelte
 #: src/lib/components/Game/Home/LabWorkerHome.svelte
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
 #: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
 #: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
 msgid "Stopped"
@@ -424,9 +426,8 @@ msgstr "QUEUING…"
 msgid "DEPLOYING…"
 msgstr "DEPLOYING…"
 
-#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
-msgid "⌂ GO HOME"
-msgstr "⌂ GO HOME"
+#~ msgid "⌂ GO HOME"
+#~ msgstr "⌂ GO HOME"
 
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "Sent home."
@@ -960,3 +961,25 @@ msgstr "Queue a copy of run {0} and deploy it to {1}"
 #: src/lib/components/Game/Vehicles/ScriptReadout.svelte
 msgid "Cloned as <0/> and sent to {0}."
 msgstr "Cloned as <0/> and sent to {0}."
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "GO HOME"
+msgstr "GO HOME"
+
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "Cancelling"
+msgstr "Cancelling"
+
+#. 0: runNo(meta.run_number)
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "Remove run {0} from the queue"
+msgstr "Remove run {0} from the queue"
+
+#. 0: runNo(meta.run_number)
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "Stop run {0}"
+msgstr "Stop run {0}"
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "x"
+msgstr "x"

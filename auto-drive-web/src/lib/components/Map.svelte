@@ -118,7 +118,9 @@
     const { body } = cars.get(pose.number_plate) ?? addCar(pose.number_plate);
     body.x = pose.x;
     body.y = pose.y;
-    body.rotation = pose.rotation;
+    // Headings are math angles: 0 along +x, counter-clockwise (the world is
+    // y-up). The car is drawn facing +y, so turn it back a quarter.
+    body.rotation = pose.rotation - Math.PI / 2;
     poses = { ...poses, [pose.number_plate]: pose };
     carsOnMap = cars.size;
   }

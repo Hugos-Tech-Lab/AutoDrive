@@ -436,3 +436,7 @@ msgstr ""
 #: src/routes/[locale]/(home)/+page.svelte
 msgid "WEB EDITOR"
 msgstr ""
+
+#: src/routes/[locale]/editor/+page.svelte
+msgid "AutoDrive editor"
+msgstr ""

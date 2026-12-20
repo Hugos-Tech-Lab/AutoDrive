@@ -752,9 +752,8 @@ msgstr "START SCRIPTING"
 msgid "PLAYER · {0}"
 msgstr "PLAYER · {0}"
 
-#: src/lib/components/Game/Home/PlayerHome.svelte
-msgid "YOUR CAR IS <0>WAITING.</0>"
-msgstr "YOUR CAR IS <0>WAITING.</0>"
+#~ msgid "YOUR CAR IS <0>WAITING.</0>"
+#~ msgstr "YOUR CAR IS <0>WAITING.</0>"
 
 #~ msgid "Write a script, send it to the lab, and watch a real car drive it."
 #~ msgstr "Write a script, send it to the lab, and watch a real car drive it."
@@ -857,9 +856,8 @@ msgstr "NOW"
 msgid "LAST RUN"
 msgstr "LAST RUN"
 
-#: src/lib/components/Game/Home/PlayerHome.svelte
-msgid "Write a script, send to the lab, and watch it drive."
-msgstr "Write a script, send to the lab, and watch it drive."
+#~ msgid "Write a script, send to the lab, and watch it drive."
+#~ msgstr "Write a script, send to the lab, and watch it drive."
 
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "Click a vehicle on the map or pick one in its corner, or pick a script to deploy it."
@@ -1008,3 +1006,11 @@ msgstr "WARNING: delay of 5+ seconds"
 #: src/routes/[locale]/+layout.svelte
 msgid "SourceGraphic"
 msgstr "SourceGraphic"
+
+#: src/lib/components/Game/Home/PlayerHome.svelte
+msgid "THE HARDWARE IS <0>WAITING.</0>"
+msgstr "THE HARDWARE IS <0>WAITING.</0>"
+
+#: src/lib/components/Game/Home/PlayerHome.svelte
+msgid "Write some code, send to the lab, and watch things move."
+msgstr "Write some code, send to the lab, and watch things move."

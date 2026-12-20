@@ -3,20 +3,43 @@
 
   let {
     label = "CAM 1",
+    videoId = "liY2gGPdK6k",
   }: {
     /** Shown in the monitor's title bar. */
     label?: string;
+    /** YouTube video id of the live stream. */
+    videoId?: string;
   } = $props();
 
-  // Placeholder for the lab's live video stream. When the stream exists,
-  // render the player here and pass `live` to Monitor for the LIVE tag.
+  // Strip as much of YouTube's chrome as the embed allows: no controls,
+  // keyboard, fullscreen, annotations or related videos; muted so autoplay
+  // is permitted. The privacy-enhanced domain sets no tracking cookies.
+  const params = new URLSearchParams({
+    autoplay: "1",
+    mute: "1",
+    controls: "0",
+    disablekb: "1",
+    fs: "0",
+    iv_load_policy: "3",
+    rel: "0",
+    playsinline: "1",
+    modestbranding: "1",
+  });
+  const src = $derived(
+    `https://www.youtube-nocookie.com/embed/${videoId}?${params}`,
+  );
 </script>
 
-<Monitor {label}>
-  <div class="slot" role="img" aria-label="{label}: live stream, no signal yet">
-    <span class="noise" aria-hidden="true"></span>
-    <span class="tag">NO SIGNAL</span>
-    <span class="what">LIVE STREAM COMING SOON</span>
+<Monitor {label} live>
+  <div class="slot">
+    <iframe
+      {src}
+      title={label}
+      allow="autoplay; encrypted-media; picture-in-picture"
+      referrerpolicy="strict-origin-when-cross-origin"
+      loading="lazy"
+      tabindex="-1"
+    ></iframe>
   </div>
 </Monitor>
 
@@ -24,53 +47,17 @@
   .slot {
     position: relative;
     aspect-ratio: 16 / 9;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.6rem;
     background: #050608;
     overflow: hidden;
-    text-align: center;
   }
 
-  /* Faint static so the screen reads as switched on but empty. */
-  .noise {
+  iframe {
     position: absolute;
     inset: 0;
-    opacity: 0.06;
-    background:
-      repeating-radial-gradient(circle at 17% 32%, #fff 0 1px, transparent 1px 3px),
-      repeating-radial-gradient(circle at 71% 64%, #fff 0 1px, transparent 1px 4px);
-    animation: flicker 0.3s steps(3) infinite;
-  }
-
-  .tag {
-    position: relative;
-    padding: 2px 8px;
-    border: 1px solid var(--neon);
-    color: var(--neon);
-    font-size: 0.85rem;
-  }
-
-  .what {
-    position: relative;
-    color: var(--dim);
-    font-size: 0.7rem;
-  }
-
-  @keyframes flicker {
-    33% {
-      transform: translate(-2px, 1px);
-    }
-    66% {
-      transform: translate(1px, -2px);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .noise {
-      animation: none;
-    }
+    width: 100%;
+    height: 100%;
+    border: 0;
+    transform: scale(1);
+    pointer-events: none;
   }
 </style>

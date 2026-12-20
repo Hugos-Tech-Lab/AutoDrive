@@ -392,13 +392,11 @@ msgstr "{0}: not on the map"
 #~ msgid "ALL VEHICLES"
 #~ msgstr "ALL VEHICLES"
 
-#: src/lib/components/Game/Vehicles/StreamSlot.svelte
-msgid "NO SIGNAL"
-msgstr "NO SIGNAL"
+#~ msgid "NO SIGNAL"
+#~ msgstr "NO SIGNAL"
 
-#: src/lib/components/Game/Vehicles/StreamSlot.svelte
-msgid "LIVE STREAM COMING SOON"
-msgstr "LIVE STREAM COMING SOON"
+#~ msgid "LIVE STREAM COMING SOON"
+#~ msgstr "LIVE STREAM COMING SOON"
 
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "Failed"
@@ -1001,3 +999,7 @@ msgstr "Sign in to deploy your runs."
 #: src/lib/components/Game/Vehicles/ScriptReadout.svelte
 msgid "Only {0} or a lab worker can deploy this run."
 msgstr "Only {0} or a lab worker can deploy this run."
+
+#: src/routes/[locale]/vehicles/+page.svelte
+msgid "WARNING: delay of 5+ seconds"
+msgstr "WARNING: delay of 5+ seconds"

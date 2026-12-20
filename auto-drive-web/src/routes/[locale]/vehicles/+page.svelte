@@ -82,7 +82,7 @@
             onselect={selectVehicle}
           />
         </div>
-        <StreamSlot label="CAM 1 · LIVE STREAM" />
+        <StreamSlot label="WARNING: delay of 5+ seconds" />
       </div>
 
       <div class="bay vehicle">

@@ -24,7 +24,15 @@
 
   // The key just made: shown once, until the player dismisses it.
   let newKey = $state<string | null>(null);
+  // Hidden behind its prefix until the player presses SHOW.
+  let revealed = $state(false);
   let copied = $state(false);
+  let copiedTimer: ReturnType<typeof setTimeout> | undefined;
+
+  // Same 12 characters the server stores as the key's prefix.
+  const maskedKey = $derived(newKey ? `${newKey.slice(0, 12)}…` : "");
+
+  $effect(() => () => clearTimeout(copiedTimer));
 
   // REVOKE asks again before deleting.
   let confirming = $state(false);
@@ -63,6 +71,7 @@
         return;
       }
       newKey = data as string;
+      revealed = false;
       copied = false;
       await loadKey();
     } finally {
@@ -75,6 +84,8 @@
     try {
       await navigator.clipboard.writeText(newKey);
       copied = true;
+      clearTimeout(copiedTimer);
+      copiedTimer = setTimeout(() => (copied = false), 2000);
     } catch {
       error = "Couldn't copy. Select the key and copy it by hand.";
     }
@@ -129,9 +140,19 @@
         <p class="message ok" role="status">
           Key created. Copy it now: it won't be shown again.
         </p>
-        <output class="key">{newKey}</output>
+        <output class="key">
+          {revealed ? newKey : maskedKey}
+        </output>
         <div class="row">
-          <button type="button" class="mini" onclick={copyKey}>
+          <button
+            type="button"
+            class="mini"
+            aria-pressed={revealed}
+            onclick={() => (revealed = !revealed)}
+          >
+            {revealed ? "HIDE" : "SHOW"}
+          </button>
+          <button type="button" class="mini copy" onclick={copyKey}>
             {copied ? "COPIED" : "COPY"}
           </button>
           <button type="button" class="mini" onclick={() => (newKey = null)}>
@@ -208,7 +229,7 @@
     margin: 0.6rem 0 0;
   }
 
-  /* The key in an inset display window, easy to select whole. */
+  /* The key in an inset display window. */
   .key {
     display: block;
     padding: 0.65rem 0.75rem;
@@ -219,7 +240,11 @@
     font-size: 0.85rem;
     letter-spacing: 0.04em;
     overflow-wrap: anywhere;
-    user-select: all;
+  }
+
+  /* Wide enough for COPIED, so the row doesn't shift when it swaps. */
+  .mini.copy {
+    min-width: 7.5ch;
   }
 
   .row {

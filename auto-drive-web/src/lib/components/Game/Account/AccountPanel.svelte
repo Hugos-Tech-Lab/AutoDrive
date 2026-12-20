@@ -24,7 +24,7 @@
     padding: 1rem 0;
   }
 
-  /* The same grey metal control panel as the top bar and side menu: flat
+  /* The same grey metal control panel as the top bar and side menu: brushed
      grey, bevelled edges, a screw in each corner, and a hard black shadow
      like the buttons. */
   .account-panel {
@@ -32,7 +32,7 @@
     width: min(100%, 26rem);
     padding: 2.25rem 2rem 2rem;
     border: 2px solid #000;
-    background: #3a3f48;
+    background: var(--metal);
     box-shadow:
       inset 1px 1px 0 #ffffff26,
       inset -1px -1px 0 #00000066,
@@ -149,7 +149,7 @@
     padding: 10px;
     border: 2px solid var(--btn-edge);
     border-radius: 2px;
-    background: var(--neon);
+    background: var(--paint-wear), var(--neon);
     box-shadow: 4px 4px 0 var(--btn-shadow);
     color: var(--btn-ink);
     font: inherit;

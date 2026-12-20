@@ -29,7 +29,7 @@
     padding: 10px 1.25rem;
     border: 2px solid var(--btn-edge);
     border-radius: 2px;
-    background: var(--fill);
+    background: var(--paint-wear), var(--fill);
     box-shadow: 4px 4px 0 var(--btn-shadow);
     color: var(--btn-ink);
     font-size: 16px;

@@ -158,7 +158,50 @@
 <div class="shell">
   <header class="topbar">
     <div class="brand">
-      <a class="title" href={hrefFor("")}>AutoDrive</a>
+      <a class="title" href={hrefFor("")}><span class="paint">AutoDrive</span></a>
+      <!-- Spray paint for the title's letters, used by .paint below. The
+           letters are roughened at the edges and painted unevenly, over a
+           speckled mist of overspray around them. -->
+      <svg class="defs" aria-hidden="true">
+        <filter id="spray" x="-15%" y="-40%" width="130%" height="180%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.2" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+          <feColorMatrix in="noise" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.1 0 0 0 0.5" result="coverage"/>
+          <feComposite in="rough" in2="coverage" operator="in" result="paint"/>
+          <feGaussianBlur in="SourceGraphic" stdDeviation="2.6" result="blur"/>
+          <feComponentTransfer in="blur" result="mist">
+            <feFuncA type="linear" slope="2.2"/>
+          </feComponentTransfer>
+          <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="12" result="fine"/>
+          <feColorMatrix in="fine" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  14 0 0 0 -8" result="dots"/>
+          <feComposite in="mist" in2="dots" operator="in" result="overspray"/>
+          <!-- Inset, so the letters sit in the plate: shade inside their top
+               left edges, a faint light inside the bottom right. Each edge
+               is the letter minus itself shifted, softened, then kept
+               within the paint. -->
+          <feOffset in="rough" dx="1" dy="1" result="down"/>
+          <feComposite in="rough" in2="down" operator="out" result="topEdge"/>
+          <feGaussianBlur in="topEdge" stdDeviation="0.5"/>
+          <feColorMatrix values="0 0 0 0 0.12  0 0 0 0 0.02  0 0 0 0 0.02  0 0 0 0.75 0"/>
+          <feComposite in2="paint" operator="in" result="shade"/>
+          <feOffset in="rough" dx="-1" dy="-1" result="up"/>
+          <feComposite in="rough" in2="up" operator="out" result="bottomEdge"/>
+          <feGaussianBlur in="bottomEdge" stdDeviation="0.5"/>
+          <feColorMatrix values="0 0 0 0 1  0 0 0 0 0.85  0 0 0 0 0.82  0 0 0 0.35 0"/>
+          <feComposite in2="paint" operator="in" result="light"/>
+          <!-- A small dark outline: the letters grown a little, in near
+               black, behind the paint. -->
+          <feMorphology in="rough" operator="dilate" radius="0.5"/>
+          <feColorMatrix values="0 0 0 0 0.08  0 0 0 0 0.03  0 0 0 0 0.03  0 0 0 0.5 0" result="outline"/>
+          <feMerge>
+            <feMergeNode in="overspray"/>
+            <feMergeNode in="outline"/>
+            <feMergeNode in="paint"/>
+            <feMergeNode in="shade"/>
+            <feMergeNode in="light"/>
+          </feMerge>
+        </filter>
+      </svg>
       <SeriesDropdown {series} />
     </div>
     <div class="top-leds">
@@ -355,19 +398,45 @@
     gap: 1.5rem;
   }
 
+  /* The title is a small steel plate riveted to the bar, a little crooked,
+     with the name spray painted on it in red. */
   .title {
+    display: inline-block;
+    padding: 0.15em 0.75em 0.2em;
+    transform: rotate(-3deg);
+    border: 1px solid #111;
+    /* A rivet at each end, then the same brushed, worn metal as the panels
+       but a lighter steel. */
+    background:
+      radial-gradient(circle at 0.35em 50%, #c9ced5 0 1.5px, #5d636c 2.5px, #15171b 3.2px 3.8px, #0000 4.2px),
+      radial-gradient(circle at calc(100% - 0.35em) 50%, #c9ced5 0 1.5px, #5d636c 2.5px, #15171b 3.2px 3.8px, #0000 4.2px),
+      var(--metal-texture),
+      #737984;
+    /* Bevelled edges, a hard shadow on the bar and a soft one under it. */
+    box-shadow:
+      inset 1px 1px 0 #ffffff4d,
+      inset -1px -1px 0 #0000008c,
+      2px 3px 0 #000000a6,
+      3px 6px 8px #0000008c;
     text-decoration: none;
-    color: var(--neon);
-    /* Hard black outline drawn behind the letters (no blur, so no glow). */
-    text-shadow:
-      -2px -2px 0 #000,
-      0 -2px 0 #000,
-      2px -2px 0 #000,
-      2px 0 0 #000,
-      2px 2px 0 #000,
-      0 2px 0 #000,
-      -2px 2px 0 #000,
-      -2px 0 0 #000;
+  }
+
+  .title:focus-visible {
+    outline: 2px dashed var(--text);
+    outline-offset: 4px;
+  }
+
+  /* Matte red spray paint: see the #spray filter next to the title. */
+  .paint {
+    color: #dc1212;
+    filter: url(#spray);
+  }
+
+  /* Holds the filter only: takes no room. */
+  .defs {
+    position: absolute;
+    width: 0;
+    height: 0;
   }
 
   .player {
@@ -465,11 +534,11 @@
     letter-spacing: 0.15em;
   }
 
-  /* Grey metal control panels (top bar and side menu): flat grey, bevelled
+  /* Grey metal control panels (top bar and side menu): brushed grey, bevelled
      edges, and a screw in each corner. */
   .topbar,
   .menu {
-    background: #3a3f48;
+    background: var(--metal);
     box-shadow:
       inset 1px 1px 0 #ffffff26,
       inset -1px -1px 0 #00000066;
@@ -526,7 +595,7 @@
     position: relative;
     border: 2px solid var(--btn-edge);
     border-radius: 2px;
-    background: var(--fill);
+    background: var(--paint-wear), var(--fill);
     box-shadow: 4px 4px 0 var(--btn-shadow);
     color: var(--btn-ink);
     text-decoration: none;
@@ -535,6 +604,17 @@
     -webkit-user-select: none;
     -webkit-user-drag: none;
     -webkit-touch-callout: none;
+  }
+
+  /* Stacked buttons would all show the same worn patch: shift the paint
+     texture (the last layer of --paint-wear) on every other and every third
+     one, so neighbours wear differently. */
+  .menu li:nth-child(2n) > a {
+    background-position: 0 0, 0 0, -131px -57px;
+  }
+
+  .menu li:nth-child(3n) > a {
+    background-position: 0 0, 0 0, -213px -118px;
   }
 
   .menu a:focus-visible {

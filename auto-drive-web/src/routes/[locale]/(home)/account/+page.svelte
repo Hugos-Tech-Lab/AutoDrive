@@ -167,7 +167,7 @@
     padding: 2px 6px;
     border: 2px solid var(--btn-edge);
     border-radius: 2px;
-    background: var(--btn-fill);
+    background: var(--paint-wear), var(--btn-fill);
     box-shadow: 2px 2px 0 var(--btn-shadow);
     color: var(--btn-ink);
     font: inherit;
@@ -198,7 +198,7 @@
   .actions .secondary {
     display: block;
     box-sizing: border-box;
-    background: var(--btn-fill);
+    background: var(--paint-wear), var(--btn-fill);
     text-align: center;
     text-decoration: none;
     user-select: none;

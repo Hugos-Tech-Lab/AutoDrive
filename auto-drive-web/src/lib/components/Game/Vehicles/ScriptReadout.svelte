@@ -530,7 +530,7 @@
     padding: 6px 0.75rem;
     border: 2px solid #000;
     border-radius: 2px;
-    background: var(--btn-fill);
+    background: var(--paint-wear), var(--btn-fill);
     box-shadow: 4px 4px 0 #000;
     color: var(--btn-ink);
     font: inherit;
@@ -542,7 +542,7 @@
 
   /* Cloning leaves the original alone: a quieter block than DEPLOY. */
   .deploy li button.clone {
-    background: #2a2e36;
+    background: var(--paint-wear), #2a2e36;
     color: var(--text);
     font-size: 0.72rem;
   }

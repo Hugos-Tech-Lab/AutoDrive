@@ -7,3 +7,34 @@
   font-style: normal;
   font-display: block;
 }
+
+/* Grey metal for the control panels (top bar, side menu, account panel...).
+   Layered on top of the base grey, top to bottom:
+   - a soft sheen, lit from the top left, darker toward the bottom right;
+   - wear: a few scratches, small torn gouges and paint chips;
+   - brushed streaks: noise stretched sideways, so it runs in long lines;
+   - a fine grain, so it is not too clean.
+   The noise is light and dark around mid grey at low opacity, so the panel
+   lifts the darker base back to roughly the old flat #3a3f48.
+   --metal-texture is the layers alone, for metal of another shade (the
+   title plate in the top bar is a lighter steel). */
+:root {
+  --metal: var(--metal-texture), #2c3139;
+  --metal-texture:
+    linear-gradient(160deg, #ffffff14 0%, #ffffff00 35%, #00000000 65%, #00000026 100%),
+    url("./assets/textures/wear.svg"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.65' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 0.16'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 0.07'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* Worn paint for the raised buttons: put it in front of the button's colour,
+   e.g. background: var(--paint-wear), var(--btn-fill). Grime gathers toward
+   the edges (where hands and dust collect), and the texture adds grain,
+   dirty blotches, chips down to dark metal and a few scuffs. Works over any
+   colour, so light, red and dark buttons all wear the same way. */
+:root {
+  --paint-wear:
+    linear-gradient(90deg, #0000001f, #0000 14%, #0000 86%, #0000001f),
+    linear-gradient(180deg, #0000 55%, #00000024),
+    url("./assets/textures/paint.svg");
+}

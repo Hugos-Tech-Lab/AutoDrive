@@ -215,7 +215,7 @@
   }
 
   .submit.stop {
-    background: var(--btn-fill);
+    background: var(--paint-wear), var(--btn-fill);
   }
 
   input[type="file"] {

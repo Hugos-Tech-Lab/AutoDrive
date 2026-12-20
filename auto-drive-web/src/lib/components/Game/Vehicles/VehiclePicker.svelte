@@ -84,7 +84,7 @@
     padding: 3px 6px;
     border: 1px solid #000;
     border-radius: 2px;
-    background: var(--btn-fill);
+    background: var(--paint-wear), var(--btn-fill);
     box-shadow: 2px 2px 0 #000;
     color: var(--btn-ink);
     font: inherit;
@@ -98,7 +98,7 @@
   }
 
   button.active {
-    background: var(--neon);
+    background: var(--paint-wear), var(--neon);
   }
 
   button:focus-visible {

@@ -125,7 +125,7 @@
     flex-direction: column;
     gap: 0.9rem;
     padding: 1.4rem 1.6rem;
-    background: #3a3f48;
+    background: var(--metal);
     box-shadow:
       inset 1px 1px 0 #ffffff26,
       inset -1px -1px 0 #00000066;

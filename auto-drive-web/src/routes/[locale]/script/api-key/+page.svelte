@@ -309,7 +309,7 @@
     padding: 2px 6px;
     border: 2px solid var(--btn-edge);
     border-radius: 2px;
-    background: var(--btn-fill);
+    background: var(--paint-wear), var(--btn-fill);
     box-shadow: 2px 2px 0 var(--btn-shadow);
     color: var(--btn-ink);
     font: inherit;
@@ -321,7 +321,7 @@
   }
 
   .mini.danger {
-    background: var(--neon);
+    background: var(--paint-wear), var(--neon);
   }
 
   .mini:active:not(:disabled),

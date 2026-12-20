@@ -1003,3 +1003,8 @@ msgstr ""
 #: src/routes/[locale]/vehicles/+page.svelte
 msgid "WARNING: delay of 5+ seconds"
 msgstr ""
+
+#: src/routes/[locale]/+layout.svelte
+#: src/routes/[locale]/+layout.svelte
+msgid "SourceGraphic"
+msgstr ""

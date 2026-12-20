@@ -203,7 +203,7 @@
     align-items: center;
     gap: 1.25rem;
     padding: 0.6rem 1rem;
-    background: #3a3f48;
+    background: var(--metal);
     border: 2px solid #000;
     box-shadow:
       inset 1px 1px 0 #ffffff26,

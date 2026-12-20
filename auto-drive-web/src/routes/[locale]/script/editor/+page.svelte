@@ -1,6 +1,6 @@
 <iframe
   class="editor"
-  src="http://editor.autodrive.hugostechlab.com/"
+  src="https://editor.autodrive.hugostechlab.com/"
   title="AutoDrive editor"
   allow="clipboard-read; clipboard-write; fullscreen"
 ></iframe>

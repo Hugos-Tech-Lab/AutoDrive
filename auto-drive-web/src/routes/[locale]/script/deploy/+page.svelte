@@ -219,7 +219,44 @@
   }
 
   input[type="file"] {
+    padding: 0.5rem 0.75rem;
+    color: #9aa1ab;
+    font-size: 0.85rem;
     cursor: pointer;
+  }
+
+  /* The browser's CHOOSE FILE button, painted like the panel's raised
+     buttons so it stands apart from the "No file chosen" window. */
+  input[type="file"]::file-selector-button {
+    margin: 0 0.85rem 0 0;
+    padding: 0.35rem 0.75rem;
+    border: 2px solid var(--btn-edge);
+    border-radius: 2px;
+    background: var(--paint-wear), var(--btn-fill);
+    box-shadow: 3px 3px 0 var(--btn-shadow);
+    color: var(--btn-ink);
+    font: inherit;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+
+  input[type="file"]:hover:not(:disabled)::file-selector-button {
+    background: var(--paint-wear), var(--neon);
+  }
+
+  input[type="file"]:active:not(:disabled)::file-selector-button {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 var(--btn-shadow);
+  }
+
+  input[type="file"]:disabled {
+    opacity: 0.6;
+  }
+
+  input[type="file"]:disabled,
+  input[type="file"]:disabled::file-selector-button {
+    cursor: not-allowed;
   }
 
   .run-head {

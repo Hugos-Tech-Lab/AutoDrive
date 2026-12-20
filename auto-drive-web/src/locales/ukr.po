@@ -7,1167 +7,322 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/lib/components/Header.svelte
 #, url:main
 msgid "/"
 msgstr "/"
 
-#. /dashboard
-#. /dashboard
-#. /dashboard
-#. /dashboard
-#. /create-account
-#. /profile
-#. /create-account
-#. /sign-in
-#: src/lib/components/Account.svelte
-#: src/lib/components/LandingPage.svelte
-#: src/lib/components/Profile.svelte
-#: src/lib/components/SignIn.svelte
-#: src/lib/components/SignIn.svelte
-#: src/lib/components/UserAccountButton.svelte
-#: src/lib/components/UserAccountButton.svelte
-#: src/lib/components/UserAccountButton.svelte
 #, url:main
 msgid "/**"
 msgstr "/**"
-
-#: src/lib/components/Logo.svelte
-#: src/routes/[locale]/location/+page.svelte
-msgid "Hugo's Tech Lab"
-msgstr "Hugo's Tech Lab"
-
-#: src/lib/components/Translations.svelte
-msgid "ENG"
-msgstr "ENG"
-
-#: src/ThemeButton.svelte
-msgid "Light"
-msgstr "Light"
-
-#: src/ThemeButton.svelte
-msgid "Dark"
-msgstr "Dark"
 
 #: src/routes/+error.svelte
 #: src/routes/not-found/+page.svelte
 msgid "Not found"
 msgstr "Не знайдено"
 
-#: src/lib/components/Translations.svelte
-msgid "CZE"
-msgstr "CZE"
-
-#: src/lib/components/Translations.svelte
-msgid "UKR"
-msgstr "UKR"
-
-#: src/lib/components/SignIn.svelte
-msgid "Sign in"
-msgstr ""
-
 #. 0: locale
 #: src/routes/+page.svelte
 msgid "Redirecting to {0}..."
 msgstr ""
 
-#: src/lib/components/CreateAccount.svelte
-#: src/lib/components/SignIn.svelte
-msgid "Your email"
-msgstr ""
-
-#: src/lib/components/CreateAccount.svelte
-#: src/lib/components/SignIn.svelte
-msgid "Email"
-msgstr ""
-
-#: src/lib/components/Profile.svelte
-#: src/lib/components/Profile.svelte
-msgid "Sign Out"
-msgstr ""
-
-#: src/lib/components/SignIn.svelte
-msgid "Sign in via password"
-msgstr ""
-
-#: src/lib/components/CreateAccount.svelte
-#: src/lib/components/SignIn.svelte
-msgid "Password"
-msgstr ""
-
-#: src/lib/components/CreateAccount.svelte
-#: src/lib/components/SignIn.svelte
-msgid "Your password"
-msgstr ""
-
-#: src/routes/[locale]/location/+page.svelte
-msgid "Location"
-msgstr ""
-
-#: src/routes/[locale]/location/+page.svelte
-msgid "Car 1"
-msgstr ""
-
-#: src/routes/[locale]/location/+page.svelte
-msgid "Car 2"
-msgstr ""
-
-#: src/routes/[locale]/location/+page.svelte
-msgid "Device"
-msgstr ""
-
-#: src/routes/[locale]/location/+page.svelte
-msgid "Status: Online / Offline"
-msgstr ""
-
-#: src/routes/[locale]/location/+page.svelte
-msgid "Overview"
-msgstr ""
-
-#: src/routes/[locale]/location/+page.svelte
-msgid "Firmware Time: Online / Offline"
-msgstr ""
-
-#: src/routes/[locale]/location/+page.svelte
-msgid "Firmware Hash: Online / Offline"
-msgstr ""
-
-#: src/routes/[locale]/location/+page.svelte
-msgid "Firmware Name: Online / Offline"
-msgstr ""
-
-#: src/routes/[locale]/location/+page.svelte
-msgid "Model:"
-msgstr ""
-
-#: src/lib/components/CreateAccount.svelte
-#: src/lib/components/Profile.svelte
-#: src/lib/components/SignIn.svelte
-msgid "Something went wrong."
-msgstr ""
-
-#: src/lib/components/CreateAccount.svelte
-msgid "Account created! Check your email if confirmation is required."
-msgstr ""
-
-#: src/lib/components/CreateAccount.svelte
-#: src/lib/components/Profile.svelte
-#: src/lib/components/SignIn.svelte
-#: src/lib/components/UserAccountButton.svelte
-msgid "Loading..."
-msgstr ""
-
-#: src/lib/components/CreateAccount.svelte
-msgid "Create account"
-msgstr ""
-
-#: src/lib/components/Dashboard/Dashboard.svelte
-#: src/routes/[locale]/create-account/+page.svelte
-#: src/routes/[locale]/profile/+page.svelte
-#: src/routes/[locale]/sign-in/+page.svelte
-msgid "Dashboard"
-msgstr ""
-
-#: src/lib/components/Header.svelte
-msgid "Auto Drive"
-msgstr ""
-
-#: src/lib/components/Dashboard/TimeTrials/TimeTrials.svelte
-#: src/lib/components/Dashboard/TimeTrials/TimeTrials.svelte
-#: src/lib/components/Dashboard/TimeTrials/TimeTrials.svelte
-msgid "Leaderboard"
-msgstr ""
-
-#: src/lib/components/LandingPage.svelte
-msgid "YouTube video player"
-msgstr ""
-
-#: src/lib/components/LandingPage.svelte
-msgid "DASHBOARD"
-msgstr ""
-
-#: src/lib/components/LandingPage.svelte
-msgid "THINK YOU CAN CODE? <0>Prove</0> it"
-msgstr ""
-
-#: src/lib/components/LandingPage.svelte
-msgid "Control a real small machine remotely"
-msgstr ""
-
-#: src/lib/components/Dashboard/Vehicles/LiveVehicleStatus.svelte
-#: src/lib/components/Dashboard/Vehicles/Vehicles.svelte
-#: src/lib/components/Dashboard/Vehicles/Vehicles.svelte
-#: src/lib/components/Dashboard/Vehicles/Vehicles.svelte
-msgid "Status"
-msgstr ""
-
-#: src/routes/[locale]/settings/+page.svelte
-msgid "Sign In / Sign up"
-msgstr ""
-
-#: src/lib/components/Dashboard/Vehicles/Vehicles.svelte
-msgid "Logs"
-msgstr ""
-
-#: src/lib/components/Dashboard/TimeTrials/TimeTrials.svelte
-#: src/lib/components/Dashboard/TimeTrials/TimeTrials.svelte
-msgid "Algorithms"
-msgstr ""
-
-#: src/lib/components/Dashboard/Dashboard.svelte
-#: src/lib/components/Dashboard/Dashboard.svelte
-#: src/lib/components/Dashboard/Dashboard.svelte
-msgid "Time Trials"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
-msgid "Cancel"
-msgstr ""
-
-#: src/lib/components/hardware/HardwareTelemetry.svelte
-msgid "STOP"
-msgstr ""
-
-#: src/lib/components/Dashboard/Vehicles/Vehicles.svelte
-msgid "Control"
-msgstr ""
-
-#: src/lib/components/hardware/HardwareTelemetry.svelte
-msgid "Run Script"
-msgstr ""
-
-#: src/lib/components/hardware/HardwareTelemetry.svelte
-msgid "Navigate To Start"
-msgstr ""
-
-#: src/lib/components/Dashboard/Vehicles/Vehicles.svelte
-#: src/lib/components/hardware/HardwareTelemetry.svelte
-msgid "Telemetry"
-msgstr ""
-
-#: src/lib/components/hardware/HardwareTelemetry.svelte
-msgid "<0/> GPS"
-msgstr ""
-
-#: src/lib/components/hardware/HardwareTelemetry.svelte
-msgid "<0/> Sensors"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-#: src/lib/components/Dashboard/Vehicles/LiveVehicleStatus.svelte
-#: src/lib/components/hardware/HardwareTelemetry.svelte
-msgid "Connecting..."
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-#: src/lib/components/Dashboard/Vehicles/LiveVehicleStatus.svelte
-#: src/lib/components/hardware/HardwareTelemetry.svelte
-msgid "Connected"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-#: src/lib/components/Dashboard/Vehicles/LiveVehicleStatus.svelte
-#: src/lib/components/hardware/HardwareTelemetry.svelte
-msgid "Failed to parse telemetry data"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-#: src/lib/components/Dashboard/Vehicles/LiveVehicleStatus.svelte
-#: src/lib/components/hardware/HardwareTelemetry.svelte
-msgid "Disconnected"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-#: src/lib/components/Dashboard/Vehicles/LiveVehicleStatus.svelte
-#: src/lib/components/hardware/HardwareTelemetry.svelte
-msgid "Reconnecting..."
-msgstr ""
-
-#: src/lib/components/hardware/HardwareTelemetry.svelte
-msgid "Hardware Telemetry"
-msgstr ""
-
-#. 0: lastUpdate.toLocaleTimeString()
-#: src/lib/components/hardware/HardwareTelemetry.svelte
-msgid "Last update: {0}"
-msgstr ""
-
-#: src/lib/components/hardware/HardwareTelemetry.svelte
-#: src/lib/components/hardware/HardwareTelemetry.svelte
-msgid "Raw sensor value"
-msgstr ""
-
-#. 0: connectionStatus
-#: src/lib/components/hardware/HardwareTelemetry.svelte
-msgid "Connection: {0}"
-msgstr ""
-
-#. 0: leftDarkness
-#. 0: rightDarkness
-#: src/lib/components/TheBeginnerCarDrawing.svelte
-#: src/lib/components/TheBeginnerCarDrawing.svelte
-msgid "{0}% darkness"
-msgstr ""
-
-#: src/lib/components/TheBeginnerCarDrawing.svelte
-#: src/lib/components/hardware/HardwareTelemetry.svelte
-msgid "Front Left IR"
-msgstr ""
-
-#: src/lib/components/TheBeginnerCarDrawing.svelte
-#: src/lib/components/hardware/HardwareTelemetry.svelte
-msgid "Front Right IR"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-msgid "Live Time Trials - On Now"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
-msgid "Upload Hash"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
-msgid "Run #"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
-msgid "Run UUID"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
-msgid "Actions"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
-msgid "Restart"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
-msgid "Queued Time"
-msgstr ""
-
-#~ msgid "Action"
-#~ msgstr ""
-
-#~ msgid "Skip The Queue"
-#~ msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
-msgid "<0/> In The Queue"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
-msgid "<0/> Driving"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
-msgid "No cars currently driving."
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
-msgid "Queue is currently empty."
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
-msgid "Upload Comment"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-msgid "Never"
-msgstr ""
-
-#. 0: lastRefreshTime
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-msgid "Last Refresh: {0}"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
-msgid "Unknown"
-msgstr ""
-
-#: src/lib/components/Dashboard/TimeTrials/TimeTrials.svelte
-msgid "No leaderboard yet."
-msgstr ""
-
-#: src/lib/components/Dashboard/TimeTrials/TimeTrials.svelte
-msgid "No algorithms yet."
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
-msgid "Owner"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
-msgid "Script Start"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
-msgid "Number Plate"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
-msgid "No recently stopped runs."
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
-msgid "<0/> Stopped"
-msgstr ""
-
-#: src/lib/components/UserAccountButton.svelte
-msgid "Sign In"
-msgstr ""
-
-#: src/lib/components/CreateAccount.svelte
-#: src/lib/components/UserAccountButton.svelte
-msgid "Create Account"
-msgstr ""
-
-#: src/lib/components/UserAccountButton.svelte
-msgid "Profile"
-msgstr ""
-
-#: src/lib/components/CreateAccount.svelte
-msgid "Your username"
-msgstr ""
-
-#: src/lib/components/CreateAccount.svelte
-msgid "Username"
-msgstr ""
-
-#: src/routes/[locale]/count-down/+page.svelte
-msgid "Europe/Paris"
-msgstr ""
-
-#: src/routes/[locale]/count-down/+page.svelte
-msgid "Stream Live"
-msgstr ""
-
-#. 0: remainingSeconds
-#: src/routes/[locale]/count-down/+page.svelte
-msgid "LIVE IN {0} SECONDS"
-msgstr ""
-
-#: src/lib/components/Dashboard/Vehicles/Vehicles.svelte
-msgid "Position"
-msgstr ""
-
-#: src/lib/components/SignIn.svelte
-msgid "Don't have an account? <0>Create one</0>"
-msgstr ""
-
-#: src/lib/components/Dashboard/Dashboard.svelte
-#: src/lib/components/Dashboard/Dashboard.svelte
-#: src/routes/[locale]/hello/+layout.svelte
+#: src/routes/[locale]/+layout.svelte
 msgid "Vehicles"
 msgstr ""
 
-#: src/lib/components/Dashboard/Vehicles/LiveVehicleStatus.svelte
-msgid "<0>Wifi MCU</0> Uptime: 00:00:00. Firmware: #1233987."
-msgstr ""
-
-#: src/lib/components/Dashboard/Vehicles/LiveVehicleStatus.svelte
-msgid "<0>WASM MCU</0> Uptime: 00:00:00. Firmware: #abcde."
-msgstr ""
-
-#: src/lib/components/Dashboard/Dashboard.svelte
-#: src/lib/components/Dashboard/Dashboard.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
 #: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
 msgid "Scripts"
 msgstr ""
 
-#: src/lib/components/Dashboard/Vehicles/LiveVehicleStatus.svelte
-msgid "The STATE of the MCUs controlling <0/>"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
-#: src/lib/components/Dashboard/Vehicles/LiveVehiclesSubmenu.svelte
-msgid "Retrying..."
-msgstr ""
-
-#: src/lib/components/Dashboard/Vehicles/LiveVehiclesSubmenu.svelte
-msgid "NETWORK ERROR. Press to retry."
-msgstr ""
-
-#~ msgid "view"
-#~ msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/Scripts.svelte
-#: src/lib/components/Dashboard/Scripts/Scripts.svelte
-#: src/lib/components/Dashboard/Scripts/Scripts.svelte
-msgid "Live"
-msgstr ""
-
-#~ msgid "No active auto scripts."
-#~ msgstr ""
-
-#~ msgid "<0/> Auto Scripts"
-#~ msgstr ""
-
-#~ msgid "Idle"
-#~ msgstr ""
-
-#~ msgid "StoppedByDisconnect"
-#~ msgstr ""
-
-#~ msgid "StoppedByHttpCancel"
-#~ msgstr ""
-
-#~ msgid "StoppedBySafety"
-#~ msgstr ""
-
-#~ msgid "StoppedByScriptEnd"
-#~ msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
-msgid "Failed to start script on car"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
-msgid "Network error starting script"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
-msgid "Run on Car"
-msgstr ""
-
-#. 0: plate
-#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
-msgid "{0} is currently driving"
-msgstr ""
-
-#. 0: plate
-#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
-msgid "Run on {0}"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
-msgid "Starting..."
-msgstr ""
-
-#. 0: plate
-#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
-msgid "Run {0}"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
-msgid "Lifecycle"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
 #: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
 #: src/lib/live/labFeed.svelte.ts
 msgid "NeverStarted"
 msgstr ""
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
-#: src/lib/components/Game/Vehicles/CarReadout.svelte
 #: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 #: src/lib/live/labFeed.svelte.ts
 msgid "Active"
 msgstr ""
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
 #: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
 #: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
 msgid "Stopped"
 msgstr ""
 
-#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
-msgid "Never started"
-msgstr ""
-
-#. 0: lifecycle.Active
-#. 0: lifecycle.Active
-#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
-msgid "Active ({0})"
-msgstr ""
-
-#. 0: lifecycle.Stopped
-#. 0: lifecycle.Stopped
-#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
-msgid "Stopped ({0})"
-msgstr ""
-
-#: src/lib/components/Dashboard/Dashboard.svelte
-#: src/lib/components/Dashboard/Dashboard.svelte
-msgid "Editor"
-msgstr ""
-
-#: src/lib/components/Dashboard/Editor/Editor.svelte
-msgid "Autodrive Playground"
-msgstr ""
-
-#~ msgid "Add tab"
-#~ msgstr ""
-
-#~ msgid "Run"
-#~ msgstr ""
-
-#~ msgid "Press 'Run' to start a program."
-#~ msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
-msgid "Loading cars..."
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
-msgid "Failed to load cars. Retry"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
-msgid "No cars available"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
-msgid "Cloning..."
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
-msgid "Clone"
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
-msgid "Inspecting..."
-msgstr ""
-
-#: src/lib/components/Dashboard/Scripts/LiveScripts/DrivingScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/QueuedScripts.svelte
-#: src/lib/components/Dashboard/Scripts/LiveScripts/StoppedRuns.svelte
-msgid "Inspect"
-msgstr ""
-
-#~ msgid "Hi <0><0><0><0>Dashboard</0> <1/></0> <1/></0> <1/></0>"
-#~ msgstr ""
-
-#~ msgid "Hi <0><0><0>Dashboard</0> <1/></0> <1/></0> <1/>"
-#~ msgstr ""
-
-#~ msgid "Hiasdasssssssssssssss <0><0><0>Dashboard</0> <1/></0> <1/></0> <1/>"
-#~ msgstr ""
-
-#~ msgid "Hiasdasssssssssssssss <0><0>Dashboard</0> <1/></0> <1/>"
-#~ msgstr ""
-
-#~ msgid "Hiasdasssssssssssssss <0>Dashboard</0> <1/>"
-#~ msgstr ""
-
-#~ msgid "<0>Dashboard</0> Hiasdasssssssssssssss <1/>"
-#~ msgstr ""
-
-#~ msgid "Hiasdasssssssssssssss <0><0><0><0>Dashboard</0> <1/></0> <1/></0> <1/></0>"
-#~ msgstr ""
-
-#~ msgid "Play"
-#~ msgstr ""
-
-#~ msgid "Build"
-#~ msgstr ""
-
-#~ msgid "Live Scripts"
-#~ msgstr ""
-
-#~ msgid "Hello World"
-#~ msgstr ""
-
-#~ msgid "Move Forward"
-#~ msgstr ""
-
-#: src/lib/components/Dashboard/Editor/EditorView.svelte
-msgid "Forward"
-msgstr ""
-
-#: src/lib/components/Dashboard/Editor/EditorView.svelte
-#: src/lib/components/Dashboard/Editor/EditorView.svelte
-msgid "Hi World"
-msgstr ""
-
-#~ msgid "Discover"
-#~ msgstr ""
-
-#~ msgid "Experiment"
-#~ msgstr ""
-
-#~ msgid "Hello"
-#~ msgstr ""
-
-#~ msgid "hI"
-#~ msgstr ""
-
-#~ msgid "CONCEPT VIDEO"
-#~ msgstr ""
-
-#~ msgid "COMING SOON"
-#~ msgstr "НЕЗАБАРОМ"
-
-#~ msgid "Write the best script. Drive the lab."
-#~ msgstr ""
-
 #: src/lib/components/Game/ComingSoon.svelte
 msgid "Coming soon"
 msgstr "Незабаром"
 
-#: src/routes/[locale]/hello/+layout.svelte
+#: src/routes/[locale]/+layout.svelte
 msgid "Lab worker"
 msgstr "Працівник лабораторії"
 
-#: src/routes/[locale]/hello/+layout.svelte
+#: src/routes/[locale]/+layout.svelte
 msgid "LAB"
 msgstr "LAB"
 
-#~ msgid "SIGN IN"
-#~ msgstr "УВІЙТИ"
-
-#: src/routes/[locale]/hello/+page.svelte
+#: src/routes/[locale]/+page.svelte
 msgid "AutoDrive: code a real car"
 msgstr "AutoDrive: запрограмуй справжнє авто"
 
-#: src/routes/[locale]/hello/+page.svelte
+#: src/routes/[locale]/+page.svelte
 msgid "THINK YOU CAN CODE? <0>PROVE IT.</0>"
 msgstr "ВМІЄШ ПРОГРАМУВАТИ? <0>ДОВЕДИ.</0>"
 
-#~ msgid "Write a script. It drives a real car in our lab. Fastest time wins."
-#~ msgstr "Напиши скрипт. Він керує справжнім авто в нашій лабораторії. Перемагає найшвидший час."
-
-#~ msgid "PLAY ▸"
-#~ msgstr "ГРАТИ ▸"
-
-#: src/routes/[locale]/hello/+page.svelte
+#: src/routes/[locale]/+page.svelte
 msgid "CREATE ACCOUNT"
 msgstr "СТВОРИТИ АКАУНТ"
 
-#~ msgid "▸ WATCH LIVE"
-#~ msgstr "▸ ДИВИТИСЯ НАЖИВО"
-
-#~ msgid "DEMO"
-#~ msgstr "ДЕМО"
-
-#~ msgid "Overhead camera view of the lab, with the track marked out on the floor"
-#~ msgstr "Вид зі стельової камери на лабораторію з трасою, позначеною на підлозі"
-
-#: src/routes/[locale]/hello/+layout.svelte
+#: src/routes/[locale]/+layout.svelte
 msgid "SIGNAL LOST"
 msgstr "СИГНАЛ ВТРАЧЕНО"
 
-#~ msgid "Live lab feed unavailable"
-#~ msgstr "Пряма трансляція з лабораторії недоступна"
-
-#~ msgid "{0}s"
-#~ msgstr "{0} с"
-
-#~ msgid "NOW DRIVING"
-#~ msgstr "ЗАРАЗ ЇДЕ"
-
-#~ msgid "Tuning in…"
-#~ msgstr "Налаштовуюсь…"
-
-#~ msgid "LAB IDLE:"
-#~ msgstr "ЛАБОРАТОРІЯ ВІЛЬНА:"
-
-#~ msgid "be the next driver"
-#~ msgstr "стань наступним водієм"
-
-#~ msgid "CARS ONLINE"
-#~ msgstr "АВТО ОНЛАЙН"
-
-#: src/lib/components/Game/Vehicles/CarReadout.svelte
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "DRIVING"
 msgstr "ЇДЕ"
-
-#~ msgid "IN THE QUEUE"
-#~ msgstr "У ЧЕРЗІ"
-
-#~ msgid "{0}s <0/>"
-#~ msgstr "{0} с <0/>"
-
-#~ msgid "BEST RECENT"
-#~ msgstr "НАЙКРАЩИЙ НЕЩОДАВНІЙ"
-
-#~ msgid "WRITE"
-#~ msgstr "НАПИШИ"
-
-#~ msgid "Code a driving script in the browser editor, using the AutoDrive SDK."
-#~ msgstr "Напиши скрипт керування в редакторі в браузері за допомогою AutoDrive SDK."
-
-#~ msgid "QUEUE"
-#~ msgstr "ЧЕРГА"
-
-#~ msgid "Your script is sent to a real car in the lab and runs on its onboard chips."
-#~ msgstr "Твій скрипт надсилається на справжнє авто в лабораторії й працює на його бортових чипах."
-
-#~ msgid "RACE"
-#~ msgstr "ГОНКА"
-
-#~ msgid "The clock runs until the car finishes. Fastest time takes the leaderboard."
-#~ msgstr "Час іде, доки авто не фінішує. Найшвидший час очолює таблицю лідерів."
-
-#~ msgid "HOW IT WORKS"
-#~ msgstr "ЯК ЦЕ ПРАЦЮЄ"
 
 #: src/lib/components/Game/Home/Monitor.svelte
 msgid "<0/> LIVE"
 msgstr "<0/> НАЖИВО"
 
-#: src/routes/[locale]/hello/account/+page.svelte
+#: src/routes/[locale]/account/+page.svelte
 msgid "Account · AutoDrive"
 msgstr "Акаунт · AutoDrive"
 
-#: src/routes/[locale]/hello/account/+page.svelte
+#: src/routes/[locale]/account/+page.svelte
 msgid "USERNAME"
 msgstr "ІМ'Я КОРИСТУВАЧА"
 
-#: src/routes/[locale]/hello/account/+page.svelte
+#: src/routes/[locale]/account/+page.svelte
 msgid "EMAIL"
 msgstr "ЕЛ. ПОШТА"
 
-#: src/routes/[locale]/hello/account/+page.svelte
+#: src/routes/[locale]/account/+page.svelte
 msgid "LAB WORKER"
 msgstr "ПРАЦІВНИК ЛАБОРАТОРІЇ"
 
-#: src/routes/[locale]/hello/account/+page.svelte
+#: src/routes/[locale]/account/+page.svelte
 msgid "PLAYER"
 msgstr "ГРАВЕЦЬ"
 
-#: src/routes/[locale]/hello/account/+page.svelte
+#: src/routes/[locale]/account/+page.svelte
 msgid "ROLE"
 msgstr "РОЛЬ"
 
-#: src/routes/[locale]/hello/account/+page.svelte
+#: src/routes/[locale]/account/+page.svelte
 msgid "PLAYING SINCE"
 msgstr "ГРАЄ З"
 
-#: src/routes/[locale]/hello/account/+page.svelte
+#: src/routes/[locale]/account/+page.svelte
 msgid "SIGN OUT"
 msgstr "ВИЙТИ"
 
-#: src/routes/[locale]/hello/create-account/+page.svelte
+#: src/routes/[locale]/create-account/+page.svelte
 msgid "Username: 3 to 20 letters, numbers or underscores."
 msgstr "Ім'я користувача: від 3 до 20 літер, цифр або підкреслень."
 
 #. 0: MIN_PASSWORD
-#: src/routes/[locale]/hello/create-account/+page.svelte
+#: src/routes/[locale]/create-account/+page.svelte
 msgid "Password: at least {0} characters."
 msgstr "Пароль: щонайменше {0} символів."
 
-#: src/routes/[locale]/hello/create-account/+page.svelte
+#: src/routes/[locale]/create-account/+page.svelte
 msgid "An account with this email already exists. Sign in instead."
 msgstr "Акаунт із цією поштою вже існує. Увійди натомість."
 
-#: src/routes/[locale]/hello/create-account/+page.svelte
+#: src/routes/[locale]/create-account/+page.svelte
 msgid "Create account · AutoDrive"
 msgstr "Створити акаунт · AutoDrive"
 
 #. 0: email
-#: src/routes/[locale]/hello/create-account/+page.svelte
+#: src/routes/[locale]/create-account/+page.svelte
 msgid "Almost there. We sent a confirmation link to {0}. Open it to start playing."
 msgstr "Майже готово. Ми надіслали посилання для підтвердження на {0}. Відкрий його, щоб почати гру."
 
-#: src/routes/[locale]/hello/create-account/+page.svelte
+#: src/routes/[locale]/create-account/+page.svelte
 msgid "Confirmed? <0>Sign in</0>"
 msgstr "Підтверджено? <0>Увійди</0>"
 
-#: src/routes/[locale]/hello/create-account/+page.svelte
+#: src/routes/[locale]/create-account/+page.svelte
 msgid "USERNAME <0/> <1>Shown on the leaderboard. Letters, numbers, _</1>"
 msgstr "ІМ'Я КОРИСТУВАЧА <0/> <1>Показується в таблиці лідерів. Літери, цифри, _</1>"
 
-#: src/routes/[locale]/hello/create-account/+page.svelte
-#: src/routes/[locale]/hello/sign-in/+page.svelte
+#: src/routes/[locale]/create-account/+page.svelte
+#: src/routes/[locale]/sign-in/+page.svelte
 msgid "EMAIL <0/>"
 msgstr "ЕЛ. ПОШТА <0/>"
 
 #. 1.0: MIN_PASSWORD
-#: src/routes/[locale]/hello/create-account/+page.svelte
+#: src/routes/[locale]/create-account/+page.svelte
 msgid "PASSWORD <0/> <1>At least {0} characters</1>"
 msgstr "ПАРОЛЬ <0/> <1>Щонайменше {0} символів</1>"
 
-#: src/routes/[locale]/hello/create-account/+page.svelte
+#: src/routes/[locale]/create-account/+page.svelte
 msgid "Already playing? <0>Sign in</0>"
 msgstr "Вже граєш? <0>Увійди</0>"
 
-#: src/routes/[locale]/hello/sign-in/+page.svelte
+#: src/routes/[locale]/sign-in/+page.svelte
 msgid "Wrong email or password."
 msgstr "Неправильна пошта або пароль."
 
-#: src/routes/[locale]/hello/sign-in/+page.svelte
+#: src/routes/[locale]/sign-in/+page.svelte
 msgid "Confirm your email first: check your inbox for the link."
 msgstr "Спершу підтвердь пошту: посилання в твоїй скриньці."
 
-#: src/routes/[locale]/hello/sign-in/+page.svelte
+#: src/routes/[locale]/sign-in/+page.svelte
 msgid "Sign in · AutoDrive"
 msgstr "Вхід · AutoDrive"
 
-#: src/routes/[locale]/hello/sign-in/+page.svelte
+#: src/routes/[locale]/sign-in/+page.svelte
 msgid "PASSWORD <0/>"
 msgstr "ПАРОЛЬ <0/>"
 
-#: src/routes/[locale]/hello/sign-in/+page.svelte
+#: src/routes/[locale]/sign-in/+page.svelte
 msgid "New here? <0>Create an account</0>"
 msgstr "Вперше тут? <0>Створи акаунт</0>"
 
-#~ msgid "Write code to drive a a small car in our lab. Fastest time wins."
-#~ msgstr ""
-
-#~ msgid "Write code to drive a small car in our lab. Fastest time wins."
-#~ msgstr ""
-
-#~ msgid "Control a car in our lab with code."
-#~ msgstr ""
-
-#~ msgid "Write scripts to control tiny vehicles in our lab."
-#~ msgstr ""
-
-#: src/routes/[locale]/hello/+layout.svelte
+#: src/routes/[locale]/+layout.svelte
 msgid "AutoDrive"
 msgstr ""
 
-#: src/routes/[locale]/hello/+layout.svelte
+#: src/routes/[locale]/+layout.svelte
 msgid "NO CARS ONLINE"
 msgstr ""
 
-#: src/routes/[locale]/hello/+layout.svelte
+#: src/routes/[locale]/+layout.svelte
 msgid "SCANNING…"
 msgstr ""
 
 #. 0: plate
-#: src/routes/[locale]/hello/vehicles/[plate]/+page.svelte
+#: src/routes/[locale]/vehicles/[plate]/+page.svelte
 msgid "{0} · AutoDrive"
 msgstr ""
 
-#: src/routes/[locale]/hello/vehicles/+page.svelte
+#: src/routes/[locale]/vehicles/+page.svelte
 msgid "Vehicles · AutoDrive"
 msgstr ""
 
-#: src/routes/[locale]/hello/vehicles/+page.svelte
+#: src/routes/[locale]/vehicles/+page.svelte
 msgid "VEHICLES"
 msgstr ""
 
-#~ msgid "Pick a car from the menu"
-#~ msgstr ""
-
-#~ msgid "BUGS FIXED"
-#~ msgstr ""
-
-#~ msgid "{0} light"
-#~ msgstr ""
-
 #. 0: n
-#: src/routes/[locale]/hello/+layout.svelte
+#: src/routes/[locale]/+layout.svelte
 msgid "{0} registered"
 msgstr ""
 
-#: src/routes/[locale]/hello/+layout.svelte
+#: src/routes/[locale]/+layout.svelte
 msgid "Runs started in the lab"
 msgstr ""
 
-#: src/routes/[locale]/hello/+layout.svelte
+#: src/routes/[locale]/+layout.svelte
 msgid "SCRIPTS RAN"
 msgstr ""
 
-#: src/routes/[locale]/hello/+layout.svelte
+#: src/routes/[locale]/+layout.svelte
 msgid "Account"
 msgstr ""
 
-#: src/routes/[locale]/hello/+layout.svelte
+#: src/routes/[locale]/+layout.svelte
 msgid "GUEST"
 msgstr "ГІСТЬ"
 
-#~ msgid "EDITOR ▸"
-#~ msgstr "РЕДАКТОР ▸"
-
-#: src/routes/[locale]/hello/+page.svelte
+#: src/routes/[locale]/+page.svelte
 msgid "Write scripts to control vehicles remotely in our lab."
 msgstr "Пиши скрипти, щоб дистанційно керувати авто в нашій лабораторії."
 
-#: src/routes/[locale]/hello/+page.svelte
+#: src/routes/[locale]/+page.svelte
 msgid "Write your script"
 msgstr "Напиши свій скрипт"
 
-#~ msgid "Code the driving logic in the browser editor. Sensors in, motor speeds out."
-#~ msgstr "Запрограмуй логіку руху в редакторі в браузері. Датчики на вході, швидкості моторів на виході."
-
-#: src/routes/[locale]/hello/+page.svelte
+#: src/routes/[locale]/+page.svelte
 msgid "Someone writing a driving script in the AutoDrive editor"
 msgstr "Хтось пише скрипт керування в редакторі AutoDrive"
 
-#: src/routes/[locale]/hello/+page.svelte
+#: src/routes/[locale]/+page.svelte
 msgid "Screen recording: typing a short driving script in the editor, with code completion popping up."
 msgstr "Запис екрана: набір короткого скрипту керування в редакторі з підказками автодоповнення."
-
-#~ msgid "Press deploy"
-#~ msgstr "Натисни deploy"
-
-#~ msgid "One click sends your script to a real car waiting in the lab."
-#~ msgstr "Один клік надсилає твій скрипт на справжнє авто, що чекає в лабораторії."
-
-#~ msgid "The deploy button being pressed"
-#~ msgstr "Натискання кнопки deploy"
-
-#~ msgid "Close-up: the cursor pressing DEPLOY, then the run appearing in the queue."
-#~ msgstr "Крупний план: курсор натискає DEPLOY, і запуск з'являється в черзі."
-
-#~ msgid "Watch it drive"
-#~ msgstr "Дивись, як воно їде"
-
-#~ msgid "Your code takes the wheel. Fastest time around the track wins."
-#~ msgstr "Твій код бере кермо. Перемагає найшвидший час на трасі."
-
-#~ msgid "The car driving itself around the lab track"
-#~ msgstr "Авто саме їде трасою в лабораторії"
-
-#~ msgid "Overhead camera: the car driving around the lab track, ideally with the lap timer running."
-#~ msgstr "Стельова камера: авто їде трасою в лабораторії, бажано з таймером кола."
-
-#~ msgid "SCROLL ▾"
-#~ msgstr "ГОРТАЙ ▾"
-
-#~ msgid "STEP {0} / 03"
-#~ msgstr "КРОК {0} / 03"
 
 #. 0: kind === "video" ? "VIDEO" \\: "GIF"
 #: src/lib/components/Game/Home/MediaSlot.svelte
 msgid "{0} PLACEHOLDER"
 msgstr "{0} ЗАГЛУШКА"
 
-#~ msgid "Code your script"
-#~ msgstr ""
-
-#: src/routes/[locale]/hello/+page.svelte
+#: src/routes/[locale]/+page.svelte
 msgid "Deploy and watch"
 msgstr "Розгорни й дивись"
 
-#: src/routes/[locale]/hello/+page.svelte
+#: src/routes/[locale]/+page.svelte
 msgid "The script being deployed and the car driving it in the lab"
 msgstr "Скрипт розгортається, і авто виконує його в лабораторії"
 
-#: src/routes/[locale]/hello/+page.svelte
+#: src/routes/[locale]/+page.svelte
 msgid "Pressing DEPLOY, then the car driving the script in the lab."
 msgstr "Натискання DEPLOY, а потім авто виконує скрипт у лабораторії."
 
-#: src/routes/[locale]/hello/+page.svelte
+#: src/routes/[locale]/+page.svelte
 msgid "WEB EDITOR ▸"
 msgstr "ВЕБ-РЕДАКТОР ▸"
 
-#: src/routes/[locale]/hello/+page.svelte
+#: src/routes/[locale]/+page.svelte
 msgid "How to get started?"
 msgstr "Як почати?"
 
-#: src/routes/[locale]/hello/+page.svelte
+#: src/routes/[locale]/+page.svelte
 msgid "Create an account and explore examples in the Web Editor."
 msgstr "Створи акаунт і переглянь приклади у веб-редакторі."
 
-#: src/routes/[locale]/hello/vehicles/+page.svelte
+#: src/routes/[locale]/vehicles/+page.svelte
 msgid "Lab floor"
 msgstr ""
 
-#~ msgid "Cars on the map"
-#~ msgstr ""
-
-#~ msgid "CARS"
-#~ msgstr ""
-
-#: src/routes/[locale]/hello/vehicles/+page.svelte
+#: src/routes/[locale]/vehicles/+page.svelte
 msgid "LAB FLOOR"
 msgstr ""
-
-#~ msgid "Pick a car from the menu for its details."
-#~ msgstr ""
 
 #: src/lib/components/Map.svelte
 msgid "Live map of the lab floor with the cars on it"
 msgstr ""
 
-#: src/lib/components/Game/Vehicles/CarReadout.svelte
-msgid "Selected car"
-msgstr ""
-
-#: src/lib/components/Game/Vehicles/CarReadout.svelte
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "Close"
 msgstr ""
 
-#: src/lib/components/Game/Vehicles/CarReadout.svelte
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "OFF MAP"
 msgstr ""
 
-#: src/lib/components/Game/Vehicles/CarReadout.svelte
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "IDLE"
 msgstr ""
 
-#: src/lib/components/Game/Vehicles/CarReadout.svelte
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "POSITION"
 msgstr ""
 
 #. 0: meters(pose.x); 1: meters(pose.y)
-#. 0: meters(pose.x); 1: meters(pose.y)
-#: src/lib/components/Game/Vehicles/CarReadout.svelte
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "{0} , {1} m"
 msgstr ""
 
-#: src/lib/components/Game/Vehicles/CarReadout.svelte
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "HEADING"
 msgstr ""
 
-#: src/lib/components/Game/Vehicles/CarReadout.svelte
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "TIME"
 msgstr ""
 
-#: src/lib/components/Game/Vehicles/CarReadout.svelte
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "RUN"
 msgstr ""
 
-#: src/lib/components/Game/Vehicles/CarReadout.svelte
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "AUTHOR"
 msgstr ""
 
-#: src/lib/components/Game/Vehicles/CarReadout.svelte
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "STATUS"
-msgstr ""
-
-#: src/lib/components/Game/Vehicles/CarReadout.svelte
-msgid "CAR"
-msgstr ""
-
-#: src/lib/components/Game/Vehicles/CarReadout.svelte
-msgid "Click a car on the map."
 msgstr ""
 
 #. 0: g.more
@@ -1206,7 +361,7 @@ msgstr ""
 msgid "Deploy run {0} to {1}"
 msgstr ""
 
-#: src/routes/[locale]/hello/vehicles/+page.svelte
+#: src/routes/[locale]/vehicles/+page.svelte
 msgid "Vehicles on the map"
 msgstr ""
 
@@ -1217,9 +372,6 @@ msgstr ""
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "VEHICLE"
 msgstr ""
-
-#~ msgid "Click a vehicle on the map."
-#~ msgstr ""
 
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "Click a vehicle on the map, or pick one below."

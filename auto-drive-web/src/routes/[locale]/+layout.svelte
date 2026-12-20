@@ -26,7 +26,7 @@
     { slug: "editor", label: "EDITOR" },
   ];
 
-  const base = $derived(`/${page.params.locale}/hello`);
+  const base = $derived(`/${page.params.locale}`);
   const hrefFor = (slug: string) => (slug ? `${base}/${slug}` : base);
 
   const path = $derived(page.url.pathname.replace(/\/$/, ""));

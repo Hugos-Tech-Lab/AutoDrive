@@ -3,7 +3,7 @@ import { endpointRoot } from '../../endpoint';
 
 /**
  * The vehicles registered with the lab, by number plate, as the cloud reports
- * them. One list is shared by everything under the hello layout (see
+ * them. One list is shared by everything under the [locale] layout (see
  * provideVehicleList), so the cloud is polled once.
  * Uses GET /vehicle/overview -> { number_plates: string[] }.
  */

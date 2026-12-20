@@ -5,7 +5,7 @@
   import AccountPanel from "$lib/components/Game/Account/AccountPanel.svelte";
 
   const auth = getAuth();
-  const base = $derived(`/${page.params.locale}/hello`);
+  const base = $derived(`/${page.params.locale}`);
 
   let signingOut = $state(false);
 

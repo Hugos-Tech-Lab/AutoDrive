@@ -11,13 +11,22 @@
 
 <script lang="ts">
   import { onMount, untrack } from "svelte";
-  import * as PIXI from "pixi.js";
-  import { Compass } from "./Vehicles/Map/compass";
-  import { createPermanentRoom } from "./Vehicles/Map/permanentRoom";
-  import { createBoundaries001 } from "./Vehicles/Map/boundaries001";
-  import { createHardware001 } from "./Vehicles/Map/hardware001";
-  import { createGridLayer } from "./Vehicles/Map/uiGridLayer";
+  import type * as PIXI from "pixi.js";
   import { endpointRoot } from "../../endpoint";
+
+  // Pixi is loaded lazily so navigating to the page doesn't wait for it.
+  // The download starts as soon as this component's module is evaluated,
+  // i.e. in parallel with the page rendering, not after mount.
+  type Scene = typeof import("./Vehicles/Map/scene");
+  let scenePromise: Promise<Scene> | null = null;
+  function loadScene() {
+    scenePromise ??= import("./Vehicles/Map/scene").catch((err) => {
+      scenePromise = null; // let a later mount retry
+      throw err;
+    });
+    return scenePromise;
+  }
+  loadScene();
 
   /**
    * One vehicle's position as the cloud streams it:
@@ -64,6 +73,7 @@
   const cars = new Map<string, CarSprite>();
   const feeds = new Map<string, EventSource>();
   let hardwareContainer: PIXI.Container | null = null;
+  let scene: Scene | null = null;
 
   // Set once Pixi is ready, so the feeds only open when cars can be drawn.
   let ready = $state(false);
@@ -72,7 +82,7 @@
 
   // Red square around the selected car, in cm (the car is about 21 x 14 cm).
   function createRing() {
-    const ring = new PIXI.Graphics();
+    const ring = new scene!.PIXI.Graphics();
     ring.rect(-17, -17, 34, 34);
     ring.stroke({ color: 0xff3c3c, width: 2.5 });
     ring.visible = false;
@@ -94,6 +104,7 @@
   });
 
   function addCar(plate: string): CarSprite {
+    const { PIXI, createHardware001 } = scene!;
     const body = createHardware001();
     const ring = createRing();
     ring.visible = plate === selected;
@@ -211,64 +222,38 @@
   onMount(() => {
     let destroyed = false;
     let resizeObserver: ResizeObserver | null = null;
-    const app = new PIXI.Application();
+    let app: PIXI.Application | null = null;
 
     (async () => {
-      await app.init({
-        width: widthPixels,
-        height: heightPixels,
-        background: "#ffffff",
-        antialias: true,
-        // Sharp at the size it's shown; CSS sizes the canvas (see .screen
-        // canvas), and the observer below follows that size.
+      const loaded = await loadScene();
+      if (destroyed) return;
+      const built = await loaded.createScene({
+        widthPixels,
+        heightPixels,
+        pixelsPerMeter,
+        bottomLeftXCm,
+        bottomLeftYCm,
         resolution: resolutionFor(container.clientWidth),
-        autoDensity: false,
       });
 
       // Left the page while Pixi was starting up.
       if (destroyed) {
-        app.destroy(true, { children: true });
+        built.app.destroy(true, { children: true });
         return;
       }
 
+      scene = loaded;
+      app = built.app;
+      hardwareContainer = built.hardwareContainer;
       container.appendChild(app.canvas);
 
       resizeObserver = new ResizeObserver(([entry]) => {
         const resolution = resolutionFor(entry.contentRect.width);
-        if (resolution !== app.renderer.resolution) {
+        if (app && resolution !== app.renderer.resolution) {
           app.renderer.resize(widthPixels, heightPixels, resolution);
         }
       });
       resizeObserver.observe(container);
-
-      const worldContainer = new PIXI.Container();
-      const scaleFactor = pixelsPerMeter / 100;
-
-      worldContainer.x = -bottomLeftXCm * scaleFactor;
-      worldContainer.y = heightPixels + bottomLeftYCm * scaleFactor;
-      worldContainer.scale.set(scaleFactor, -scaleFactor);
-
-      hardwareContainer = new PIXI.Container();
-      worldContainer.addChild(createPermanentRoom());
-      worldContainer.addChild(createBoundaries001());
-      worldContainer.addChild(hardwareContainer);
-      app.stage.addChild(worldContainer);
-
-      app.stage.addChild(
-        createGridLayer({
-          widthPixels,
-          heightPixels,
-          pixelsPerMeter,
-          bottomLeftXCm,
-          bottomLeftYCm,
-          worldContainer,
-        }),
-      );
-
-      const compass = new Compass();
-      compass.position.set(50, heightPixels - 50);
-      compass.scale.set(0.5);
-      app.stage.addChild(compass);
 
       // Clicking the floor (anything but a car) clears the selection.
       app.stage.eventMode = "static";
@@ -276,7 +261,7 @@
       app.stage.on("pointertap", () => (selected = null));
 
       ready = true;
-    })();
+    })().catch((err) => console.error("Failed to start the map", err));
 
     return () => {
       destroyed = true;
@@ -284,8 +269,8 @@
       for (const source of feeds.values()) source.close();
       feeds.clear();
       resizeObserver?.disconnect();
-      // Only tear down once init has finished; otherwise the async block does it.
-      if (app.renderer) app.destroy(true, { children: true });
+      app?.destroy(true, { children: true });
+      app = null;
       cars.clear();
       hardwareContainer = null;
     };
@@ -294,6 +279,7 @@
 
 <div
   class="screen"
+  class:ready
   bind:this={container}
   style:aspect-ratio="{widthPixels} / {heightPixels}"
   role="img"
@@ -301,9 +287,11 @@
 ></div>
 
 <style>
+  /* Until Pixi is up, the box holds its size with a floor-like tint, so
+     the page lays out at once and the map fades in over it. */
   .screen {
     width: 100%;
-    background: #fff;
+    background: #e4e4f2;
     overflow: hidden;
   }
 
@@ -311,5 +299,17 @@
     display: block;
     width: 100%;
     height: 100%;
+    opacity: 0;
+    transition: opacity 180ms ease-out;
+  }
+
+  .screen.ready :global(canvas) {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .screen :global(canvas) {
+      transition: none;
+    }
   }
 </style>

@@ -41,6 +41,8 @@ msgstr "NeverStarted"
 msgid "Active"
 msgstr "Active"
 
+#: src/lib/components/Game/Home/LabWorkerHome.svelte
+#: src/lib/components/Game/Home/LabWorkerHome.svelte
 #: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
 #: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
 msgid "Stopped"
@@ -62,17 +64,19 @@ msgstr "LAB"
 msgid "AutoDrive: code a real car"
 msgstr "AutoDrive: code a real car"
 
-#: src/routes/[locale]/(home)/+page.svelte
+#: src/lib/components/Game/Home/GuestHome.svelte
 msgid "THINK YOU CAN CODE? <0>PROVE IT.</0>"
 msgstr "THINK YOU CAN CODE? <0>PROVE IT.</0>"
 
-#: src/routes/[locale]/(home)/+page.svelte
+#: src/lib/components/Game/Home/GuestHome.svelte
 msgid "CREATE ACCOUNT"
 msgstr "CREATE ACCOUNT"
 
 #~ msgid "SIGNAL LOST"
 #~ msgstr "SIGNAL LOST"
 
+#: src/lib/components/Game/Home/LabWorkerHome.svelte
+#: src/lib/components/Game/Home/PlayerHome.svelte
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "DRIVING"
 msgstr "DRIVING"
@@ -223,19 +227,19 @@ msgstr "Account"
 msgid "GUEST"
 msgstr "GUEST"
 
-#: src/routes/[locale]/(home)/+page.svelte
+#: src/lib/components/Game/Home/GuestHome.svelte
 msgid "Write scripts to control vehicles remotely in our lab."
 msgstr "Write scripts to control vehicles remotely in our lab."
 
-#: src/routes/[locale]/(home)/+page.svelte
+#: src/lib/components/Game/Home/GuestHome.svelte
 msgid "Write your script"
 msgstr "Write your script"
 
-#: src/routes/[locale]/(home)/+page.svelte
+#: src/lib/components/Game/Home/GuestHome.svelte
 msgid "Someone writing a driving script in the AutoDrive editor"
 msgstr "Someone writing a driving script in the AutoDrive editor"
 
-#: src/routes/[locale]/(home)/+page.svelte
+#: src/lib/components/Game/Home/GuestHome.svelte
 msgid "Screen recording: typing a short driving script in the editor, with code completion popping up."
 msgstr "Screen recording: typing a short driving script in the editor, with code completion popping up."
 
@@ -244,15 +248,15 @@ msgstr "Screen recording: typing a short driving script in the editor, with code
 msgid "{0} PLACEHOLDER"
 msgstr "{0} PLACEHOLDER"
 
-#: src/routes/[locale]/(home)/+page.svelte
+#: src/lib/components/Game/Home/GuestHome.svelte
 msgid "Deploy and watch"
 msgstr "Deploy and watch"
 
-#: src/routes/[locale]/(home)/+page.svelte
+#: src/lib/components/Game/Home/GuestHome.svelte
 msgid "The script being deployed and the car driving it in the lab"
 msgstr "The script being deployed and the car driving it in the lab"
 
-#: src/routes/[locale]/(home)/+page.svelte
+#: src/lib/components/Game/Home/GuestHome.svelte
 msgid "Pressing DEPLOY, then the car driving the script in the lab."
 msgstr "Pressing DEPLOY, then the car driving the script in the lab."
 
@@ -262,7 +266,7 @@ msgstr "Pressing DEPLOY, then the car driving the script in the lab."
 #~ msgid "How to get started?"
 #~ msgstr "How to get started?"
 
-#: src/routes/[locale]/(home)/+page.svelte
+#: src/lib/components/Game/Home/GuestHome.svelte
 msgid "Create an account and explore examples in the Web Editor."
 msgstr "Create an account and explore examples in the Web Editor."
 
@@ -431,11 +435,11 @@ msgstr "Sent home."
 msgid "Sign in to send it home."
 msgstr "Sign in to send it home."
 
-#: src/routes/[locale]/(home)/+page.svelte
+#: src/lib/components/Game/Home/GuestHome.svelte
 msgid "Get Started"
 msgstr "Get Started"
 
-#: src/routes/[locale]/(home)/+page.svelte
+#: src/lib/components/Game/Home/GuestHome.svelte
 msgid "WEB EDITOR"
 msgstr "WEB EDITOR"
 
@@ -719,7 +723,137 @@ msgstr "An API key allows you to upload scripts to vehicles. Anyone with the key
 msgid "SERIES"
 msgstr "SERIES"
 
+#~ msgid "The series of cars this site is showing"
+#~ msgstr "The series of cars this site is showing"
 
 #: src/lib/components/Game/Panel/SeriesDropdown.svelte
 msgid "More series to come"
 msgstr "More series to come"
+
+#: src/lib/components/Game/Home/PlayerHome.svelte
+msgid "A short guide to your first script."
+msgstr "A short guide to your first script."
+
+#: src/lib/components/Game/Home/PlayerHome.svelte
+msgid "Send a script to the lab queue."
+msgstr "Send a script to the lab queue."
+
+#: src/lib/components/Game/Home/PlayerHome.svelte
+msgid "Upload from your own tools."
+msgstr "Upload from your own tools."
+
+#: src/lib/components/Game/Home/LabWorkerHome.svelte
+#: src/lib/components/Game/Home/PlayerHome.svelte
+msgid "START SCRIPTING"
+msgstr "START SCRIPTING"
+
+#. 0: (username || "PLAYER").toUpperCase()
+#: src/lib/components/Game/Home/PlayerHome.svelte
+msgid "PLAYER · {0}"
+msgstr "PLAYER · {0}"
+
+#: src/lib/components/Game/Home/PlayerHome.svelte
+msgid "YOUR CAR IS <0>WAITING.</0>"
+msgstr "YOUR CAR IS <0>WAITING.</0>"
+
+#: src/lib/components/Game/Home/PlayerHome.svelte
+msgid "Write a script, send it to the lab, and watch a real car drive it."
+msgstr "Write a script, send it to the lab, and watch a real car drive it."
+
+#. 0: formatSeconds(myBest)
+#: src/lib/components/Game/Home/PlayerHome.svelte
+msgid "BEST {0}"
+msgstr "BEST {0}"
+
+#: src/lib/components/Game/Home/PlayerHome.svelte
+msgid "The lab can't be reached right now."
+msgstr "The lab can't be reached right now."
+
+#: src/lib/components/Game/Home/PlayerHome.svelte
+msgid "Loading…"
+msgstr "Loading…"
+
+#: src/lib/components/Game/Home/PlayerHome.svelte
+msgid "No runs yet. Your first one starts in the <0>editor</0>."
+msgstr "No runs yet. Your first one starts in the <0>editor</0>."
+
+#. 0: myRuns.length - MAX_RUNS
+#: src/lib/components/Game/Home/PlayerHome.svelte
+msgid "+{0} more"
+msgstr "+{0} more"
+
+#: src/lib/components/Game/Home/PlayerHome.svelte
+msgid "CARS ONLINE"
+msgstr "CARS ONLINE"
+
+#: src/lib/components/Game/Home/LabWorkerHome.svelte
+#: src/lib/components/Game/Home/PlayerHome.svelte
+msgid "IN QUEUE"
+msgstr "IN QUEUE"
+
+#. 0: feed.bestRecent.owner
+#: src/lib/components/Game/Home/PlayerHome.svelte
+msgid "Time to beat: <0/> by {0}"
+msgstr "Time to beat: <0/> by {0}"
+
+#: src/lib/components/Game/Home/LabWorkerHome.svelte
+msgid "SafetyWatcher"
+msgstr "SafetyWatcher"
+
+#: src/lib/components/Game/Home/LabWorkerHome.svelte
+msgid "Disconnect"
+msgstr "Disconnect"
+
+#. 0: needAttention === 1 ? "CAR NEEDS" \\: "CARS NEED"
+#: src/lib/components/Game/Home/LabWorkerHome.svelte
+msgid "<0/> {0} A LOOK."
+msgstr "<0/> {0} A LOOK."
+
+#: src/lib/components/Game/Home/LabWorkerHome.svelte
+msgid "CHECK THE <0>CARS.</0>"
+msgstr "CHECK THE <0>CARS.</0>"
+
+#: src/lib/components/Game/Home/LabWorkerHome.svelte
+msgid "CHECK VEHICLES"
+msgstr "CHECK VEHICLES"
+
+#. 0: (username || "LAB").toUpperCase()
+#: src/lib/components/Game/Home/LabWorkerHome.svelte
+msgid "LAB WORKER · {0}"
+msgstr "LAB WORKER · {0}"
+
+#: src/lib/components/Game/Home/LabWorkerHome.svelte
+msgid "See every car in the lab, what it's doing, and how its last run ended."
+msgstr "See every car in the lab, what it's doing, and how its last run ended."
+
+#: src/lib/components/Game/Home/LabWorkerHome.svelte
+msgid "SYSTEMS"
+msgstr "SYSTEMS"
+
+#: src/lib/components/Game/Home/LabWorkerHome.svelte
+msgid "The vehicle list can't be loaded right now."
+msgstr "The vehicle list can't be loaded right now."
+
+#: src/lib/components/Game/Home/LabWorkerHome.svelte
+msgid "Scanning for cars…"
+msgstr "Scanning for cars…"
+
+#: src/lib/components/Game/Home/LabWorkerHome.svelte
+msgid "No cars are registered in this series."
+msgstr "No cars are registered in this series."
+
+#: src/lib/components/Game/Home/LabWorkerHome.svelte
+msgid "CHECK"
+msgstr "CHECK"
+
+#: src/lib/components/Game/Home/LabWorkerHome.svelte
+msgid "Idle"
+msgstr "Idle"
+
+#: src/lib/components/Game/Home/LabWorkerHome.svelte
+msgid "NOW"
+msgstr "NOW"
+
+#: src/lib/components/Game/Home/LabWorkerHome.svelte
+msgid "LAST RUN"
+msgstr "LAST RUN"

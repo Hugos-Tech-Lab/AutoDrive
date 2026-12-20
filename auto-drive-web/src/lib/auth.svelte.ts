@@ -66,6 +66,19 @@ export function hasRole(state: AuthState, role: Role): boolean {
   return role === 'player' || state.role === 'lab_worker';
 }
 
+/**
+ * Who is looking at the site: a signed-out `guest`, or a signed-in account's
+ * role. Pages that differ per person (like HOME) switch on this one value.
+ * Null while the session is still loading.
+ */
+export type Viewer = 'guest' | Role;
+
+export function viewerOf(state: AuthState): Viewer | null {
+  if (state.status === 'LOADING') return null;
+  if (state.status === 'GUEST') return 'guest';
+  return state.role;
+}
+
 const AUTH_KEY = Symbol('auth');
 
 /** Call once in a layout, during component init. */

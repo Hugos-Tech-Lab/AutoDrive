@@ -87,7 +87,7 @@
   <title>Create account · AutoDrive</title>
 </svelte:head>
 
-<AccountPanel title="NEW PLAYER">
+<AccountPanel title="CREATE ACCOUNT">
   {#if checkEmail}
     <p class="message ok" role="status">
       Almost there. We sent a confirmation link to {email}. Open it to start

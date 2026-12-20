@@ -20,44 +20,90 @@
     padding: 1rem 0;
   }
 
+  /* The same grey metal control panel as the top bar and side menu: flat
+     grey, bevelled edges, a screw in each corner, and a hard black shadow
+     like the buttons. */
   .account-panel {
+    position: relative;
     width: min(100%, 26rem);
-    padding: 2rem;
-    border: 1px solid var(--line);
-    background: var(--panel);
-    box-shadow: 0 0 0 4px #000, 0 12px 32px #0008;
+    padding: 2.25rem 2rem 2rem;
+    border: 2px solid #000;
+    background: #3a3f48;
+    box-shadow:
+      inset 1px 1px 0 #ffffff26,
+      inset -1px -1px 0 #00000066,
+      6px 6px 0 #000;
   }
 
+  .account-panel::before,
+  .account-panel::after {
+    content: "";
+    position: absolute;
+    left: 0.6rem;
+    right: 0.6rem;
+    height: 8px;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 4px 4px, #9aa1ab 0 2px, #1c1f24 2.5px 3.5px, transparent 4px) left / 8px 8px no-repeat,
+      radial-gradient(circle at 4px 4px, #9aa1ab 0 2px, #1c1f24 2.5px 3.5px, transparent 4px) right / 8px 8px no-repeat;
+  }
+
+  .account-panel::before {
+    top: 0.6rem;
+  }
+
+  .account-panel::after {
+    bottom: 0.6rem;
+  }
+
+  /* Red lettering with a hard black outline, like the AutoDrive title. */
   h1 {
     margin: 0 0 1.5rem;
     color: var(--neon);
-    font-size: 1.4rem;
+    font-size: 1.6rem;
+    font-weight: normal;
+    text-shadow:
+      -2px -2px 0 #000,
+      0 -2px 0 #000,
+      2px -2px 0 #000,
+      2px 0 0 #000,
+      2px 2px 0 #000,
+      0 2px 0 #000,
+      -2px 2px 0 #000,
+      -2px 0 0 #000;
   }
 
   /* Shared form styling for the pages rendered inside the panel. */
   .account-panel :global(form) {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 1.1rem;
     border: none;
   }
 
+  /* Labels stamped onto the panel: light paint with a dark edge below. */
   .account-panel :global(label) {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    color: var(--dim);
+    gap: 0.4rem;
+    color: #c9d0db;
     font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-shadow: 0 1px 0 #000a;
   }
 
+  /* Inputs are inset display windows, like the SCRIPTS RAN counter. */
   .account-panel :global(input) {
     padding: 0.65rem 0.75rem;
-    border: 1px solid var(--line);
-    background: #07080d;
+    border: 1px solid #1c1f24;
+    border-radius: 0;
+    background: #0b0c0f;
+    box-shadow: inset 2px 2px 0 #000a;
     color: var(--text);
     font: inherit;
     font-size: 1rem;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
+    text-shadow: none;
   }
 
   .account-panel :global(input:focus-visible) {
@@ -66,13 +112,12 @@
   }
 
   .account-panel :global(.hint) {
-    color: var(--dim);
+    color: #9aa1ab;
     font-size: 0.7rem;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.04em;
   }
 
-  /* Raised block that presses in, like the original app.css buttons.
-     Colours come from the shell layout. */
+  /* Raised block that presses in, like the menu and home buttons. */
   .account-panel :global(.submit) {
     width: calc(100% - 4px);
     margin-top: 0.5rem;
@@ -86,6 +131,7 @@
     font-size: 16px;
     letter-spacing: inherit;
     cursor: pointer;
+    user-select: none;
   }
 
   .account-panel :global(.submit:focus-visible) {
@@ -104,10 +150,14 @@
     cursor: wait;
   }
 
+  /* Messages show in a small display window too. */
   .account-panel :global(.message) {
     margin: 0;
     padding: 0.65rem 0.75rem;
-    border-left: 2px solid currentColor;
+    border: 1px solid #1c1f24;
+    border-left: 3px solid currentColor;
+    background: #0b0c0f;
+    box-shadow: inset 2px 2px 0 #000a;
     font-size: 0.85rem;
     letter-spacing: 0.02em;
     line-height: 1.5;
@@ -115,22 +165,27 @@
 
   .account-panel :global(.message.error) {
     color: #ff7a7a;
-    background: #ff3c3c14;
   }
 
   .account-panel :global(.message.ok) {
     color: #7dffb0;
-    background: #3cff8e12;
   }
 
   .account-panel :global(.switch) {
-    margin: 1.5rem 0 0;
-    color: var(--dim);
+    margin: 1.75rem 0 0;
+    color: #c9d0db;
     font-size: 0.85rem;
     text-align: center;
+    text-shadow: 0 1px 0 #000a;
   }
 
   .account-panel :global(.switch a) {
-    color: var(--text);
+    color: #fff;
+  }
+
+  .account-panel :global(.switch a:hover),
+  .account-panel :global(.switch a:focus-visible) {
+    color: var(--neon);
+    outline: none;
   }
 </style>

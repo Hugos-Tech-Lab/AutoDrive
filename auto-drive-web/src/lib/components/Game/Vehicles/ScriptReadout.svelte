@@ -34,6 +34,7 @@
     poses,
     onclose,
     onselectvehicle,
+    onselectscript,
   }: {
     /** Run uuid of the selected script. */
     runUuid: string;
@@ -46,6 +47,8 @@
     onclose: () => void;
     /** Show a vehicle instead of this script. */
     onselectvehicle: (plate: string) => void;
+    /** Show another script (e.g. a fresh clone) instead of this one. */
+    onselectscript: (runUuid: string) => void;
   } = $props();
 
   const feed = getLabFeed();
@@ -68,35 +71,70 @@
     new Set(feed.driving.map((d) => d.plate).filter((p): p is string => !!p)),
   );
 
-  // Plate being deployed to, and the outcome of the last try, for this run only.
-  let deploying = $state<string | null>(null);
-  let result = $state<
-    { run: string; plate: string; ok: true } | { run: string; plate: string; ok: false; message: string } | null
-  >(null);
+  // What is being sent where right now, and the outcome of the last try,
+  // for this run only. A clone first queues a copy of the run, then deploys
+  // the copy; `newRun` is the copy's uuid.
+  type Action = { plate: string; clone: boolean };
+  type Result = Action & { run: string } & (
+      | { ok: true; newRun?: string }
+      | { ok: false; message: string }
+    );
+  let sending = $state<Action | null>(null);
+  let result = $state<Result | null>(null);
   const resultHere = $derived(result && result.run === runUuid ? result : null);
+  const isSending = (plate: string, clone: boolean) =>
+    sending?.plate === plate && sending.clone === clone;
 
-  async function deploy(plate: string) {
-    if (deploying) return;
+  async function post(path: string, body: unknown) {
+    const res = await fetch(`${endpointRoot()}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) {
+      throw new Error(data.message || `HTTP ${res.status}`);
+    }
+    return data;
+  }
+
+  async function send(plate: string, clone: boolean) {
+    if (sending) return;
     const run = runUuid;
-    deploying = plate;
+    sending = { plate, clone };
     result = null;
+    let newRun: string | undefined;
     try {
-      const res = await fetch(`${endpointRoot()}/autoscript/run`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ run_uuid: run, number_plate: plate }),
-      });
-      const data = await res.json().catch(() => ({}));
-      result =
-        res.ok && data.success
-          ? { run, plate, ok: true }
-          : { run, plate, ok: false, message: (data.message || "Deploy failed").toUpperCase() };
-    } catch {
-      result = { run, plate, ok: false, message: "NETWORK ERROR" };
+      if (clone) {
+        const data = await post("/autoscript/clone", { existing_run_uuid: run });
+        if (typeof data.run_uuid !== "string" || !data.run_uuid) {
+          throw new Error("Cloud did not say which run the clone is");
+        }
+        newRun = data.run_uuid;
+      }
+      await post("/autoscript/run", { run_uuid: newRun ?? run, number_plate: plate });
+      result = { run, plate, clone, ok: true, newRun };
+    } catch (err) {
+      const message =
+        err instanceof TypeError ? "NETWORK ERROR" : err instanceof Error ? err.message : "FAILED";
+      // A clone that was queued but not deployed is still worth pointing at.
+      result = {
+        run,
+        plate,
+        clone,
+        ok: false,
+        message: (newRun ? `Cloned, but deploy failed: ${message}` : message).toUpperCase(),
+      };
     } finally {
-      deploying = null;
+      sending = null;
     }
   }
+
+  // The clone's run number, once the feed shows it.
+  const newRunNumber = $derived.by(() => {
+    const id = resultHere?.ok ? resultHere.newRun : undefined;
+    return id ? feed.scripts?.find((s) => s.run_uuid === id)?.run_number : undefined;
+  });
 
   const runNo = (n: number) => `#${String(n ?? 0).padStart(3, "0")}`;
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -185,22 +223,37 @@
 
     <div class="deploy">
       <h3>DEPLOY</h3>
-      {#if !queued}
-        <p class="hint">Only queued runs can be deployed.</p>
-      {:else if registered.length}
+      {#if registered.length}
         <ul>
           {#each registered as p (p)}
-            <li>
+            <li class="vehicle-row">
+              <span class="plate">
+                <span class="dot" class:on={p in poses} aria-hidden="true"></span>
+                {p}
+                {#if busy.has(p)}<span class="busy">DRIVING</span>{/if}
+              </span>
+              {#if queued}
+                <button
+                  type="button"
+                  disabled={busy.has(p) || sending !== null}
+                  title={busy.has(p)
+                    ? `${p} is already driving`
+                    : `Deploy run ${runNo(meta.run_number)} to ${p}${p in poses ? "" : " (not on the map)"}`}
+                  onclick={() => send(p, false)}
+                >
+                  {isSending(p, false) ? `DEPLOYING TO ${p}…` : `DEPLOY TO ${p}`}
+                </button>
+              {/if}
               <button
                 type="button"
-                disabled={busy.has(p) || deploying !== null}
+                class="clone"
+                disabled={busy.has(p) || sending !== null}
                 title={busy.has(p)
                   ? `${p} is already driving`
-                  : `Deploy run ${runNo(meta.run_number)} to ${p}${p in poses ? "" : " (not on the map)"}`}
-                onclick={() => deploy(p)}
+                  : `Queue a copy of run ${runNo(meta.run_number)} and deploy it to ${p}`}
+                onclick={() => send(p, true)}
               >
-                <span class="dot" class:on={p in poses} aria-hidden="true"></span>
-                {deploying === p ? `DEPLOYING TO ${p}…` : `DEPLOY TO ${p}`}
+                {isSending(p, true) ? `CLONING TO ${p}…` : `CLONE AND DEPLOY TO ${p}`}
               </button>
             </li>
           {/each}
@@ -215,7 +268,15 @@
         </p>
       {/if}
 
-      {#if resultHere?.ok}
+      {#if resultHere?.ok && resultHere.newRun}
+        <p class="note ok">
+          Cloned as
+          <button type="button" class="link" onclick={() => onselectscript(resultHere.newRun!)}>
+            {newRunNumber !== undefined ? `run ${runNo(newRunNumber)}` : "a new run"}
+          </button>
+          and sent to {resultHere.plate}.
+        </p>
+      {:else if resultHere?.ok}
         <p class="note ok">Sent to {resultHere.plate}.</p>
       {:else if resultHere && !resultHere.ok}
         <p class="note down" role="alert">{resultHere.plate}: {resultHere.message}</p>
@@ -354,11 +415,31 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: 0.9rem;
+  }
+
+  /* One vehicle: its plate, then the buttons that send this run to it. */
+  .vehicle-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .plate {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--dim);
+  }
+
+  .busy {
+    margin-left: auto;
+    color: #3ddc6a;
+    font-size: 0.65rem;
   }
 
   /* Full-width raised blocks, like GO HOME. */
-  .deploy button {
+  .deploy li button {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -376,17 +457,25 @@
     cursor: pointer;
   }
 
-  .deploy button:active:not(:disabled) {
+  /* Cloning leaves the original alone: a quieter block than DEPLOY. */
+  .deploy li button.clone {
+    background: #2a2e36;
+    color: var(--text);
+    font-size: 0.72rem;
+  }
+
+  .deploy li button:active:not(:disabled) {
     transform: translate(4px, 4px);
     box-shadow: none;
   }
 
-  .deploy button:focus-visible {
+  .deploy li button:focus-visible {
     outline: 1px dashed var(--text);
     outline-offset: 3px;
   }
 
-  .deploy button:disabled {
+  .deploy li button:disabled,
+  .deploy li button.clone:disabled {
     background: #2a2e36;
     color: var(--dim);
     cursor: not-allowed;

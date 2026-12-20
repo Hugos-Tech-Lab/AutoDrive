@@ -41,7 +41,9 @@ message CloneAutoScriptRequest {
   string existing_run_uuid = 1;
 }
 
-message CloneAutoScriptResponse {}
+message CloneAutoScriptResponse {
+  string run_uuid = 1;
+}
 
 message TheBeginnerCarMetadata {
   string number_plate = 1;

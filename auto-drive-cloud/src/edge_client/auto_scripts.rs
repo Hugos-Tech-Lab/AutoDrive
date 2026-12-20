@@ -57,19 +57,19 @@ impl AutoScripts {
         Ok(human_readable_string)
     }
 
-    pub async fn clone_auto_script(&self, existing_run_uuid: String) -> anyhow::Result<()> {
+    pub async fn clone_auto_script(&self, existing_run_uuid: String) -> anyhow::Result<String> {
         let response = self
             .client
             .clone()
             .clone_auto_script(CloneAutoScriptRequest { existing_run_uuid })
             .await;
 
-        let _response = match response {
+        let response = match response {
             Ok(response) => response,
             Err(err) => bail!("edge clone request failed with status ({err})"),
         };
 
-        Ok(())
+        Ok(response.into_inner().run_uuid)
     }
 
     pub async fn cancel(&self, run_uuid: String) -> anyhow::Result<()> {

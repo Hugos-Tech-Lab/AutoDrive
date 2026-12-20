@@ -80,6 +80,7 @@ msgstr "СТВОРИТИ АКАУНТ"
 
 #: src/lib/components/Game/Home/LabWorkerHome.svelte
 #: src/lib/components/Game/Home/PlayerHome.svelte
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "DRIVING"
 msgstr "ЇДЕ"
@@ -338,9 +339,8 @@ msgstr ""
 msgid "SCRIPTS"
 msgstr ""
 
-#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
-msgid "Deploy failed"
-msgstr ""
+#~ msgid "Deploy failed"
+#~ msgstr ""
 
 #~ msgid "Select a vehicle to deploy."
 #~ msgstr ""
@@ -352,6 +352,8 @@ msgstr ""
 #~ msgstr ""
 
 #. 0: p
+#. 0: p
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
 #: src/lib/components/Game/Vehicles/ScriptReadout.svelte
 msgid "{0} is already driving"
 msgstr ""
@@ -923,9 +925,8 @@ msgstr ""
 msgid "HASH"
 msgstr ""
 
-#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
-msgid "Only queued runs can be deployed."
-msgstr ""
+#~ msgid "Only queued runs can be deployed."
+#~ msgstr ""
 
 #. 0: runNo(meta.run_number); 1: p; 2: p in poses ? "" \\: " (not on the map)"
 #: src/lib/components/Game/Vehicles/ScriptReadout.svelte
@@ -943,4 +944,19 @@ msgstr ""
 
 #: src/lib/components/Game/Vehicles/VehiclePicker.svelte
 msgid "All vehicles"
+msgstr ""
+
+#. 0: message
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "Cloned, but deploy failed: {0}"
+msgstr ""
+
+#. 0: runNo(meta.run_number); 1: p
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "Queue a copy of run {0} and deploy it to {1}"
+msgstr ""
+
+#. 0: resultHere.plate
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "Cloned as <0/> and sent to {0}."
 msgstr ""

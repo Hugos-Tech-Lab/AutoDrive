@@ -94,6 +94,7 @@
             {poses}
             onclose={() => selectScript(null)}
             onselectvehicle={selectVehicle}
+            onselectscript={selectScript}
           />
         {:else}
           <VehicleReadout plate={selected} {poses} onclose={() => selectVehicle(null)} />

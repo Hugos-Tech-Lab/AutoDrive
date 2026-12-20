@@ -317,8 +317,8 @@ impl AutoScriptDirector {
         });
     }
 
-    pub fn clone_auto_script(&self, run_uuid: &str) {
-        // TODO: maybe return result if failed
+    pub fn clone_auto_script(&self, run_uuid: &str) -> Option<String> {
+        let mut new_run_uuid = None;
         self.scripts.send_if_modified(|auto_scripts| {
             let auto_script = auto_scripts
                 .iter_mut()
@@ -335,10 +335,12 @@ impl AutoScriptDirector {
                 auto_script.payload.uploaded_script.clone(),
                 auto_script.metadata.permission_level.clone(),
             );
+            new_run_uuid = Some(auto_script.metadata.run_uuid.clone());
             auto_scripts.push(auto_script);
 
             true
         });
+        new_run_uuid
     }
 
     pub async fn new_auto_script(

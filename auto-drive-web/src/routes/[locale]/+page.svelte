@@ -64,15 +64,21 @@
   </ol>
 
   <div class="cta">
-    <h2>How to get started?</h2>
+    <h2>Get Started</h2>
     <p>Create an account and explore examples in the Web Editor.</p>
     <div class="buttons">
       {#if auth.current.status !== "AUTHENTICATED"}
-        <a class="button primary" draggable="false" href={`${base}/create-account`}>
+        <a
+          class="button primary"
+          draggable="false"
+          href={`${base}/create-account`}
+        >
           CREATE ACCOUNT
         </a>
       {/if}
-      <a class="button" draggable="false" href={`${base}/editor`}>WEB EDITOR ▸</a>
+      <a class="button" draggable="false" href={`${base}/editor`}>
+        WEB EDITOR
+      </a>
     </div>
   </div>
 </div>
@@ -98,17 +104,9 @@
     transform: scale(1.08);
   }
 
-  .home {
-    max-width: 46rem;
-    margin: 0 auto;
-  }
-
-  /* Fills the first screen, so the steps start below the fold. */
   .hero {
-    min-height: 50vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    max-width: 46rem;
+    padding: 1rem 0 3rem;
   }
 
   .hero h1 {
@@ -134,9 +132,11 @@
     list-style: none;
     margin: 0;
     padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4rem;
+    /* Fixed-width steps that sit side by side when the screen is wide
+       enough, else stack. */
+    display: grid;
+    grid-template-columns: repeat(auto-fill, min(100%, 36rem));
+    gap: 4rem 3rem;
   }
 
   .step h2 {
@@ -145,7 +145,6 @@
     font-size: clamp(1.4rem, 3vw, 2rem);
   }
 
-  /* Closing call to action. */
   .cta {
     margin: 4rem 0 0;
     padding-bottom: 3rem;
@@ -201,5 +200,4 @@
     transform: translate(4px, 4px);
     box-shadow: 0 0 0 var(--btn-shadow);
   }
-
 </style>

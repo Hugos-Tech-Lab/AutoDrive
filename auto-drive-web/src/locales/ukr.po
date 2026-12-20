@@ -20,10 +20,8 @@ msgstr "/**"
 msgid "Not found"
 msgstr "Не знайдено"
 
-#. 0: locale
-#: src/routes/+page.svelte
-msgid "Redirecting to {0}..."
-msgstr ""
+#~ msgid "Redirecting to {0}..."
+#~ msgstr ""
 
 #: src/routes/[locale]/+layout.svelte
 msgid "Vehicles"
@@ -260,13 +258,11 @@ msgstr "Скрипт розгортається, і авто виконує йо
 msgid "Pressing DEPLOY, then the car driving the script in the lab."
 msgstr "Натискання DEPLOY, а потім авто виконує скрипт у лабораторії."
 
-#: src/routes/[locale]/+page.svelte
-msgid "WEB EDITOR ▸"
-msgstr "ВЕБ-РЕДАКТОР ▸"
+#~ msgid "WEB EDITOR ▸"
+#~ msgstr "ВЕБ-РЕДАКТОР ▸"
 
-#: src/routes/[locale]/+page.svelte
-msgid "How to get started?"
-msgstr "Як почати?"
+#~ msgid "How to get started?"
+#~ msgstr "Як почати?"
 
 #: src/routes/[locale]/+page.svelte
 msgid "Create an account and explore examples in the Web Editor."
@@ -435,4 +431,12 @@ msgstr ""
 
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "Sign in to send it home."
+msgstr ""
+
+#: src/routes/[locale]/+page.svelte
+msgid "Get Started"
+msgstr ""
+
+#: src/routes/[locale]/+page.svelte
+msgid "WEB EDITOR"
 msgstr ""

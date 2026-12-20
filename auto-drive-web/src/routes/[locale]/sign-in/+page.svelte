@@ -15,7 +15,8 @@
 
   // Signed in, either already or just now: go back to the home page.
   $effect(() => {
-    if (auth.current.status === "AUTHENTICATED") goto(base, { replaceState: true });
+    if (auth.current.status === "AUTHENTICATED")
+      goto(base, { replaceState: true });
   });
 
   async function signIn(event: SubmitEvent) {
@@ -23,7 +24,10 @@
     loading = true;
     error = "";
 
-    const { error: err } = await supabase.auth.signInWithPassword({ email, password });
+    const { error: err } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
 
     if (err) {
       error =
@@ -63,7 +67,7 @@
     </label>
 
     <button type="submit" class="submit" disabled={loading}>
-      {loading ? "SIGNING IN…" : "SIGN IN ▸"}
+      {loading ? "SIGNING IN…" : "SIGN IN"}
     </button>
   </form>
 

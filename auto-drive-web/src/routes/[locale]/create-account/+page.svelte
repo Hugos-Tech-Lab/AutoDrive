@@ -21,7 +21,8 @@
 
   // Signed in straight away (email confirmation off): go to the home page.
   $effect(() => {
-    if (auth.current.status === "AUTHENTICATED") goto(base, { replaceState: true });
+    if (auth.current.status === "AUTHENTICATED")
+      goto(base, { replaceState: true });
   });
 
   /** False if the name is taken; true if free or if the check could not run. */
@@ -131,7 +132,7 @@
       </label>
 
       <button type="submit" class="submit" disabled={loading}>
-        {loading ? "CREATING…" : "CREATE ACCOUNT ▸"}
+        {loading ? "CREATING…" : "CREATE ACCOUNT"}
       </button>
     </form>
 

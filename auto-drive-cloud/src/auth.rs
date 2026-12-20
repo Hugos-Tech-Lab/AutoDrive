@@ -112,7 +112,9 @@ pub async fn authorize_run(
     let caller = authenticate(supabase, auth_header).await?;
 
     let Some(owner_name) = edge.scripts.owner_of(run_uuid) else {
-        return Err(AuthError::not_found(format!("No run with uuid ({run_uuid})")));
+        return Err(AuthError::not_found(format!(
+            "No run with uuid ({run_uuid})"
+        )));
     };
 
     if !caller.may_act_on_run_of(&owner_name) {

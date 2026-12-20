@@ -19,40 +19,43 @@ pub fn auto_script_cancel(
         .and(warp::post())
         .and(warp::header::optional::<String>("authorization"))
         .and(warp::body::json::<CancelRequest>())
-        .and_then(move |auth_header: Option<String>, cancel_request: CancelRequest| {
-            let edge = edge.clone();
-            let supabase = supabase.clone();
-            async move {
-                if let Err(err) = authorize_run(
-                    &supabase,
-                    &edge,
-                    auth_header.as_deref(),
-                    &cancel_request.run_uuid,
-                )
-                .await
-                {
-                    return Ok::<_, Infallible>(
-                        warp::reply::with_status(err.message, err.status).into_response(),
-                    );
-                }
-
-                let cancel_response = edge.scripts.cancel(cancel_request.run_uuid).await;
-                match cancel_response {
-                    Ok(_response) => {}
-                    Err(err) => {
+        .and_then(
+            move |auth_header: Option<String>, cancel_request: CancelRequest| {
+                let edge = edge.clone();
+                let supabase = supabase.clone();
+                async move {
+                    if let Err(err) = authorize_run(
+                        &supabase,
+                        &edge,
+                        auth_header.as_deref(),
+                        &cancel_request.run_uuid,
+                    )
+                    .await
+                    {
                         return Ok::<_, Infallible>(
-                            warp::reply::with_status(
-                                format!("Could not cancel with error ({})", err),
-                                StatusCode::PRECONDITION_FAILED,
-                            )
-                            .into_response(),
+                            warp::reply::with_status(err.message, err.status).into_response(),
                         );
                     }
-                }
 
-                Ok::<_, Infallible>(
-                    warp::reply::with_status("Cancel request sent", StatusCode::OK).into_response(),
-                )
-            }
-        })
+                    let cancel_response = edge.scripts.cancel(cancel_request.run_uuid).await;
+                    match cancel_response {
+                        Ok(_response) => {}
+                        Err(err) => {
+                            return Ok::<_, Infallible>(
+                                warp::reply::with_status(
+                                    format!("Could not cancel with error ({})", err),
+                                    StatusCode::PRECONDITION_FAILED,
+                                )
+                                .into_response(),
+                            );
+                        }
+                    }
+
+                    Ok::<_, Infallible>(
+                        warp::reply::with_status("Cancel request sent", StatusCode::OK)
+                            .into_response(),
+                    )
+                }
+            },
+        )
 }

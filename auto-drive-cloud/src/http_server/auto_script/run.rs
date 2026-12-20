@@ -35,13 +35,9 @@ pub fn auto_script_run(
                 let supabase = supabase.clone();
 
                 async move {
-                    if let Err(err) = authorize_run(
-                        &supabase,
-                        &edge,
-                        auth_header.as_deref(),
-                        &payload.run_uuid,
-                    )
-                    .await
+                    if let Err(err) =
+                        authorize_run(&supabase, &edge, auth_header.as_deref(), &payload.run_uuid)
+                            .await
                     {
                         let reply = warp::reply::json(&ApiResponse {
                             success: false,

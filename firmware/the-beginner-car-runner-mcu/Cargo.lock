@@ -1783,7 +1783,7 @@ dependencies = [
 [[package]]
 name = "wamr-rust-sdk"
 version = "1.0.0"
-source = "git+https://github.com/hugosvirak/wamr-rust-sdk/?branch=main#6fbe2d447e7c5eceef072d668b6c159177500cb7"
+source = "git+https://github.com/hugosvirak/wamr-rust-sdk/?tag=v0.0.4#37c4baef78419955e869caf0a9f18b17b55c6f00"
 dependencies = [
  "esp-idf-sys",
  "linked_list_allocator",
@@ -1793,7 +1793,7 @@ dependencies = [
 [[package]]
 name = "wamr-sys"
 version = "1.0.0"
-source = "git+https://github.com/hugosvirak/wamr-rust-sdk/?branch=main#6fbe2d447e7c5eceef072d668b6c159177500cb7"
+source = "git+https://github.com/hugosvirak/wamr-rust-sdk/?tag=v0.0.4#37c4baef78419955e869caf0a9f18b17b55c6f00"
 dependencies = [
  "bindgen 0.72.1",
  "cc",

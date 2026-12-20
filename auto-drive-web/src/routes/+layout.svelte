@@ -21,7 +21,6 @@
   :global(html) {
     font-family: "Cousin", system-ui, sans-serif;
     color: #08060d;
-    background: rgb(251, 253, 255);
     font-weight: bold;
   }
 

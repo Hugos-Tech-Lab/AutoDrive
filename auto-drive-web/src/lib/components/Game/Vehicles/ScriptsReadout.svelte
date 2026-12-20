@@ -39,7 +39,7 @@
     if (!vehicle || deploying) return;
     deploying = run_uuid;
     deployError = "";
-    try {
+    try { 
       const res = await fetch(`${endpointRoot()}/autoscript/run`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -97,16 +97,28 @@
     }
 
     return [
-      group("running", "RUNNING", running, (s) => s.vehicle_number_plate ?? "", byRunDesc),
+      group(
+        "running",
+        "RUNNING",
+        running,
+        (s) => s.vehicle_number_plate ?? "",
+        byRunDesc,
+      ),
       // Next to run first.
-      group("queued", "QUEUED", queued, () => "", (a, b) => -byRunDesc(a, b)),
+      group(
+        "queued",
+        "QUEUED",
+        queued,
+        () => "",
+        (a, b) => -byRunDesc(a, b),
+      ),
       group(
         "stopped",
         "STOPPED",
         stopped,
         (s) =>
           typeof s.lifecycle === "object" && "Stopped" in s.lifecycle
-            ? STOP_LABELS[s.lifecycle.Stopped] ?? s.lifecycle.Stopped
+            ? (STOP_LABELS[s.lifecycle.Stopped] ?? s.lifecycle.Stopped)
             : "",
         byRunDesc,
       ),

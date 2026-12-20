@@ -32,16 +32,18 @@
   const path = $derived(page.url.pathname.replace(/\/$/, ""));
 
   // Account pages live under HOME in the menu.
-  // Pages under SIGN IN that only show in the menu while you're on them.
-  const signInPages = [
-    { slug: "sign-in/forgot-password", label: "FORGOT PASSWORD" },
-    { slug: "sign-in/reset-password", label: "NEW PASSWORD" },
+  // Pages nested under an account button (by its slug) that only show in the
+  // menu while you're on them.
+  const hiddenPages = [
+    { parent: "sign-in", slug: "sign-in/forgot-password", label: "FORGOT PASSWORD" },
+    { parent: "sign-in", slug: "sign-in/reset-password", label: "NEW PASSWORD" },
+    { parent: "account", slug: "account/change-password", label: "CHANGE PASSWORD" },
   ];
   const accountSlugs = [
     "create-account",
     "sign-in",
-    ...signInPages.map((p) => p.slug),
     "account",
+    ...hiddenPages.map((p) => p.slug),
   ];
 
   // A top-level item is current on its own page and on any page below it
@@ -199,7 +201,8 @@
             <ul class="submenu" aria-label="Account">
               {#each accountLinks as link (link.slug)}
                 <li>
-                  <!-- SIGN IN stays highlighted on the pages below it. -->
+                  <!-- SIGN IN and ACCOUNT stay highlighted on the pages
+                       below them. -->
                   {@render menuButton(
                     hrefFor(link.slug),
                     link.label,
@@ -207,22 +210,20 @@
                     "sub",
                   )}
 
-                  <!-- FORGOT PASSWORD and NEW PASSWORD only appear while
-                       you're on them. -->
-                  {#if link.slug === "sign-in"}
-                    {#each signInPages.filter((p) => path === hrefFor(p.slug)) as sub (sub.slug)}
-                      <ul class="submenu" aria-label="Sign in">
-                        <li>
-                          {@render menuButton(
-                            hrefFor(sub.slug),
-                            sub.label,
-                            true,
-                            "sub",
-                          )}
-                        </li>
-                      </ul>
-                    {/each}
-                  {/if}
+                  <!-- Pages like FORGOT PASSWORD only appear while you're
+                       on them. -->
+                  {#each hiddenPages.filter((p) => p.parent === link.slug && path === hrefFor(p.slug)) as sub (sub.slug)}
+                    <ul class="submenu" aria-label={link.label}>
+                      <li>
+                        {@render menuButton(
+                          hrefFor(sub.slug),
+                          sub.label,
+                          true,
+                          "sub",
+                        )}
+                      </li>
+                    </ul>
+                  {/each}
                 </li>
               {/each}
             </ul>

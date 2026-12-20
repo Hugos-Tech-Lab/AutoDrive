@@ -118,7 +118,9 @@ msgid "Username: 3 to 20 letters, numbers or underscores."
 msgstr "Ім'я користувача: від 3 до 20 літер, цифр або підкреслень."
 
 #. 0: MIN_PASSWORD
+#. 0: MIN_PASSWORD
 #: src/routes/[locale]/(home)/create-account/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/reset-password/+page.svelte
 msgid "Password: at least {0} characters."
 msgstr "Пароль: щонайменше {0} символів."
 
@@ -470,6 +472,82 @@ msgstr ""
 msgid "Remembered it? <0>Sign in</0>"
 msgstr ""
 
-#: src/routes/[locale]/+layout.svelte
-msgid "Sign in"
+#~ msgid "Sign in"
+#~ msgstr ""
+
+#: src/routes/[locale]/(home)/sign-in/reset-password/+page.svelte
+msgid "The passwords don't match."
+msgstr ""
+
+#: src/routes/[locale]/(home)/account/change-password/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/reset-password/+page.svelte
+msgid "That's your current password. Pick a new one."
+msgstr ""
+
+#: src/routes/[locale]/(home)/sign-in/reset-password/+page.svelte
+msgid "New password · AutoDrive"
+msgstr ""
+
+#: src/routes/[locale]/(home)/sign-in/reset-password/+page.svelte
+msgid "Checking your link…"
+msgstr ""
+
+#: src/routes/[locale]/(home)/sign-in/reset-password/+page.svelte
+msgid "Send a new link"
+msgstr ""
+
+#: src/routes/[locale]/(home)/sign-in/reset-password/+page.svelte
+msgid "This reset link has expired or was already used. Ask for a new one."
+msgstr ""
+
+#. 1.0: MIN_PASSWORD
+#. 1.0: MIN_PASSWORD
+#: src/routes/[locale]/(home)/account/change-password/+page.svelte
+#: src/routes/[locale]/(home)/sign-in/reset-password/+page.svelte
+msgid "NEW PASSWORD <0/> <1>At least {0} characters</1>"
+msgstr ""
+
+#: src/routes/[locale]/(home)/sign-in/reset-password/+page.svelte
+msgid "CONFIRM PASSWORD <0/>"
+msgstr ""
+
+#: src/routes/[locale]/(home)/account/+page.svelte
+msgid "Hidden"
+msgstr ""
+
+#: src/routes/[locale]/(home)/account/+page.svelte
+msgid "CHANGE PASSWORD"
+msgstr ""
+
+#. 0: MIN_PASSWORD
+#: src/routes/[locale]/(home)/account/change-password/+page.svelte
+msgid "New password: at least {0} characters."
+msgstr ""
+
+#: src/routes/[locale]/(home)/account/change-password/+page.svelte
+msgid "The new passwords don't match."
+msgstr ""
+
+#: src/routes/[locale]/(home)/account/change-password/+page.svelte
+msgid "Your current password is wrong."
+msgstr ""
+
+#: src/routes/[locale]/(home)/account/change-password/+page.svelte
+msgid "Change password · AutoDrive"
+msgstr ""
+
+#: src/routes/[locale]/(home)/account/change-password/+page.svelte
+msgid "Password changed. Use the new one next time you sign in."
+msgstr ""
+
+#: src/routes/[locale]/(home)/account/change-password/+page.svelte
+msgid "CURRENT PASSWORD <0/>"
+msgstr ""
+
+#: src/routes/[locale]/(home)/account/change-password/+page.svelte
+msgid "CONFIRM NEW PASSWORD <0/>"
+msgstr ""
+
+#: src/routes/[locale]/(home)/account/change-password/+page.svelte
+msgid "Back to account"
 msgstr ""

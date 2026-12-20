@@ -153,7 +153,7 @@
   /* Scripts | map | car, side by side. */
   .bays {
     display: grid;
-    grid-template-columns: 14rem minmax(0, 1fr) 14rem;
+    grid-template-columns: 18rem minmax(0, 1fr) 18rem;
     grid-template-areas: "scripts map vehicle";
     gap: 1rem;
   }
@@ -194,7 +194,7 @@
   }
 
   /* Not enough room for three: map on top, the two readouts under it. */
-  @container (max-width: 62rem) {
+  @container (max-width: 70rem) {
     .bays {
       grid-template-columns: 1fr 1fr;
       grid-template-areas:

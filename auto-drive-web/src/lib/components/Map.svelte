@@ -61,9 +61,20 @@
 
   let container: HTMLDivElement;
 
+  // Render resolution that gives one canvas pixel per device pixel at the
+  // map's on-screen width. The drawing stays widthPixels wide in its own
+  // units; only how finely it is rendered changes. Rounded up to quarter
+  // steps so small layout changes don't re-render the text, and capped so a
+  // huge window can't ask for an enormous canvas.
+  function resolutionFor(cssWidth: number) {
+    const exact = (cssWidth / widthPixels) * (window.devicePixelRatio || 1);
+    return Math.min(4, Math.max(1, Math.ceil(exact * 4) / 4));
+  }
+
   onMount(() => {
     let destroyed = false;
     let sse: EventSource | null = null;
+    let resizeObserver: ResizeObserver | null = null;
     const app = new PIXI.Application();
     const hardwareContainer = new PIXI.Container();
 
@@ -137,8 +148,9 @@
         height: heightPixels,
         background: "#ffffff",
         antialias: true,
-        // Draw at screen density; CSS sizes the canvas (see .screen canvas).
-        resolution: window.devicePixelRatio || 1,
+        // Sharp at the size it's shown; CSS sizes the canvas (see .screen
+        // canvas), and the observer below follows that size.
+        resolution: resolutionFor(container.clientWidth),
         autoDensity: false,
       });
 
@@ -149,6 +161,14 @@
       }
 
       container.appendChild(app.canvas);
+
+      resizeObserver = new ResizeObserver(([entry]) => {
+        const resolution = resolutionFor(entry.contentRect.width);
+        if (resolution !== app.renderer.resolution) {
+          app.renderer.resize(widthPixels, heightPixels, resolution);
+        }
+      });
+      resizeObserver.observe(container);
 
       const worldContainer = new PIXI.Container();
       const scaleFactor = pixelsPerMeter / 100;
@@ -189,6 +209,7 @@
     return () => {
       destroyed = true;
       sse?.close();
+      resizeObserver?.disconnect();
       // Only tear down once init has finished; otherwise the async block does it.
       if (app.renderer) app.destroy(true, { children: true });
       cars.clear();

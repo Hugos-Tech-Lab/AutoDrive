@@ -70,9 +70,8 @@ msgstr "THINK YOU CAN CODE? <0>PROVE IT.</0>"
 msgid "CREATE ACCOUNT"
 msgstr "CREATE ACCOUNT"
 
-#: src/routes/[locale]/+layout.svelte
-msgid "SIGNAL LOST"
-msgstr "SIGNAL LOST"
+#~ msgid "SIGNAL LOST"
+#~ msgstr "SIGNAL LOST"
 
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "DRIVING"
@@ -182,13 +181,11 @@ msgstr "New here? <0>Create an account</0>"
 msgid "AutoDrive"
 msgstr "AutoDrive"
 
-#: src/routes/[locale]/+layout.svelte
-msgid "NO CARS ONLINE"
-msgstr "NO CARS ONLINE"
+#~ msgid "NO CARS ONLINE"
+#~ msgstr "NO CARS ONLINE"
 
-#: src/routes/[locale]/+layout.svelte
-msgid "SCANNING…"
-msgstr "SCANNING…"
+#~ msgid "SCANNING…"
+#~ msgstr "SCANNING…"
 
 #. 0: plate
 #: src/routes/[locale]/vehicles/[plate]/+page.svelte

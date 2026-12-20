@@ -77,7 +77,8 @@
   }
 
   /* Grey metal panel, like the top bar and side menu it joins: bevelled
-     edges and a screw in each corner. Their black borders are the seams. */
+     edges, and their black borders are the seams. It scrolls, so instead of
+     corner screws it runs on a slide rail: a groove down each side. */
   .monitor {
     position: relative;
     flex: 1;
@@ -96,21 +97,25 @@
   .monitor::after {
     content: "";
     position: absolute;
-    left: 0.6rem;
-    right: 0.6rem;
-    height: 8px;
+    top: 0.6rem;
+    bottom: 0.6rem;
+    width: 4px;
     pointer-events: none;
-    background:
-      radial-gradient(circle at 4px 4px, #9aa1ab 0 2px, #1c1f24 2.5px 3.5px, transparent 4px) left / 8px 8px no-repeat,
-      radial-gradient(circle at 4px 4px, #9aa1ab 0 2px, #1c1f24 2.5px 3.5px, transparent 4px) right / 8px 8px no-repeat;
+    border-radius: 2px;
+    background: #1c1f24;
+    /* Cut into the metal: shadow on the upper-left lip, light on the
+       lower-right. */
+    box-shadow:
+      inset 1px 1px 0 #000000,
+      1px 1px 0 #ffffff1f;
   }
 
   .monitor::before {
-    top: 0.6rem;
+    left: 0.6rem;
   }
 
   .monitor::after {
-    bottom: 0.6rem;
+    right: 0.6rem;
   }
 
   .bezel-top {
@@ -201,6 +206,14 @@
   @container (max-width: 32rem) {
     .monitor {
       padding: 1.2rem 0.9rem;
+    }
+
+    .monitor::before {
+      left: 0.35rem;
+    }
+
+    .monitor::after {
+      right: 0.35rem;
     }
 
     .bays {

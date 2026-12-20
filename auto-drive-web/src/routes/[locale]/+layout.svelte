@@ -210,15 +210,13 @@
                   )}
                 </li>
               {:else}
-                <li class="note">
-                  {#if vehicles.status === "error"}
-                    SIGNAL LOST
-                  {:else if vehicles.status === "ready"}
-                    NO CARS ONLINE
-                  {:else}
-                    SCANNING…
-                  {/if}
-                </li>
+                <!-- A lost list shows nothing here: the CARS light and the
+                     page itself already say so. -->
+                {#if vehicles.status !== "error"}
+                  <li class="note">
+                    {vehicles.status === "ready" ? "NO CARS ONLINE" : "SCANNING…"}
+                  </li>
+                {/if}
               {/each}
             </ul>
           {/if}
@@ -498,11 +496,15 @@
     font-size: 0.9rem;
   }
 
+  /* Engraved into the panel, like its other labels. */
   .note {
     margin-top: 4px;
     padding: 6px 0.75rem;
-    color: var(--text);
-    font-size: 0.8rem;
+    color: #1c1f24;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-shadow: 0 1px 0 #ffffff1f;
+    user-select: none;
   }
 
   .stage {

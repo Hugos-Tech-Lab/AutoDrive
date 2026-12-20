@@ -70,9 +70,8 @@ msgstr "ВМІЄШ ПРОГРАМУВАТИ? <0>ДОВЕДИ.</0>"
 msgid "CREATE ACCOUNT"
 msgstr "СТВОРИТИ АКАУНТ"
 
-#: src/routes/[locale]/+layout.svelte
-msgid "SIGNAL LOST"
-msgstr "СИГНАЛ ВТРАЧЕНО"
+#~ msgid "SIGNAL LOST"
+#~ msgstr "СИГНАЛ ВТРАЧЕНО"
 
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "DRIVING"
@@ -182,13 +181,11 @@ msgstr "Вперше тут? <0>Створи акаунт</0>"
 msgid "AutoDrive"
 msgstr ""
 
-#: src/routes/[locale]/+layout.svelte
-msgid "NO CARS ONLINE"
-msgstr ""
+#~ msgid "NO CARS ONLINE"
+#~ msgstr ""
 
-#: src/routes/[locale]/+layout.svelte
-msgid "SCANNING…"
-msgstr ""
+#~ msgid "SCANNING…"
+#~ msgstr ""
 
 #. 0: plate
 #: src/routes/[locale]/vehicles/[plate]/+page.svelte

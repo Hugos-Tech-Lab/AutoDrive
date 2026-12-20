@@ -70,9 +70,8 @@ msgstr "UMÍŠ PROGRAMOVAT? <0>DOKAŽ TO.</0>"
 msgid "CREATE ACCOUNT"
 msgstr "VYTVOŘIT ÚČET"
 
-#: src/routes/[locale]/+layout.svelte
-msgid "SIGNAL LOST"
-msgstr "SIGNÁL ZTRACEN"
+#~ msgid "SIGNAL LOST"
+#~ msgstr "SIGNÁL ZTRACEN"
 
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "DRIVING"
@@ -182,13 +181,11 @@ msgstr "Jsi tu nový? <0>Vytvoř si účet</0>"
 msgid "AutoDrive"
 msgstr ""
 
-#: src/routes/[locale]/+layout.svelte
-msgid "NO CARS ONLINE"
-msgstr ""
+#~ msgid "NO CARS ONLINE"
+#~ msgstr ""
 
-#: src/routes/[locale]/+layout.svelte
-msgid "SCANNING…"
-msgstr ""
+#~ msgid "SCANNING…"
+#~ msgstr ""
 
 #. 0: plate
 #: src/routes/[locale]/vehicles/[plate]/+page.svelte

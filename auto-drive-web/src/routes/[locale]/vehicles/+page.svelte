@@ -6,12 +6,27 @@
   import ScriptsReadout from "$lib/components/Game/Vehicles/ScriptsReadout.svelte";
   import VehicleReadout from "$lib/components/Game/Vehicles/VehicleReadout.svelte";
   import StreamSlot from "$lib/components/Game/Vehicles/StreamSlot.svelte";
+  import VehiclePicker from "$lib/components/Game/Vehicles/VehiclePicker.svelte";
+  import ScriptReadout from "$lib/components/Game/Vehicles/ScriptReadout.svelte";
   import { getVehicleList } from "$lib/live/vehicles.svelte";
 
   let signal = $state<MapSignal>("connecting");
   let carsOnMap = $state(0);
   let poses = $state<Record<string, CarPose>>({});
+  // The right column shows either a vehicle or a script, never both:
+  // picking one clears the other.
   let selected = $state<string | null>(null);
+  let selectedScript = $state<string | null>(null);
+
+  function selectVehicle(plate: string | null) {
+    selected = plate;
+    selectedScript = null;
+  }
+
+  function selectScript(runUuid: string | null) {
+    selectedScript = runUuid;
+    selected = null;
+  }
 
   // Every registered vehicle (the layout's shared list), so ones that aren't
   // on the map can be picked too.
@@ -47,7 +62,7 @@
 
     <div class="bays">
       <div class="bay scripts">
-        <ScriptsReadout vehicle={selected} />
+        <ScriptsReadout selected={selectedScript} onselect={selectScript} />
       </div>
 
       <div class="bay center">
@@ -57,20 +72,32 @@
             bind:signal
             bind:carsOnMap
             bind:poses
-            bind:selected
+            bind:selected={() => selected, selectVehicle}
+          />
+          <VehiclePicker
+            plate={selected}
+            {poses}
+            registered={vehicles.plates}
+            listStatus={vehicles.status}
+            onselect={selectVehicle}
           />
         </div>
         <StreamSlot label="CAM 1 · LIVE STREAM" />
       </div>
 
       <div class="bay vehicle">
-        <VehicleReadout
-          plate={selected}
-          {poses}
-          registered={vehicles.plates}
-          listStatus={vehicles.status}
-          onselect={(p) => (selected = p)}
-        />
+        {#if selectedScript}
+          <ScriptReadout
+            runUuid={selectedScript}
+            registered={vehicles.plates}
+            listStatus={vehicles.status}
+            {poses}
+            onclose={() => selectScript(null)}
+            onselectvehicle={selectVehicle}
+          />
+        {:else}
+          <VehicleReadout plate={selected} {poses} onclose={() => selectVehicle(null)} />
+        {/if}
       </div>
     </div>
   </section>
@@ -194,8 +221,10 @@
     gap: 1.25rem;
   }
 
-  /* The map sits recessed in the frame. */
+  /* The map sits recessed in the frame; the vehicle picker floats in its
+     lower-right corner. */
   .glass {
+    position: relative;
     border: 2px solid #000;
     box-shadow:
       inset 0 0 0 1px #1c1f24,

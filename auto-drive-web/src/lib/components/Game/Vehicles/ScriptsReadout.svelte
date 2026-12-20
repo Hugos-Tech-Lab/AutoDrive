@@ -11,50 +11,22 @@
 
 <script lang="ts">
   import { getLabFeed } from "$lib/live/labFeed.svelte";
-  import { endpointRoot } from "../../../../endpoint";
   import type { AutoScriptMetadata } from "../../../../../../auto-drive-edge/api/auto-drive-edge-protocol/ts/AutoScriptMetadata";
 
   // How many rows each group shows; the rest are counted.
   const MAX_ROWS = 4;
 
   let {
-    vehicle = null,
+    selected = null,
+    onselect,
   }: {
-    /** The vehicle selected on the map; queued scripts can be deployed onto it. */
-    vehicle?: string | null;
+    /** Run uuid of the selected script, or null when none is. */
+    selected?: string | null;
+    /** Select a script by run uuid, or null to clear the selection. */
+    onselect: (runUuid: string | null) => void;
   } = $props();
 
   const feed = getLabFeed();
-
-  // A vehicle that is already driving a script can't take another.
-  const vehicleBusy = $derived(
-    vehicle !== null && feed.driving.some((d) => d.plate === vehicle),
-  );
-
-  // Run uuid being deployed, and the last failure (cleared on the next try).
-  let deploying = $state<string | null>(null);
-  let deployError = $state("");
-
-  async function deploy(run_uuid: string) {
-    if (!vehicle || deploying) return;
-    deploying = run_uuid;
-    deployError = "";
-    try {
-      const res = await fetch(`${endpointRoot()}/autoscript/run`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ run_uuid, number_plate: vehicle }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.success) {
-        deployError = (data.message || "Deploy failed").toUpperCase();
-      }
-    } catch {
-      deployError = "NETWORK ERROR";
-    } finally {
-      deploying = null;
-    }
-  }
 
   type Row = { id: string; run: number; author: string; note: string };
   type Group = { key: string; title: string; rows: Row[]; more: number };
@@ -131,15 +103,7 @@
 <section class="readout" aria-label="Scripts">
   <h2 class="head">SCRIPTS</h2>
 
-  <p class="target" class:armed={vehicle && !vehicleBusy}>
-    {#if !vehicle}
-      Select a vehicle to deploy.
-    {:else if vehicleBusy}
-      {vehicle} is driving.
-    {:else}
-      Deploy to <b>{vehicle}</b>
-    {/if}
-  </p>
+  <p class="target">Pick a script to see it and deploy it.</p>
 
   {#if groups === null}
     <p class="empty">
@@ -157,22 +121,17 @@
           <ul>
             {#each g.rows as r (r.id)}
               <li>
-                <span class="run">{runNo(r.run)}</span>
-                <span class="author" title={r.author}>{r.author}</span>
-                {#if r.note}<span class="note">{r.note}</span>{/if}
-                {#if g.key === "queued" && vehicle}
-                  <button
-                    type="button"
-                    class="deploy"
-                    disabled={vehicleBusy || deploying !== null}
-                    title={vehicleBusy
-                      ? `${vehicle} is already driving`
-                      : `Deploy run ${runNo(r.run)} to ${vehicle}`}
-                    onclick={() => deploy(r.id)}
-                  >
-                    {deploying === r.id ? "DEPLOYING…" : "DEPLOY"}
-                  </button>
-                {/if}
+                <button
+                  type="button"
+                  class:active={r.id === selected}
+                  aria-pressed={r.id === selected}
+                  title={`Run ${runNo(r.run)} by ${r.author}`}
+                  onclick={() => onselect(r.id === selected ? null : r.id)}
+                >
+                  <span class="run">{runNo(r.run)}</span>
+                  <span class="author">{r.author}</span>
+                  {#if r.note}<span class="note">{r.note}</span>{/if}
+                </button>
               </li>
             {/each}
           </ul>
@@ -182,10 +141,6 @@
         {/if}
       </div>
     {/each}
-  {/if}
-
-  {#if deployError}
-    <p class="error" role="alert">{deployError}</p>
   {/if}
 </section>
 
@@ -257,11 +212,35 @@
     gap: 0.3rem;
   }
 
-  li {
+  /* Each run is a flat row that lights up when hovered or selected. */
+  li button {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
     column-gap: 0.5rem;
     align-items: center;
+    width: 100%;
+    margin: 0;
+    padding: 2px 4px;
+    border: 1px solid transparent;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  li button:hover {
+    border-color: #2a2e36;
+  }
+
+  li button.active {
+    border-color: var(--neon);
+    background: #ff3c3c1a;
+  }
+
+  li button:focus-visible {
+    outline: 1px dashed var(--text);
+    outline-offset: 1px;
   }
 
   .run {
@@ -282,56 +261,9 @@
     font-size: 0.68rem;
   }
 
-  /* Small raised button, like the menu blocks: pressing pushes it in. */
-  .deploy {
-    grid-column: 3;
-    grid-row: 1 / span 2;
-    padding: 2px 6px;
-    border: 1px solid #000;
-    border-radius: 2px;
-    background: var(--btn-fill);
-    box-shadow: 2px 2px 0 #000;
-    color: var(--btn-ink);
-    font: inherit;
-    font-size: 0.65rem;
-    letter-spacing: 0.08em;
-    cursor: pointer;
-  }
-
-  .deploy:active:not(:disabled) {
-    transform: translate(2px, 2px);
-    box-shadow: none;
-  }
-
-  .deploy:focus-visible {
-    outline: 1px dashed var(--text);
-    outline-offset: 2px;
-  }
-
-  .deploy:disabled {
-    background: #2a2e36;
-    color: var(--dim);
-    cursor: not-allowed;
-  }
-
   .target {
     margin: -0.4rem 0 0;
     color: var(--dim);
-    font-size: 0.68rem;
-  }
-
-  .target.armed {
-    color: var(--text);
-  }
-
-  .target b {
-    font-weight: normal;
-    color: var(--neon);
-  }
-
-  .error {
-    margin: 0;
-    color: var(--neon);
     font-size: 0.68rem;
   }
 

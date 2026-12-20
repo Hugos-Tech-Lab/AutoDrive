@@ -30,11 +30,14 @@ msgstr ""
 msgid "Scripts"
 msgstr ""
 
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
 #: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
 #: src/lib/live/labFeed.svelte.ts
 msgid "NeverStarted"
 msgstr ""
 
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
 #: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 #: src/lib/live/labFeed.svelte.ts
@@ -282,6 +285,7 @@ msgstr ""
 msgid "Live map of the lab floor with the cars on it"
 msgstr ""
 
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "Close"
 msgstr ""
@@ -315,10 +319,12 @@ msgstr ""
 msgid "RUN"
 msgstr ""
 
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "AUTHOR"
 msgstr ""
 
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "STATUS"
 msgstr ""
@@ -332,32 +338,26 @@ msgstr ""
 msgid "SCRIPTS"
 msgstr ""
 
-#: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
 msgid "Deploy failed"
 msgstr ""
 
-#: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
-msgid "Select a vehicle to deploy."
-msgstr ""
+#~ msgid "Select a vehicle to deploy."
+#~ msgstr ""
 
-#. 0: vehicle
-#: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
-msgid "{0} is driving."
-msgstr ""
+#~ msgid "{0} is driving."
+#~ msgstr ""
 
-#: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
-msgid "Deploy to <0/>"
-msgstr ""
+#~ msgid "Deploy to <0/>"
+#~ msgstr ""
 
-#. 0: vehicle
-#: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
+#. 0: p
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
 msgid "{0} is already driving"
 msgstr ""
 
-#. 0: runNo(r.run); 1: vehicle
-#: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
-msgid "Deploy run {0} to {1}"
-msgstr ""
+#~ msgid "Deploy run {0} to {1}"
+#~ msgstr ""
 
 #: src/routes/[locale]/vehicles/+page.svelte
 msgid "Vehicles on the map"
@@ -367,27 +367,26 @@ msgstr ""
 msgid "Selected vehicle"
 msgstr ""
 
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "VEHICLE"
 msgstr ""
 
-#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
-msgid "Click a vehicle on the map, or pick one below."
-msgstr ""
+#~ msgid "Click a vehicle on the map, or pick one below."
+#~ msgstr ""
 
 #. 0: p
-#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+#: src/lib/components/Game/Vehicles/VehiclePicker.svelte
 msgid "{0}: on the map"
 msgstr ""
 
 #. 0: p
-#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+#: src/lib/components/Game/Vehicles/VehiclePicker.svelte
 msgid "{0}: not on the map"
 msgstr ""
 
-#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
-msgid "ALL VEHICLES"
-msgstr ""
+#~ msgid "ALL VEHICLES"
+#~ msgstr ""
 
 #: src/lib/components/Game/Vehicles/StreamSlot.svelte
 msgid "NO SIGNAL"
@@ -859,4 +858,89 @@ msgstr ""
 
 #: src/lib/components/Game/Home/PlayerHome.svelte
 msgid "Write a script, send to the lab, and watch it drive."
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Click a vehicle on the map or pick one in its corner, or pick a script to deploy it."
+msgstr ""
+
+#. 0: runNo(r.run); 1: r.author
+#: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
+msgid "Run {0} by {1}"
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/ScriptsReadout.svelte
+msgid "Pick a script to see it and deploy it."
+msgstr ""
+
+#. 0: (ms / 1000).toFixed(2)
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "{0} s"
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "Selected script"
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "This run is no longer in the feed."
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "COMMENT"
+msgstr ""
+
+#. 0: meta.vehicle_number_plate
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "Show {0}"
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "STARTED"
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "STOPPED"
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "LAP"
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "Standard"
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "ACCESS"
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "QUEUED"
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "HASH"
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "Only queued runs can be deployed."
+msgstr ""
+
+#. 0: runNo(meta.run_number); 1: p; 2: p in poses ? "" \\: " (not on the map)"
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "Deploy run {0} to {1}{2}"
+msgstr ""
+
+#. 0: resultHere.plate
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "Sent to {0}."
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+msgid "DEPLOY"
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/VehiclePicker.svelte
+msgid "All vehicles"
 msgstr ""

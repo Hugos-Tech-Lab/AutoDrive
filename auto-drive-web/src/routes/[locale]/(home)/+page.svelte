@@ -80,7 +80,7 @@
           CREATE ACCOUNT
         </a>
       {/if}
-      <a class="button" draggable="false" href={`${base}/editor`}>
+      <a class="button" draggable="false" href={`${base}/script/editor`}>
         WEB EDITOR
       </a>
     </div>

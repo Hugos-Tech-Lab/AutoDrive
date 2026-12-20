@@ -23,7 +23,14 @@
     { slug: "", label: "HOME" },
     { slug: "vehicles", label: "VEHICLES" },
     { slug: "leaderboard", label: "LEADERBOARD" },
-    { slug: "editor", label: "EDITOR" },
+    { slug: "script", label: "SCRIPT" },
+  ];
+
+  // SCRIPT expands into its pages while you're in it.
+  const scriptPages = [
+    { slug: "script/api-key", label: "API KEY" },
+    { slug: "script/editor", label: "WEB EDITOR" },
+    { slug: "script/deploy", label: "WEB DEPLOY" },
   ];
 
   const base = $derived(`/${page.params.locale}`);
@@ -196,6 +203,21 @@
             item.label,
             isCurrent(item.slug),
           )}
+
+          {#if item.slug === "script" && isCurrent("script")}
+            <ul class="submenu" aria-label="Script">
+              {#each scriptPages as sub (sub.slug)}
+                <li>
+                  {@render menuButton(
+                    hrefFor(sub.slug),
+                    sub.label,
+                    isCurrent(sub.slug),
+                    "sub",
+                  )}
+                </li>
+              {/each}
+            </ul>
+          {/if}
 
           {#if item.slug === "" && homeOpen && accountLinks.length}
             <ul class="submenu" aria-label="Account">

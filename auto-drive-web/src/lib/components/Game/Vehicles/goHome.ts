@@ -1,5 +1,6 @@
 import goHomeWasmUrl from '$lib/assets/scripts/go-home.wasm?url';
 import { endpointRoot } from '../../../../endpoint';
+import { enqueueScript } from '../../../autoscript/enqueue';
 
 /**
  * Sends a vehicle home: queues the go-home script with the cloud, then
@@ -42,54 +43,30 @@ async function enqueueGoHome(accessToken: string): Promise<string> {
   const wasm = await fetch(goHomeWasmUrl);
   if (!wasm.ok) throw new Error('Go-home script missing from the site');
 
-  const form = new FormData();
-  form.append(
-    'file',
-    new Blob([await wasm.arrayBuffer()], { type: 'application/wasm' }),
-    'go-home.wasm',
-  );
-  form.append('args', COMMENT);
-
   // The reply is a log stream that stays open for the whole run; only the
-  // run uuid is needed, so stop reading (and close it) once that arrives.
+  // run uuid is needed, so hang up once that arrives.
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), ENQUEUE_TIMEOUT_MS);
+  let runUuid = '';
 
   try {
-    const res = await fetch(`${endpointRoot()}/autoscript/enqueue`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${accessToken}` },
-      body: form,
+    await enqueueScript({
+      script: new Blob([await wasm.arrayBuffer()], { type: 'application/wasm' }),
+      filename: 'go-home.wasm',
+      comment: COMMENT,
+      accessToken,
       signal: abort.signal,
+      onEvent: ({ event, data }) => {
+        if (event === 'run_uuid' && data.trim() && !runUuid) {
+          runUuid = data.trim();
+          abort.abort();
+        }
+      },
     });
-    if (!res.ok || !res.body) {
-      const text = await res.text().catch(() => '');
-      throw new Error(text || `Enqueue failed (HTTP ${res.status})`);
-    }
-
-    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-    let buffer = '';
-    let event = '';
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += value;
-
-      let nl: number;
-      while ((nl = buffer.indexOf('\n')) >= 0) {
-        const line = buffer.slice(0, nl).replace(/\r$/, '');
-        buffer = buffer.slice(nl + 1);
-
-        if (line.startsWith('event:')) event = line.slice(6).trim();
-        else if (line.startsWith('data:') && event === 'run_uuid') {
-          const uuid = line.slice(5).trim();
-          if (uuid) return uuid;
-        } else if (line === '') event = '';
-      }
-    }
     throw new Error('Cloud closed the stream before giving a run number');
   } catch (err) {
-    // Only the timer can have aborted by now (finally hasn't run yet).
+    if (runUuid) return runUuid;
+    // Only the timer can have aborted without a run uuid.
     if (abort.signal.aborted) {
       throw new Error('Cloud took too long to queue the script');
     }

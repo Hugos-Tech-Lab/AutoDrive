@@ -1,11 +1,15 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
 
-  let { title, children }: { title: string; children: Snippet } = $props();
+  let {
+    title,
+    wide = false,
+    children,
+  }: { title: string; wide?: boolean; children: Snippet } = $props();
 </script>
 
 <div class="wrap">
-  <div class="account-panel">
+  <div class="account-panel" class:wide>
     <h1>{title}</h1>
     {@render children()}
   </div>
@@ -33,6 +37,11 @@
       inset 1px 1px 0 #ffffff26,
       inset -1px -1px 0 #00000066,
       6px 6px 0 #000;
+  }
+
+  /* For pages that show more, like the WEB DEPLOY log. */
+  .account-panel.wide {
+    width: min(100%, 44rem);
   }
 
   .account-panel::before,

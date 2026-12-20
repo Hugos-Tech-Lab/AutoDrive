@@ -2,6 +2,7 @@
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { getAuth } from "$lib/auth.svelte";
+  import { formatDate } from "$lib/formatDate";
   import AccountPanel from "$lib/components/Game/Account/AccountPanel.svelte";
 
   const auth = getAuth();
@@ -24,13 +25,7 @@
 
   const since = $derived(
     auth.current.status === "AUTHENTICATED"
-      ? new Date(auth.current.session.user.created_at).toLocaleDateString(
-          page.params.locale === "cze"
-            ? "cs"
-            : page.params.locale === "ukr"
-              ? "uk"
-              : "en",
-        )
+      ? formatDate(auth.current.session.user.created_at, page.params.locale ?? "eng")
       : "",
   );
 </script>

@@ -2,3 +2,4 @@
 *.woff2 filter=lfs diff=lfs merge=lfs -binary
 *.wasm filter=lfs diff=lfs merge=lfs -binary
 *.ttf filter=lfs diff=lfs merge=lfs -binary
+*.webm filter=lfs diff=lfs merge=lfs -binary

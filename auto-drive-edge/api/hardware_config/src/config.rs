@@ -9,13 +9,13 @@ pub const HARDWARE_CONFIG: HardwareConfig = HardwareConfig {
             core_mcu_mac_address: "9C-CC-01-43-C7-74",
             runner_mcu_mac_address: "00-00-00-00-00-00",
         },
-        TheBeginnerCarMetadataConfig {
-            number_plate: "TBC 002",
-            aruco_marker_id: 1,
-            core_mcu_ip: "192.168.0.197",
-            core_mcu_mac_address: "9C-CC-01-43-E0-94",
-            runner_mcu_mac_address: "00-00-00-00-00-00",
-        },
+        // TheBeginnerCarMetadataConfig {
+        //     number_plate: "TBC 002",
+        //     aruco_marker_id: 1,
+        //     core_mcu_ip: "192.168.0.197",
+        //     core_mcu_mac_address: "9C-CC-01-43-E0-94",
+        //     runner_mcu_mac_address: "00-00-00-00-00-00",
+        // },
     ],
 };
 

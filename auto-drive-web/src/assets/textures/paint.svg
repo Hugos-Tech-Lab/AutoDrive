@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200">
+  <!-- Worn paint for the raised buttons (the paint wear variable in
+       app.css). It lies over any button colour, light or red, so it only
+       adds: fine grain, a few dirty blotches, small chips where the paint
+       has come off down to dark metal, and a couple of scuffs. Tiles. -->
+  <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="21" stitchTiles="stitch"/>
+    <feColorMatrix values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 0.12"/>
+  </filter>
+  <filter id="grime" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="3" seed="5" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 0.24  0 0 0 0 0.21  0 0 0 0 0.16  3 0 0 0 -1.65"/>
+    <feComponentTransfer><feFuncA type="linear" slope="0.22"/></feComponentTransfer>
+  </filter>
+  <filter id="chips" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.17" numOctaves="2" seed="13" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 0.16  0 0 0 0 0.18  0 0 0 0 0.21  40 0 0 0 -30.6"/>
+    <feComponentTransfer><feFuncA type="linear" slope="0.6"/></feComponentTransfer>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#grime)"/>
+  <rect width="100%" height="100%" filter="url(#grain)"/>
+  <rect width="100%" height="100%" filter="url(#chips)"/>
+  <!-- scuffs: thin scrapes through the paint -->
+  <g fill="none" stroke="#2a2e35" stroke-opacity="0.35" stroke-linecap="round" stroke-width="0.7">
+    <path d="M22 30 q18 -4 41 -11"/>
+    <path d="M210 150 l34 9"/>
+    <path d="M140 64 q6 10 9 24"/>
+    <path d="M262 42 l-21 4"/>
+    <path d="M70 168 l-14 16"/>
+  </g>
+</svg>

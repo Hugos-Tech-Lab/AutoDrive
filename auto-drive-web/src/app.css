@@ -8,79 +8,33 @@
   font-display: block;
 }
 
-html,
-body {
-  opacity: 1;
-  background-image:
-    /* radial-gradient(ellipse at top right, white 0%, transparent 20%), */
-    linear-gradient(#d3d3d63d 2px, transparent 2px),
-    linear-gradient(90deg, #d3d3d642 2px, transparent 2px),
-    linear-gradient(#cdced86c 1px, transparent 1px),
-    linear-gradient(90deg, #6c6f7a5e 1px, transparent 1px);
-  background-size:
-    /* 100% 100%, */
-    100px 100px,
-    100px 100px,
-    20px 20px,
-    20px 20px;
-  background-position:
-    -3px -3px,
-    -3px -3px,
-    -1px -1px,
-    -1px -1px;
-  /* background-repeat: no-repeat, repeat, repeat, repeat, repeat; */
+/* Grey metal for the control panels (top bar, side menu, account panel...).
+   Layered on top of the base grey, top to bottom:
+   - a soft sheen, lit from the top left, darker toward the bottom right;
+   - wear: a few scratches, small torn gouges and paint chips;
+   - brushed streaks: noise stretched sideways, so it runs in long lines;
+   - a fine grain, so it is not too clean.
+   The noise is light and dark around mid grey at low opacity, so the panel
+   lifts the darker base back to roughly the old flat #3a3f48.
+   --metal-texture is the layers alone, for metal of another shade (the
+   title plate in the top bar is a lighter steel). */
+:root {
+  --metal: var(--metal-texture), #2c3139;
+  --metal-texture:
+    linear-gradient(160deg, #ffffff14 0%, #ffffff00 35%, #00000000 65%, #00000026 100%),
+    url("./assets/textures/wear.svg"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.65' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 0.16'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 0.07'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
-button {
-  width: fit-content;
-  background: none;
-  border: 2px solid rgb(0, 0, 0);
-  background-color: aliceblue;
-  padding: 10px;
-  border-radius: 2px;
-  font: inherit;
-  font-weight: bolder;
-  cursor: pointer;
-  font-size: 16px;
-  z-index: 1;
-  box-shadow: 4px 4px 0px rgba(0, 0, 0, 1);
-}
-
-button:active {
-  z-index: 0;
-  transform: translate(4px, 4px);
-  box-shadow: 0px 0px 0px rgba(0, 0, 0, 1);
-}
-
-button:active,
-button.selected,
-button[aria-pressed="true"] {
-  z-index: 0;
-  transform: translate(4px, 4px);
-  box-shadow: 0px 0px 0px rgba(0, 0, 0, 1);
-}
-
-button.selected,
-button[aria-pressed="true"] {
-  background-color: #bfe0ff;
-}
-
-@keyframes materialise {
-  0% {
-    opacity: 0;
-    filter: blur(8px);
-    transform: scale(1.08);
-  }
-
-  45% {
-    opacity: 0.6;
-    filter: blur(3px);
-    transform: scale(1.02);
-  }
-
-  100% {
-    opacity: 1;
-    filter: blur(0);
-    transform: scale(1);
-  }
+/* Worn paint for the raised buttons: put it in front of the button's colour,
+   e.g. background: var(--paint-wear), var(--btn-fill). Grime gathers toward
+   the edges (where hands and dust collect), and the texture adds grain,
+   dirty blotches, chips down to dark metal and a few scuffs. Works over any
+   colour, so light, red and dark buttons all wear the same way. */
+:root {
+  --paint-wear:
+    linear-gradient(90deg, #0000001f, #0000 14%, #0000 86%, #0000001f),
+    linear-gradient(180deg, #0000 55%, #00000024),
+    url("./assets/textures/paint.svg");
 }

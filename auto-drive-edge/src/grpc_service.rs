@@ -105,9 +105,13 @@ impl AutoDriveEdgeService for GrpcService {
         &self,
         request: Request<CloneAutoScriptRequest>,
     ) -> Result<Response<CloneAutoScriptResponse>, Status> {
-        self.auto_script_director
-            .clone_auto_script(&request.get_ref().existing_run_uuid);
-        Ok(Response::new(CloneAutoScriptResponse {}))
+        let existing_run_uuid = &request.get_ref().existing_run_uuid;
+        match self.auto_script_director.clone_auto_script(existing_run_uuid) {
+            Some(run_uuid) => Ok(Response::new(CloneAutoScriptResponse { run_uuid })),
+            None => Err(Status::not_found(format!(
+                "no auto script with run uuid {existing_run_uuid}"
+            ))),
+        }
     }
 
     async fn enqueue_auto_script(

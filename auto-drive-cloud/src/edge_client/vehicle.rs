@@ -1,10 +1,15 @@
 use std::sync::Arc;
 
-use auto_drive_edge_protocol::auto_drive_edge_service::v1::{
-    WatchVehiclePositionRequest, auto_drive_edge_service_client::AutoDriveEdgeServiceClient,
+use auto_drive_edge_protocol::{
+    auto_drive_edge_service::v1::{
+        WatchVehiclePositionRequest, auto_drive_edge_service_client::AutoDriveEdgeServiceClient,
+    },
+    position::Position,
 };
+use futures_util::Stream;
 use log::{info, warn};
 use tokio::{sync::watch, task::JoinHandle};
+use tokio_stream::wrappers::WatchStream;
 use tonic::transport::Channel;
 
 use crate::edge_client::{grpc_connect::grpc_connect, logs::Logs};
@@ -23,19 +28,11 @@ use crate::edge_client::{grpc_connect::grpc_connect, logs::Logs};
 // }
 
 #[derive(Debug, Clone)]
-pub struct VehiclePosition {
-    pub number_plate: String,
-    pub x_mm: u16,
-    pub y_mm: u16,
-    pub heading_degrees: u16,
-}
-
-#[derive(Debug, Clone)]
 pub struct Vehicle {
     pub number_plate: String,
     pub logs: Logs,
     // TODO: use vehicle position
-    _vehicle_position: watch::Receiver<Option<VehiclePosition>>,
+    vehicle_position: watch::Receiver<Option<Position>>,
     _watch_vehicle_position_task: Arc<JoinHandle<()>>,
     // status: watch::Receiver<Option<Status>>,
 }
@@ -44,8 +41,7 @@ impl Vehicle {
     pub fn new(client: AutoDriveEdgeServiceClient<Channel>, number_plate: String) -> Self {
         let logs = Logs::from_vehicle(client.clone(), number_plate.clone());
 
-        let (vehicle_position_tx, vehicle_position_rx) =
-            watch::channel::<Option<VehiclePosition>>(None);
+        let (vehicle_position_tx, vehicle_position_rx) = watch::channel::<Option<Position>>(None);
 
         let watch_vehicle_position_task = tokio::spawn(watch_vehicle_position(
             client.clone(),
@@ -56,15 +52,19 @@ impl Vehicle {
         Self {
             number_plate,
             logs,
-            _vehicle_position: vehicle_position_rx,
+            vehicle_position: vehicle_position_rx,
             _watch_vehicle_position_task: Arc::new(watch_vehicle_position_task),
         }
+    }
+
+    pub fn vehicle_position(&self) -> impl Stream<Item = Option<Position>> + Send + Sync + 'static {
+        WatchStream::new(self.vehicle_position.clone())
     }
 }
 
 async fn watch_vehicle_position(
     client: AutoDriveEdgeServiceClient<Channel>,
-    vehicle_position: watch::Sender<Option<VehiclePosition>>,
+    vehicle_position: watch::Sender<Option<Position>>,
     number_plate: String,
 ) {
     let mut stream = grpc_connect(
@@ -87,12 +87,7 @@ async fn watch_vehicle_position(
             Ok(None) => break,
         };
 
-        let position = response.position.map(|position| VehiclePosition {
-            number_plate: number_plate.clone(),
-            x_mm: position.x_mm as u16,
-            y_mm: position.y_mm as u16,
-            heading_degrees: position.heading_degrees as u16,
-        });
+        let position = response.position.map(|position| position.into());
 
         vehicle_position.send_modify(|vehicle_position| *vehicle_position = position);
     }

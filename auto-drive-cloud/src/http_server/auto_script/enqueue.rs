@@ -1,15 +1,18 @@
 use std::convert::Infallible;
 use std::time::Duration;
 
+use crate::auth::authenticate;
 use crate::edge_client::EdgeClient;
+use crate::supabase::Supabase;
 
 use bytes::Buf;
 use futures_util::{StreamExt, stream};
-use log::warn;
+use log::{info, warn};
 use warp::{Filter, Rejection, Reply, http::StatusCode};
 
 pub fn auto_script_enqueue(
     edge_client: EdgeClient,
+    supabase: Supabase,
 ) -> impl Filter<Extract = (impl warp::Reply,), Error = warp::Rejection> + Clone {
     const MAX_BODY_SIZE: u64 = 32 * 1024;
 
@@ -20,7 +23,8 @@ pub fn auto_script_enqueue(
         .and_then(
             move |auth_header: Option<String>, form: warp::multipart::FormData| {
                 let edge_client = edge_client.clone();
-                async move { handle_enqueue(auth_header, form, edge_client).await }
+                let supabase = supabase.clone();
+                async move { handle_enqueue(auth_header, form, edge_client, supabase).await }
             },
         )
         .recover(move |err: Rejection| async move {
@@ -44,25 +48,17 @@ async fn handle_enqueue(
     auth_header: Option<String>,
     mut form: warp::multipart::FormData,
     edge_client: EdgeClient,
+    supabase: Supabase,
 ) -> Result<warp::reply::Response, Infallible> {
-    let expected_token = "your_secure_token_here".to_string();
-    let owner_name = "joe".to_string(); // TODO: get the owner name from token somehow?
-
-    let is_authorized = match auth_header {
-        Some(header) if header.starts_with("Bearer ") => {
-            let provided_token = header.trim_start_matches("Bearer ");
-            provided_token == expected_token && !expected_token.is_empty()
+    let owner = match authenticate(&supabase, auth_header.as_deref()).await {
+        Ok(caller) => caller,
+        Err(err) => {
+            return Ok(warp::reply::with_status(err.message, err.status).into_response());
         }
-        _ => false,
     };
 
-    if !is_authorized {
-        return Ok(warp::reply::with_status(
-            "Unauthorized: Invalid or missing token",
-            StatusCode::UNAUTHORIZED,
-        )
-        .into_response());
-    }
+    info!("script upload by {} ({})", owner.username, owner.user_id);
+    let owner_name = owner.username;
 
     let mut wasm_data = None;
     let mut owner_comment = String::new();

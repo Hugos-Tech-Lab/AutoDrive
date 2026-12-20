@@ -1,3 +1,3 @@
 pub mod overview;
-pub mod positions;
+pub mod position;
 pub mod status;

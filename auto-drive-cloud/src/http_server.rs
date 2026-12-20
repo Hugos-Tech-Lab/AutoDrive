@@ -9,23 +9,25 @@ use crate::{
             inspect::auto_script_inspect, logs::auto_script_logs, overview::auto_script_overview,
             run::auto_script_run,
         },
-        vehicle::overview::vehicle_overview,
+        vehicle::{overview::vehicle_overview, position::vehicle_position},
     },
+    supabase::Supabase,
 };
 pub mod auto_script;
 pub mod vehicle;
 
-pub async fn http_server(edge: EdgeClient) {
+pub async fn http_server(edge: EdgeClient, supabase: Supabase) {
     let server = tokio::spawn(async move {
-        let auto_script_cancel = auto_script_cancel(edge.clone());
-        let auto_script_enqueue = auto_script_enqueue(edge.clone());
+        let auto_script_cancel = auto_script_cancel(edge.clone(), supabase.clone());
+        let auto_script_enqueue = auto_script_enqueue(edge.clone(), supabase.clone());
         let auto_script_logs = auto_script_logs(edge.clone());
         let auto_script_overview = auto_script_overview(edge.clone());
-        let auto_script_run = auto_script_run(edge.clone());
-        let auto_script_clone = auto_script_clone(edge.clone());
+        let auto_script_run = auto_script_run(edge.clone(), supabase.clone());
+        let auto_script_clone = auto_script_clone(edge.clone(), supabase.clone());
         let auto_script_inspect = auto_script_inspect(edge.clone());
 
         let vehicle_overview = vehicle_overview(edge.clone());
+        let vehicle_position = vehicle_position(edge.clone());
 
         let cors = warp::cors()
             .allow_methods(vec!["GET", "POST", "PUT", "DELETE", "OPTIONS"])
@@ -48,6 +50,7 @@ pub async fn http_server(edge: EdgeClient) {
             .or(auto_script_overview)
             .or(auto_script_run)
             .or(vehicle_overview)
+            .or(vehicle_position)
             .or(auto_script_clone)
             .or(auto_script_inspect)
             .with(cors);

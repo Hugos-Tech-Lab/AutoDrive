@@ -17,8 +17,7 @@
 
 {@render children()}
 
-<style lang="postcss">
-  @reference "tailwindcss";
+<style>
   :global(html) {
     font-family: "Cousin", system-ui, sans-serif;
     color: #08060d;
@@ -26,28 +25,7 @@
     font-weight: bold;
   }
 
-	:global(body) {
-		margin: 0;
-	}
-
-	:global(section) {
-		min-height: 100vh;
-		box-sizing: border-box;
-		border-bottom: 10px solid rgb(0, 0, 0);
-		position: relative;
-	}
-
-	:global(.main) {
-    /* border: 1px solid rgb(0, 36, 156); */
-	}
-
-	:global(form) {
-    border: 1px solid rgb(0, 36, 156);
-	}
-
-  :global(.section-inner) {
-    margin: 0 auto;
-    /* padding: 2vw; */
-    max-width: 60rem;
+  :global(body) {
+    margin: 0;
   }
 </style>

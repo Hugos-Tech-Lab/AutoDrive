@@ -31,7 +31,9 @@
   let revoking = $state(false);
 
   const userId = $derived(
-    auth.current.status === "AUTHENTICATED" ? auth.current.session.user.id : null,
+    auth.current.status === "AUTHENTICATED"
+      ? auth.current.session.user.id
+      : null,
   );
 
   $effect(() => {
@@ -88,7 +90,10 @@
     revoking = true;
     error = "";
     try {
-      const { error: err } = await supabase.from("api_keys").delete().eq("id", key.id);
+      const { error: err } = await supabase
+        .from("api_keys")
+        .delete()
+        .eq("id", key.id);
       if (err) {
         error = err.message;
         return;
@@ -109,16 +114,14 @@
   {#if auth.current.status === "LOADING"}
     <p class="loading">…</p>
   {:else if auth.current.status === "GUEST"}
-    <p class="intro">
-      An API key lets your own tools upload scripts to AutoDrive for you.
-    </p>
+    <p class="intro">An API key allows you to upload scripts to vehicles.</p>
     <a class="submit link" draggable="false" href={`${base}/sign-in`}>
       SIGN IN TO GET A KEY
     </a>
   {:else}
     <p class="intro">
-      An API key lets your own tools upload scripts to AutoDrive for you.
-      Anyone with the key can upload as you, so keep it secret.
+      An API key allows you to upload scripts to vehicles. Anyone with the key
+      can upload as you, so keep it secret.
     </p>
 
     {#if newKey}

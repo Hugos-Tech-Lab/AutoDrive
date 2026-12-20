@@ -562,9 +562,8 @@ msgstr "Couldn't copy. Select the key and copy it by hand."
 msgid "API key · AutoDrive"
 msgstr "API key · AutoDrive"
 
-#: src/routes/[locale]/script/api-key/+page.svelte
-msgid "An API key lets your own tools upload scripts to AutoDrive for you."
-msgstr "An API key lets your own tools upload scripts to AutoDrive for you."
+#~ msgid "An API key lets your own tools upload scripts to AutoDrive for you."
+#~ msgstr "An API key lets your own tools upload scripts to AutoDrive for you."
 
 #: src/routes/[locale]/script/api-key/+page.svelte
 msgid "SIGN IN TO GET A KEY"
@@ -599,9 +598,8 @@ msgstr "GENERATE KEY"
 msgid "MADE {0} · USED {1}"
 msgstr "MADE {0} · USED {1}"
 
-#: src/routes/[locale]/script/api-key/+page.svelte
-msgid "An API key lets your own tools upload scripts to AutoDrive for you. Anyone with the key can upload as you, so keep it secret."
-msgstr "An API key lets your own tools upload scripts to AutoDrive for you. Anyone with the key can upload as you, so keep it secret."
+#~ msgid "An API key lets your own tools upload scripts to AutoDrive for you. Anyone with the key can upload as you, so keep it secret."
+#~ msgstr "An API key lets your own tools upload scripts to AutoDrive for you. Anyone with the key can upload as you, so keep it secret."
 
 #~ msgid "YOUR KEYS"
 #~ msgstr "YOUR KEYS"
@@ -708,3 +706,11 @@ msgstr "Send a compiled script (.wasm, up to {0} KB) straight to the lab's queue
 #: src/routes/[locale]/script/deploy/+page.svelte
 msgid "Upload a Wasm script to the lab's queue."
 msgstr "Upload a Wasm script to the lab's queue."
+
+#: src/routes/[locale]/script/api-key/+page.svelte
+msgid "An API key allows you to upload scripts to vehicles."
+msgstr "An API key allows you to upload scripts to vehicles."
+
+#: src/routes/[locale]/script/api-key/+page.svelte
+msgid "An API key allows you to upload scripts to vehicles. Anyone with the key can upload as you, so keep it secret."
+msgstr "An API key allows you to upload scripts to vehicles. Anyone with the key can upload as you, so keep it secret."

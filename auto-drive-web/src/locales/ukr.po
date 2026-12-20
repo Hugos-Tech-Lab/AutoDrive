@@ -562,9 +562,8 @@ msgstr ""
 msgid "API key · AutoDrive"
 msgstr ""
 
-#: src/routes/[locale]/script/api-key/+page.svelte
-msgid "An API key lets your own tools upload scripts to AutoDrive for you."
-msgstr ""
+#~ msgid "An API key lets your own tools upload scripts to AutoDrive for you."
+#~ msgstr ""
 
 #: src/routes/[locale]/script/api-key/+page.svelte
 msgid "SIGN IN TO GET A KEY"
@@ -599,9 +598,8 @@ msgstr ""
 msgid "MADE {0} · USED {1}"
 msgstr ""
 
-#: src/routes/[locale]/script/api-key/+page.svelte
-msgid "An API key lets your own tools upload scripts to AutoDrive for you. Anyone with the key can upload as you, so keep it secret."
-msgstr ""
+#~ msgid "An API key lets your own tools upload scripts to AutoDrive for you. Anyone with the key can upload as you, so keep it secret."
+#~ msgstr ""
 
 #~ msgid "YOUR KEYS"
 #~ msgstr ""
@@ -707,4 +705,12 @@ msgstr ""
 
 #: src/routes/[locale]/script/deploy/+page.svelte
 msgid "Upload a Wasm script to the lab's queue."
+msgstr ""
+
+#: src/routes/[locale]/script/api-key/+page.svelte
+msgid "An API key allows you to upload scripts to vehicles."
+msgstr ""
+
+#: src/routes/[locale]/script/api-key/+page.svelte
+msgid "An API key allows you to upload scripts to vehicles. Anyone with the key can upload as you, so keep it secret."
 msgstr ""

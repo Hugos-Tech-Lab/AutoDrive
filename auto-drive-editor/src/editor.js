@@ -388,7 +388,7 @@ class EditorConsole {
     this.executionTime = (performance.now() - this.executionStartTime) / 1000;
 
     this.setStatus(
-      `Press "Run" to start a program. <br><span>(Program ran for ${this.executionTime.toFixed(
+      `Press Run to compile and upload to vehicle. <br><span>(Program ran for ${this.executionTime.toFixed(
         3
       )} seconds.)</span>`
     );

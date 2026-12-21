@@ -43,6 +43,15 @@ impl Supabase {
         })
     }
 
+    #[cfg(test)]
+    pub fn at(url: String) -> Self {
+        Self {
+            client: reqwest::Client::new(),
+            url,
+            service_key: "test".into(),
+        }
+    }
+
     fn request(&self, method: reqwest::Method, path: &str) -> reqwest::RequestBuilder {
         let request = self
             .client

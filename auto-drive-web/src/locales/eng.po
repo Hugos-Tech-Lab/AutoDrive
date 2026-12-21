@@ -1098,3 +1098,7 @@ msgstr "Live stream"
 
 #~ msgid "Position under the cursor"
 #~ msgstr "Position under the cursor"
+
+#: src/lib/components/Game/Vehicles/StreamSlot.svelte
+msgid "Sign in to watch the live stream"
+msgstr "Sign in to watch the live stream"

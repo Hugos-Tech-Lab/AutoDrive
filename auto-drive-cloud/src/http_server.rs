@@ -9,14 +9,21 @@ use crate::{
             inspect::auto_script_inspect, logs::auto_script_logs, overview::auto_script_overview,
             run::auto_script_run,
         },
+        stream_token::stream_token,
         vehicle::{overview::vehicle_overview, position::vehicle_position},
     },
+    stream_token::StreamSigner,
     supabase::Supabase,
 };
 pub mod auto_script;
+pub mod stream_token;
 pub mod vehicle;
 
-pub async fn http_server(edge: EdgeClient, supabase: Supabase) {
+pub async fn http_server(
+    edge: EdgeClient,
+    supabase: Supabase,
+    stream_signer: Option<StreamSigner>,
+) {
     let server = tokio::spawn(async move {
         let auto_script_cancel = auto_script_cancel(edge.clone(), supabase.clone());
         let auto_script_enqueue = auto_script_enqueue(edge.clone(), supabase.clone());
@@ -28,6 +35,8 @@ pub async fn http_server(edge: EdgeClient, supabase: Supabase) {
 
         let vehicle_overview = vehicle_overview(edge.clone());
         let vehicle_position = vehicle_position(edge.clone());
+
+        let stream_token = stream_token(supabase.clone(), stream_signer);
 
         let cors = warp::cors()
             .allow_methods(vec!["GET", "POST", "PUT", "DELETE", "OPTIONS"])
@@ -53,6 +62,7 @@ pub async fn http_server(edge: EdgeClient, supabase: Supabase) {
             .or(vehicle_position)
             .or(auto_script_clone)
             .or(auto_script_inspect)
+            .or(stream_token)
             .with(cors);
 
         let address = ([0, 0, 0, 0], 3030);

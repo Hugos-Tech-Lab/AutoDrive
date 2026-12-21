@@ -1,17 +1,19 @@
 use std::error::Error;
 
 use env_logger::Env;
-use log::info;
+use log::{info, warn};
 
 use crate::{
     edge_client::EdgeClient, http_server::http_server,
-    ignore_incomplete_message::IgnoreIncompleteMessage, supabase::Supabase,
+    ignore_incomplete_message::IgnoreIncompleteMessage, stream_token::StreamSigner,
+    supabase::Supabase,
 };
 pub mod auth;
 pub mod edge_client;
 pub mod grpc_server;
 pub mod http_server;
 pub mod ignore_incomplete_message;
+pub mod stream_token;
 pub mod supabase;
 
 #[tokio::main]
@@ -36,9 +38,13 @@ async fn main() -> Result<(), Box<dyn Error>> {
     }
 
     let supabase = Supabase::from_env()?;
+    let stream_signer = StreamSigner::from_env()?;
+    if stream_signer.is_none() {
+        warn!("no Cloudflare Stream signing key set: top down web cam stream can't be watched");
+    }
 
     let edge_client_ = EdgeClient::new().await?;
-    http_server(edge_client_, supabase).await;
+    http_server(edge_client_, supabase, stream_signer).await;
 
     Ok(())
 }

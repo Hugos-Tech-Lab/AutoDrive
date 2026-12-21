@@ -82,7 +82,9 @@
             onselect={selectVehicle}
           />
         </div>
-        <StreamSlot label="WARNING: delay of 5+ seconds" />
+        <div class="glass">
+          <StreamSlot />
+        </div>
       </div>
 
       <div class="bay vehicle">
@@ -188,10 +190,16 @@
     letter-spacing: 0.15em;
   }
 
-  /* Scripts | map | car, side by side. */
+  /* Scripts | map | car, side by side. The middle column is just wide enough
+     for the map (800 x 533) and the 4:3 stream under it to fit the window's
+     height together; 12.5rem is everything above, between and below them. The
+     readouts share the rest. */
   .bays {
     display: grid;
-    grid-template-columns: 18rem minmax(0, 1fr) 18rem;
+    grid-template-columns:
+      minmax(18rem, 1fr)
+      minmax(22rem, calc((100dvh - 12.5rem) / (533 / 800 + 3 / 4)))
+      minmax(18rem, 1fr);
     grid-template-areas: "scripts map vehicle";
     gap: 1rem;
   }
@@ -222,8 +230,8 @@
     gap: 1.25rem;
   }
 
-  /* The map sits recessed in the frame; the vehicle picker floats in its
-     lower-right corner. */
+  /* The map and the stream each sit recessed in the same frame; the vehicle
+     picker floats in the map's lower-right corner. */
   .glass {
     position: relative;
     border: 2px solid #000;
@@ -233,13 +241,32 @@
       1px 1px 0 #ffffff26;
   }
 
-  /* Not enough room for three: map on top, the two readouts under it. */
-  @container (max-width: 70rem) {
+  /* Not enough room for three: map and stream side by side on top, the two
+     readouts under them. */
+  @container (max-width: 64rem) {
     .bays {
       grid-template-columns: 1fr 1fr;
       grid-template-areas:
         "map map"
         "scripts vehicle";
+    }
+
+    .center {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+
+    .center > :global(*) {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  /* Too narrow for that: stream back under the map. */
+  @container (max-width: 44rem) {
+    .center {
+      flex-direction: column;
+      align-items: stretch;
     }
   }
 

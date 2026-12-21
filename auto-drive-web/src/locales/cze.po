@@ -78,6 +78,7 @@ msgid "CREATE ACCOUNT"
 msgstr ""
 
 #: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+#: src/lib/components/Game/Vehicles/StreamSlot.svelte
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "SIGNAL LOST"
 msgstr ""
@@ -1000,9 +1001,8 @@ msgstr ""
 msgid "Only {0} or a lab worker can deploy this run."
 msgstr ""
 
-#: src/routes/[locale]/vehicles/+page.svelte
-msgid "WARNING: delay of 5+ seconds"
-msgstr ""
+#~ msgid "WARNING: delay of 5+ seconds"
+#~ msgstr ""
 
 #: src/routes/[locale]/+layout.svelte
 #: src/routes/[locale]/+layout.svelte
@@ -1023,6 +1023,7 @@ msgid "Download the source of run {0} as WebAssembly text (.wat)"
 msgstr ""
 
 #: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+#: src/lib/components/Game/Vehicles/StreamSlot.svelte
 msgid "CONNECTING…"
 msgstr ""
 
@@ -1089,4 +1090,8 @@ msgstr ""
 #. 0: auto.plate
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "On for {0}. Turning it on here moves it."
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/StreamSlot.svelte
+msgid "Live stream"
 msgstr ""

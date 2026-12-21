@@ -7,7 +7,7 @@ pub const HARDWARE_CONFIG: HardwareConfig = HardwareConfig {
         TheBeginnerCarMetadataConfig {
             number_plate: "TBC 001",
             aruco_marker_id: 0,
-            core_mcu_ip: "192.168.0.164",
+            core_mcu_ip: "192.168.0.198",
             core_mcu_mac_address: "20-6E-F1-17-26-AC",
             runner_mcu_mac_address: "00-00-00-00-00-00",
         },

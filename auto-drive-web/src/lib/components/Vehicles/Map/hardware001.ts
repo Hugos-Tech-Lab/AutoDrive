@@ -5,12 +5,13 @@ export function createHardware001(): PIXI.Container {
 
   const graphics = new PIXI.Graphics();
 
+  // The car faces +y, and its wheels are at the back.
   // wheel left
-  graphics.rect(-10.5, 0, 2.5, 6.5);
+  graphics.rect(-10.5, -6.5, 2.5, 6.5);
   graphics.fill({ color: 0x000000 });
 
   // wheel right
-  graphics.rect(8, 0, 2.5, 6.5);
+  graphics.rect(8, -6.5, 2.5, 6.5);
   graphics.fill({ color: 0x000000 });
 
   graphics.rect(-7, -7, 14, 14);

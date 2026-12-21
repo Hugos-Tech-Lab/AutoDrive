@@ -81,12 +81,30 @@ export function floorToMap({ x, y }: FloorPoint): ViewPoint | null {
 }
 
 /** Where the pointer is inside an element, 0..1 from its top left. */
-export function pointerWithin(event: PointerEvent & { currentTarget: Element }): ViewPoint {
+export function pointerWithin(event: MouseEvent & { currentTarget: Element }): ViewPoint {
   const box = event.currentTarget.getBoundingClientRect();
   return {
     u: (event.clientX - box.left) / box.width,
     v: (event.clientY - box.top) / box.height,
   };
+}
+
+// How far from a car's centre still counts as pointing at it. Generous, as on
+// the map: the camera sees the car's top a bit behind where it stands.
+const CAR_REACH_CM = 20;
+
+/** The plate of the car nearest to a floor point, or null if none is there. */
+export function carAt(point: FloorPoint, poses: Record<string, FloorPoint>): string | null {
+  let nearest: string | null = null;
+  let reach = CAR_REACH_CM;
+  for (const [plate, pose] of Object.entries(poses)) {
+    const distance = Math.hypot(pose.x - point.x, pose.y - point.y);
+    if (distance <= reach) {
+      nearest = plate;
+      reach = distance;
+    }
+  }
+  return nearest;
 }
 
 export function formatFloorPoint(point: FloorPoint) {

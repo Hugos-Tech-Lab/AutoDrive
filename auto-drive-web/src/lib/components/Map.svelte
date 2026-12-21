@@ -95,13 +95,16 @@
   function createRing() {
     const ring = new scene!.PIXI.Graphics();
     ring.rect(-17, -17, 34, 34);
-    ring.stroke({ color: 0xff3c3c, width: 2.5 });
+    ring.stroke({ color: 0xff3c3c, width: 2.5, alpha: 0.5 });
     ring.visible = false;
     return ring;
   }
 
   $effect(() => {
-    for (const [plate, car] of cars) car.ring.visible = plate === selected;
+    // Read outside the loop: `cars` isn't reactive and starts empty, so the
+    // effect would otherwise never depend on `selected`.
+    const current = selected;
+    for (const [plate, car] of cars) car.ring.visible = plate === current;
   });
 
   // Live if any vehicle's stream is live; lost only if every one gave up.

@@ -5,6 +5,7 @@
   import FloorCursor from "./FloorCursor.svelte";
   import {
     cameraToFloor,
+    carAt,
     floorToCamera,
     pointerWithin,
     type FloorPoint,
@@ -12,9 +13,15 @@
 
   let {
     cursor = $bindable<FloorPoint | null>(null),
+    poses,
+    onselect,
   }: {
     /** The floor under the pointer, shared with the map; null when none. */
     cursor?: FloorPoint | null;
+    /** Where the cars are, by plate, as the map has them. */
+    poses: Record<string, FloorPoint>;
+    /** A car in the picture was clicked, or null for anything else. */
+    onselect: (plate: string | null) => void;
   } = $props();
 
   // The slot is a passive monitor: no controls, and muted so autoplay is
@@ -109,7 +116,15 @@
     cursor = null;
   }
 
+  // As on the map: clicking a car selects it, clicking elsewhere clears.
+  function onclick(event: MouseEvent & { currentTarget: Element }) {
+    if (status !== "live") return;
+    const point = cameraToFloor(pointerWithin(event));
+    onselect(point && carAt(point, poses));
+  }
+
   let hovered = $state(false);
+  const overCar = $derived(hovered && cursor !== null && carAt(cursor, poses) !== null);
   const cursorAt = $derived(cursor && floorToCamera(cursor));
 </script>
 
@@ -118,9 +133,11 @@
 <div
   class="slot"
   class:live={status === "live"}
+  class:over-car={status === "live" && overCar}
   role="presentation"
   {onpointermove}
   {onpointerleave}
+  {onclick}
 >
   {#if src}
     <iframe
@@ -164,6 +181,10 @@
 
   .slot.live {
     cursor: crosshair;
+  }
+
+  .slot.over-car {
+    cursor: pointer;
   }
 
   iframe {

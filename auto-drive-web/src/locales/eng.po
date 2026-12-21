@@ -1095,3 +1095,6 @@ msgstr "On for {0}. Turning it on here moves it."
 #: src/lib/components/Game/Vehicles/StreamSlot.svelte
 msgid "Live stream"
 msgstr "Live stream"
+
+#~ msgid "Position under the cursor"
+#~ msgstr "Position under the cursor"

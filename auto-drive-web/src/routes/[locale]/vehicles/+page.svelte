@@ -8,11 +8,14 @@
   import StreamSlot from "$lib/components/Game/Vehicles/StreamSlot.svelte";
   import VehiclePicker from "$lib/components/Game/Vehicles/VehiclePicker.svelte";
   import ScriptReadout from "$lib/components/Game/Vehicles/ScriptReadout.svelte";
+  import type { FloorPoint } from "$lib/components/Game/Vehicles/floor";
   import { getVehicleList } from "$lib/live/vehicles.svelte";
 
   let signal = $state<MapSignal>("connecting");
   let carsOnMap = $state(0);
   let poses = $state<Record<string, CarPose>>({});
+  // The floor under the pointer, on the map or on the stream: both show it.
+  let cursor = $state<FloorPoint | null>(null);
   // The right column shows either a vehicle or a script, never both:
   // picking one clears the other.
   let selected = $state<string | null>(null);
@@ -72,6 +75,7 @@
             bind:signal
             bind:carsOnMap
             bind:poses
+            bind:cursor
             bind:selected={() => selected, selectVehicle}
           />
           <VehiclePicker
@@ -83,7 +87,7 @@
           />
         </div>
         <div class="glass">
-          <StreamSlot />
+          <StreamSlot bind:cursor />
         </div>
       </div>
 

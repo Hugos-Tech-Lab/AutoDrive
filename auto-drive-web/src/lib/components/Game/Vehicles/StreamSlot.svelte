@@ -1,9 +1,20 @@
 <script lang="ts">
+  import FloorCursor from "./FloorCursor.svelte";
+  import {
+    cameraToFloor,
+    floorToCamera,
+    pointerWithin,
+    type FloorPoint,
+  } from "./floor";
+
   let {
     videoId = "b4c25c50c2a74e30d9c0da7a2b2d2571",
+    cursor = $bindable<FloorPoint | null>(null),
   }: {
     /** Cloudflare Stream id of the live stream. */
     videoId?: string;
+    /** The floor under the pointer, shared with the map; null when none. */
+    cursor?: FloorPoint | null;
   } = $props();
 
   // The slot is a passive monitor: no controls, and muted so autoplay is
@@ -54,11 +65,32 @@
     if (name === "playing" || name === "timeupdate") status = "live";
     else if (name === "error") status = "lost";
   }
+
+  // The player ignores the pointer, so the slot around it gets the moves.
+  function onpointermove(event: PointerEvent & { currentTarget: Element }) {
+    if (status !== "live") return;
+    hovered = true;
+    cursor = cameraToFloor(pointerWithin(event));
+  }
+
+  function onpointerleave() {
+    hovered = false;
+    cursor = null;
+  }
+
+  let hovered = $state(false);
+  const cursorAt = $derived(cursor && floorToCamera(cursor));
 </script>
 
 <svelte:window {onmessage} />
 
-<div class="slot">
+<div
+  class="slot"
+  class:live={status === "live"}
+  role="presentation"
+  {onpointermove}
+  {onpointerleave}
+>
   <iframe
     bind:this={frame}
     {onload}
@@ -69,6 +101,9 @@
     loading="lazy"
     tabindex="-1"
   ></iframe>
+  {#if status === "live" && cursor && cursorAt}
+    <FloorCursor at={cursorAt} point={cursor} mark={!hovered} />
+  {/if}
   {#if status === "connecting" || status === "lost"}
     <div class="cover" role="status">
       {#if status === "connecting"}
@@ -88,6 +123,10 @@
     aspect-ratio: 4 / 3;
     background: #050608;
     overflow: hidden;
+  }
+
+  .slot.live {
+    cursor: crosshair;
   }
 
   iframe {

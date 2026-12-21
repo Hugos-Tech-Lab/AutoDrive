@@ -13,6 +13,14 @@
   import { onMount, untrack } from "svelte";
   import type * as PIXI from "pixi.js";
   import { endpointRoot } from "../../endpoint";
+  import FloorCursor from "./Game/Vehicles/FloorCursor.svelte";
+  import {
+    MAP_VIEW,
+    floorToMap,
+    mapToFloor,
+    pointerWithin,
+    type FloorPoint,
+  } from "./Game/Vehicles/floor";
 
   // Pixi is loaded lazily so navigating to the page doesn't wait for it.
   // The download starts as soon as this component's module is evaluated,
@@ -60,12 +68,15 @@
     carsOnMap = $bindable(0),
     poses = $bindable<Record<string, CarPose>>({}),
     selected = $bindable<string | null>(null),
+    cursor = $bindable<FloorPoint | null>(null),
   }: {
     plates?: string[];
     signal?: MapSignal;
     carsOnMap?: number;
     poses?: Record<string, CarPose>;
     selected?: string | null;
+    /** The floor under the pointer, shared with the video; null when none. */
+    cursor?: FloorPoint | null;
   } = $props();
 
   type CarSprite = { body: PIXI.Container; ring: PIXI.Graphics };
@@ -198,14 +209,22 @@
     });
   });
 
-  // Size of the drawing in CSS pixels; the canvas scales to fit its box.
-  const widthPixels = 800;
-  const heightPixels = 533;
+  // The canvas is drawn at this size and scales to fit its box.
+  const { widthPixels, heightPixels, pixelsPerMeter, bottomLeftXCm, bottomLeftYCm } =
+    MAP_VIEW;
 
-  // Which part of the room is shown, and how big.
-  const pixelsPerMeter = 266;
-  const bottomLeftXCm = 270;
-  const bottomLeftYCm = 100;
+  function onpointermove(event: PointerEvent & { currentTarget: Element }) {
+    hovered = true;
+    cursor = mapToFloor(pointerWithin(event));
+  }
+
+  function onpointerleave() {
+    hovered = false;
+    cursor = null;
+  }
+
+  let hovered = $state(false);
+  const cursorAt = $derived(cursor && floorToMap(cursor));
 
   let container: HTMLDivElement;
 
@@ -281,17 +300,25 @@
   class="screen"
   class:ready
   bind:this={container}
+  {onpointermove}
+  {onpointerleave}
   style:aspect-ratio="{widthPixels} / {heightPixels}"
   role="img"
   aria-label="Live map of the lab floor with the cars on it"
-></div>
+>
+  {#if cursor && cursorAt}
+    <FloorCursor at={cursorAt} point={cursor} mark={!hovered} />
+  {/if}
+</div>
 
 <style>
   /* Until Pixi is up, the box holds its size with a floor-like tint, so
      the page lays out at once and the map fades in over it. */
   .screen {
+    position: relative;
     width: 100%;
     background: #e4e4f2;
+    cursor: crosshair;
     overflow: hidden;
   }
 

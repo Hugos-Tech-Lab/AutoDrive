@@ -2,12 +2,13 @@
   import { onMount } from "svelte";
   import { page } from "$app/state";
   import { afterNavigate } from "$app/navigation";
-  import { createAuthState, provideAuth } from "$lib/auth.svelte";
+  import { createAuthState, hasRole, provideAuth } from "$lib/auth.svelte";
   import {
     createVehicleList,
     provideVehicleList,
   } from "$lib/live/vehicles.svelte";
   import { createLabFeed, provideLabFeed } from "$lib/live/labFeed.svelte";
+  import { createAutoDeploy, provideAutoDeploy } from "$lib/live/autoDeploy.svelte";
   import StatusLeds, {
     type StatusLed,
   } from "$lib/components/Game/Panel/StatusLeds.svelte";
@@ -111,6 +112,16 @@
   provideLabFeed(feed);
   onMount(() => feed.start());
 
+  // Lab workers' auto deploy (switched on in the vehicles panel). It lives
+  // here so it carries on while they look at other pages.
+  const autoDeploy = createAutoDeploy(feed);
+  provideAutoDeploy(autoDeploy);
+  onMount(() => autoDeploy.stop);
+  const isLabWorker = $derived(hasRole(auth.current, "lab_worker"));
+  $effect(() => {
+    if (!isLabWorker) autoDeploy.stop();
+  });
+
   // Status lights on the top panel.
   const statusLeds = $derived.by((): StatusLed[] => {
     const cloud: StatusLed =
@@ -143,7 +154,14 @@
       detail: "no status available yet",
     });
 
-    return [cloud, edge, cars, cam("CAM 1"), cam("CAM 2")];
+    const leds = [cloud, edge, cars, cam("CAM 1"), cam("CAM 2")];
+    // Only lit while it matters: cars are being driven from this tab.
+    if (autoDeploy.plate) {
+      leds.push({ label: "AUTO", state: "ok", detail: `deploying to ${autoDeploy.plate}` });
+    } else if (autoDeploy.error) {
+      leds.push({ label: "AUTO", state: "down", detail: "stopped, see the vehicle" });
+    }
+    return leds;
   });
 
   const player = $derived(

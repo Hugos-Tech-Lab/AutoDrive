@@ -78,6 +78,8 @@ msgid "CREATE ACCOUNT"
 msgstr "CREATE ACCOUNT"
 
 #: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+#: src/lib/components/Game/Vehicles/StreamSlot.svelte
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "SIGNAL LOST"
 msgstr "SIGNAL LOST"
 
@@ -999,9 +1001,8 @@ msgstr "Sign in to deploy your runs."
 msgid "Only {0} or a lab worker can deploy this run."
 msgstr "Only {0} or a lab worker can deploy this run."
 
-#: src/routes/[locale]/vehicles/+page.svelte
-msgid "WARNING: delay of 5+ seconds"
-msgstr "WARNING: delay of 5+ seconds"
+#~ msgid "WARNING: delay of 5+ seconds"
+#~ msgstr "WARNING: delay of 5+ seconds"
 
 #: src/routes/[locale]/+layout.svelte
 #: src/routes/[locale]/+layout.svelte
@@ -1022,6 +1023,7 @@ msgid "Download the source of run {0} as WebAssembly text (.wat)"
 msgstr "Download the source of run {0} as WebAssembly text (.wat)"
 
 #: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+#: src/lib/components/Game/Vehicles/StreamSlot.svelte
 msgid "CONNECTING…"
 msgstr "CONNECTING…"
 
@@ -1044,3 +1046,55 @@ msgstr "Fetching logs…"
 #: src/lib/components/Game/Vehicles/ScriptReadout.svelte
 msgid "No log lines yet."
 msgstr "No log lines yet."
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Stop deploying queued scripts. A script that is already driving carries on."
+msgstr "Stop deploying queued scripts. A script that is already driving carries on."
+
+#. 0: plate
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Deploy every queued script to {0}, one by one, sending it home before each"
+msgstr "Deploy every queued script to {0}, one by one, sending it home before each"
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Waiting for the current run to end."
+msgstr "Waiting for the current run to end."
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Waiting for a script."
+msgstr "Waiting for a script."
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Going home first."
+msgstr "Going home first."
+
+#. 0: runNo(auto.step.run)
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Deploying run {0}."
+msgstr "Deploying run {0}."
+
+#. 0: runNo(auto.step.run)
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Driving run {0}."
+msgstr "Driving run {0}."
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Keep this tab open."
+msgstr "Keep this tab open."
+
+#. 0: autoError
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Auto deploy stopped: {0}"
+msgstr "Auto deploy stopped: {0}"
+
+#. 0: auto.plate
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "On for {0}. Turning it on here moves it."
+msgstr "On for {0}. Turning it on here moves it."
+
+#: src/lib/components/Game/Vehicles/StreamSlot.svelte
+msgid "Live stream"
+msgstr "Live stream"
+
+#~ msgid "Position under the cursor"
+#~ msgstr "Position under the cursor"

@@ -1,7 +1,12 @@
 <script lang="ts">
   import { page } from "$app/state";
   import { getAuth } from "$lib/auth.svelte";
-  import { fetchStreamToken, type StreamToken } from "$lib/live/streamToken";
+  import {
+    fetchStreamLive,
+    fetchStreamToken,
+    streamUrl,
+    type StreamToken,
+  } from "$lib/live/streamToken";
   import FloorCursor from "./FloorCursor.svelte";
   import {
     cameraToFloor,
@@ -41,17 +46,21 @@
   let access = $state<StreamToken | null>(null);
   // Goes up to ask for a new token.
   let attempt = $state(0);
-  const src = $derived(
-    access &&
-      `https://customer-gjcik9tdue37fy30.cloudflarestream.com/${access.token}/iframe?${params}`,
-  );
 
   // How long the player may take to start once its page has loaded.
   const START_TIMEOUT_MS = 15_000;
+  // How often to look for the stream while disconnected.
+  const RECONNECT_POLL_MS = 5_000;
 
   // "unknown": the player loaded but never reported anything, so it is shown
   // as it is rather than risk covering a working picture.
-  let status = $state<"connecting" | "live" | "lost" | "unknown">("connecting");
+  // "off": the camera isn't streaming, so there is no player.
+  let status = $state<"connecting" | "live" | "lost" | "unknown" | "off">(
+    "connecting",
+  );
+  const src = $derived(
+    access && status !== "off" && `${streamUrl(access.token)}/iframe?${params}`,
+  );
   let frame = $state<HTMLIFrameElement>();
   let heard = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -66,8 +75,12 @@
 
     const ctrl = new AbortController();
     fetchStreamToken(ctrl.signal)
-      .then((token) => {
-        if (!ctrl.signal.aborted) access = token;
+      .then(async (token) => {
+        // Before the player: without a broadcast it only logs errors.
+        const live = await fetchStreamLive(token.token, ctrl.signal);
+        if (ctrl.signal.aborted) return;
+        if (live === false) status = "off";
+        access = token;
       })
       .catch((err) => {
         if (ctrl.signal.aborted) return;
@@ -77,6 +90,29 @@
     return () => {
       ctrl.abort();
       clearTimeout(timer);
+    };
+  });
+
+  const disconnected = $derived(status === "off" || status === "lost");
+
+  // Only while disconnected: looks for the stream, and starts over once it is
+  // back. That takes a new token too, as the old one may have run out.
+  $effect(() => {
+    if (!disconnected) return;
+    const ctrl = new AbortController();
+    let wait: ReturnType<typeof setTimeout>;
+    async function poll() {
+      const expired = access && Date.now() / 1000 >= access.expires_at;
+      const retry =
+        !access || expired || (await fetchStreamLive(access.token, ctrl.signal));
+      if (ctrl.signal.aborted) return;
+      if (retry) attempt += 1;
+      else wait = setTimeout(poll, RECONNECT_POLL_MS);
+    }
+    wait = setTimeout(poll, RECONNECT_POLL_MS);
+    return () => {
+      ctrl.abort();
+      clearTimeout(wait);
     };
   });
 
@@ -124,7 +160,9 @@
   }
 
   let hovered = $state(false);
-  const overCar = $derived(hovered && cursor !== null && carAt(cursor, poses) !== null);
+  const overCar = $derived(
+    hovered && cursor !== null && carAt(cursor, poses) !== null,
+  );
   const cursorAt = $derived(cursor && floorToCamera(cursor));
 </script>
 
@@ -158,11 +196,13 @@
     <div class="cover">
       <a href={`${base}/sign-in`}>Sign in to watch the live stream</a>
     </div>
-  {:else if status === "connecting" || status === "lost"}
+  {:else if status === "connecting" || disconnected}
     <div class="cover" role="status">
       {#if status === "connecting"}
         <span class="spinner" aria-hidden="true"></span>
         <span>CONNECTING…</span>
+      {:else if status === "off"}
+        <span>CAMERA IS OFF AT THE LAB</span>
       {:else}
         <span class="lost">SIGNAL LOST</span>
       {/if}

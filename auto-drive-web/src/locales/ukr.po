@@ -1102,3 +1102,16 @@ msgstr ""
 #: src/lib/components/Game/Vehicles/StreamSlot.svelte
 msgid "Sign in to watch the live stream"
 msgstr ""
+
+#~ msgid "CAMERA OFF"
+#~ msgstr ""
+
+#~ msgid "CAMERA DISCONNECTED"
+#~ msgstr ""
+
+#~ msgid "CAMERA DISCONNECTED AT THE LAB"
+#~ msgstr ""
+
+#: src/lib/components/Game/Vehicles/StreamSlot.svelte
+msgid "CAMERA IS OFF AT THE LAB"
+msgstr ""

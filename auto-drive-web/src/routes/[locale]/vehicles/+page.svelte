@@ -87,7 +87,7 @@
           />
         </div>
         <div class="glass">
-          <StreamSlot bind:cursor />
+          <StreamSlot bind:cursor {poses} onselect={selectVehicle} />
         </div>
       </div>
 

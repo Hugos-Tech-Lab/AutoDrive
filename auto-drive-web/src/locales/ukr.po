@@ -1051,10 +1051,8 @@ msgstr ""
 msgid "Stop deploying queued scripts. A script that is already driving carries on."
 msgstr ""
 
-#. 0: plate
-#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
-msgid "Deploy every queued script to {0}, one by one, sending it home before each"
-msgstr ""
+#~ msgid "Deploy every queued script to {0}, one by one, sending it home before each"
+#~ msgstr ""
 
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "Waiting for the current run to end."
@@ -1064,9 +1062,8 @@ msgstr ""
 msgid "Waiting for a script."
 msgstr ""
 
-#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
-msgid "Going home first."
-msgstr ""
+#~ msgid "Going home first."
+#~ msgstr ""
 
 #. 0: runNo(auto.step.run)
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
@@ -1103,6 +1100,10 @@ msgstr ""
 msgid "Sign in to watch the live stream"
 msgstr ""
 
+#: src/lib/components/Game/Vehicles/StreamSlot.svelte
+msgid "CAMERA IS OFF AT THE LAB"
+msgstr ""
+
 #~ msgid "CAMERA OFF"
 #~ msgstr ""
 
@@ -1112,6 +1113,11 @@ msgstr ""
 #~ msgid "CAMERA DISCONNECTED AT THE LAB"
 #~ msgstr ""
 
-#: src/lib/components/Game/Vehicles/StreamSlot.svelte
-msgid "CAMERA IS OFF AT THE LAB"
+#. 0: plate
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Deploy every queued script to {0}, one by one, sending it home after each"
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Going home."
 msgstr ""

@@ -1051,10 +1051,8 @@ msgstr "No log lines yet."
 msgid "Stop deploying queued scripts. A script that is already driving carries on."
 msgstr "Stop deploying queued scripts. A script that is already driving carries on."
 
-#. 0: plate
-#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
-msgid "Deploy every queued script to {0}, one by one, sending it home before each"
-msgstr "Deploy every queued script to {0}, one by one, sending it home before each"
+#~ msgid "Deploy every queued script to {0}, one by one, sending it home before each"
+#~ msgstr "Deploy every queued script to {0}, one by one, sending it home before each"
 
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "Waiting for the current run to end."
@@ -1064,9 +1062,8 @@ msgstr "Waiting for the current run to end."
 msgid "Waiting for a script."
 msgstr "Waiting for a script."
 
-#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
-msgid "Going home first."
-msgstr "Going home first."
+#~ msgid "Going home first."
+#~ msgstr "Going home first."
 
 #. 0: runNo(auto.step.run)
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
@@ -1103,6 +1100,10 @@ msgstr "Live stream"
 msgid "Sign in to watch the live stream"
 msgstr "Sign in to watch the live stream"
 
+#: src/lib/components/Game/Vehicles/StreamSlot.svelte
+msgid "CAMERA IS OFF AT THE LAB"
+msgstr "CAMERA IS OFF AT THE LAB"
+
 #~ msgid "CAMERA OFF"
 #~ msgstr "CAMERA OFF"
 
@@ -1112,6 +1113,11 @@ msgstr "Sign in to watch the live stream"
 #~ msgid "CAMERA DISCONNECTED AT THE LAB"
 #~ msgstr "CAMERA DISCONNECTED AT THE LAB"
 
-#: src/lib/components/Game/Vehicles/StreamSlot.svelte
-msgid "CAMERA IS OFF AT THE LAB"
-msgstr "CAMERA IS OFF AT THE LAB"
+#. 0: plate
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Deploy every queued script to {0}, one by one, sending it home after each"
+msgstr "Deploy every queued script to {0}, one by one, sending it home after each"
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Going home."
+msgstr "Going home."

@@ -16,6 +16,7 @@ pub fn auto_script_enqueue(
 ) -> impl Filter<Extract = (impl warp::Reply,), Error = warp::Rejection> + Clone {
     const MAX_BODY_SIZE: u64 = 32 * 1024;
 
+    // rename to autoscript/deploy_to_lab
     warp::path!("autoscript" / "enqueue")
         .and(warp::post())
         .and(warp::header::optional::<String>("authorization"))

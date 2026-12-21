@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { page } from "$app/state";
+  import { getAuth } from "$lib/auth.svelte";
+  import { fetchStreamToken, type StreamToken } from "$lib/live/streamToken";
   import FloorCursor from "./FloorCursor.svelte";
   import {
     cameraToFloor,
@@ -8,11 +11,8 @@
   } from "./floor";
 
   let {
-    videoId = "b4c25c50c2a74e30d9c0da7a2b2d2571",
     cursor = $bindable<FloorPoint | null>(null),
   }: {
-    /** Cloudflare Stream id of the live stream. */
-    videoId?: string;
     /** The floor under the pointer, shared with the map; null when none. */
     cursor?: FloorPoint | null;
   } = $props();
@@ -24,8 +24,19 @@
     muted: "true",
     controls: "false",
   });
+
+  // Only signed-in users may watch: the cloud gives them a token, which the
+  // player takes in place of the stream's id.
+  const auth = getAuth();
+  const base = $derived(`/${page.params.locale}`);
+  const signedIn = $derived(auth.current.status === "AUTHENTICATED");
+  const guest = $derived(auth.current.status === "GUEST");
+  let access = $state<StreamToken | null>(null);
+  // Goes up to ask for a new token.
+  let attempt = $state(0);
   const src = $derived(
-    `https://customer-gjcik9tdue37fy30.cloudflarestream.com/${videoId}/iframe?${params}`,
+    access &&
+      `https://customer-gjcik9tdue37fy30.cloudflarestream.com/${access.token}/iframe?${params}`,
   );
 
   // How long the player may take to start once its page has loaded.
@@ -34,16 +45,32 @@
   // "unknown": the player loaded but never reported anything, so it is shown
   // as it is rather than risk covering a working picture.
   let status = $state<"connecting" | "live" | "lost" | "unknown">("connecting");
-  let frame: HTMLIFrameElement;
+  let frame = $state<HTMLIFrameElement>();
   let heard = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
-  // A different stream starts over.
+  // Starts over on signing in or out, and for every new token.
   $effect(() => {
-    void src;
+    void attempt;
+    access = null;
     status = "connecting";
     heard = false;
-    return () => clearTimeout(timer);
+    if (!signedIn) return;
+
+    const ctrl = new AbortController();
+    fetchStreamToken(ctrl.signal)
+      .then((token) => {
+        if (!ctrl.signal.aborted) access = token;
+      })
+      .catch((err) => {
+        if (ctrl.signal.aborted) return;
+        console.error("Could not open the live stream", err);
+        status = "lost";
+      });
+    return () => {
+      ctrl.abort();
+      clearTimeout(timer);
+    };
   });
 
   function onload() {
@@ -63,7 +90,11 @@
     const name = event.data.eventName;
     // timeupdate too: it repeats, so a picture that comes back is noticed.
     if (name === "playing" || name === "timeupdate") status = "live";
-    else if (name === "error") status = "lost";
+    else if (name === "error") {
+      // A page left open outlives its token: get a new one and carry on.
+      if (access && Date.now() / 1000 >= access.expires_at) attempt += 1;
+      else status = "lost";
+    }
   }
 
   // The player ignores the pointer, so the slot around it gets the moves.
@@ -91,20 +122,26 @@
   {onpointermove}
   {onpointerleave}
 >
-  <iframe
-    bind:this={frame}
-    {onload}
-    {src}
-    title="Live stream"
-    allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
-    referrerpolicy="strict-origin-when-cross-origin"
-    loading="lazy"
-    tabindex="-1"
-  ></iframe>
+  {#if src}
+    <iframe
+      bind:this={frame}
+      {onload}
+      {src}
+      title="Live stream"
+      allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
+      referrerpolicy="strict-origin-when-cross-origin"
+      loading="lazy"
+      tabindex="-1"
+    ></iframe>
+  {/if}
   {#if status === "live" && cursor && cursorAt}
     <FloorCursor at={cursorAt} point={cursor} mark={!hovered} />
   {/if}
-  {#if status === "connecting" || status === "lost"}
+  {#if guest}
+    <div class="cover">
+      <a href={`${base}/sign-in`}>Sign in to watch the live stream</a>
+    </div>
+  {:else if status === "connecting" || status === "lost"}
     <div class="cover" role="status">
       {#if status === "connecting"}
         <span class="spinner" aria-hidden="true"></span>
@@ -150,6 +187,16 @@
     background: #0b0c0f;
     color: var(--text);
     font-size: 0.85rem;
+  }
+
+  .cover a {
+    color: var(--neon);
+    text-decoration: underline dotted;
+  }
+
+  .cover a:focus-visible {
+    outline: 1px dashed var(--text);
+    outline-offset: 2px;
   }
 
   .lost {

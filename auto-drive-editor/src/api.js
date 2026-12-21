@@ -13,9 +13,24 @@ export const CANCEL_URL =
 // - event:run_uuid: This is a string containing the run uuid. Useful for cancelling the script or showing to the user what's happening.
 // I also see :keep-alive, I suppose can be hidden from the user.
 
-export const AUTH_TOKEN = "your_secure_token_here";
-
 export const BUILTIN_CODE = `
+class OfficalPosition
+  int x
+  int y
+  int z
+
+OfficalPosition getOfficialPosition()
+  int ptr = alloc(2 * 3)
+  getOfficialPosition(ptr)
+
+  OfficalPosition result = OfficalPosition()
+  result.x = readInt16(ptr + 2*0)
+  result.y = readInt16(ptr + 2*1)
+  result.z = readInt16(ptr + 2*2)
+
+  allocReset()
+  return result
+
 void print(string input)
   int len = input.length + 1
   int ptr = alloc(len)

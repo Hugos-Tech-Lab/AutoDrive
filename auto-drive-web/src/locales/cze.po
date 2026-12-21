@@ -78,6 +78,7 @@ msgid "CREATE ACCOUNT"
 msgstr ""
 
 #: src/lib/components/Game/Vehicles/ScriptReadout.svelte
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "SIGNAL LOST"
 msgstr ""
 
@@ -1043,4 +1044,49 @@ msgstr ""
 
 #: src/lib/components/Game/Vehicles/ScriptReadout.svelte
 msgid "No log lines yet."
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Stop deploying queued scripts. A script that is already driving carries on."
+msgstr ""
+
+#. 0: plate
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Deploy every queued script to {0}, one by one, sending it home before each"
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Waiting for the current run to end."
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Waiting for a script."
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Going home first."
+msgstr ""
+
+#. 0: runNo(auto.step.run)
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Deploying run {0}."
+msgstr ""
+
+#. 0: runNo(auto.step.run)
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Driving run {0}."
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Keep this tab open."
+msgstr ""
+
+#. 0: autoError
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "Auto deploy stopped: {0}"
+msgstr ""
+
+#. 0: auto.plate
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "On for {0}. Turning it on here moves it."
 msgstr ""

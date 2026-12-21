@@ -14,7 +14,7 @@ import { enqueueScript } from '../../../autoscript/enqueue';
  */
 
 /** Stored as the run's comment, so the queue shows what it is (cloud limit: < 50 chars). */
-const COMMENT = 'go home';
+export const GO_HOME_COMMENT = 'go home';
 
 /** How long to wait for the cloud to report the new run's uuid. */
 const ENQUEUE_TIMEOUT_MS = 15_000;
@@ -30,6 +30,19 @@ export async function sendHome(
   const runUuid = await enqueueGoHome(accessToken);
 
   onStep?.('deploying');
+  await deployRun(runUuid, numberPlate, accessToken);
+}
+
+/**
+ * Asks the cloud to start a queued run on a vehicle. The edge may still turn
+ * it down (car offline, another run active) without the cloud saying so: only
+ * the live feed shows whether the run really started.
+ */
+export async function deployRun(
+  runUuid: string,
+  numberPlate: string,
+  accessToken: string,
+): Promise<void> {
   const res = await fetch(`${endpointRoot()}/autoscript/run`, {
     method: 'POST',
     headers: {
@@ -45,7 +58,7 @@ export async function sendHome(
 }
 
 /** Uploads the script and returns its run uuid, then stops listening. */
-async function enqueueGoHome(accessToken: string): Promise<string> {
+export async function enqueueGoHome(accessToken: string): Promise<string> {
   const wasm = await fetch(goHomeWasmUrl);
   if (!wasm.ok) throw new Error('Go-home script missing from the site');
 
@@ -59,7 +72,7 @@ async function enqueueGoHome(accessToken: string): Promise<string> {
     await enqueueScript({
       script: new Blob([await wasm.arrayBuffer()], { type: 'application/wasm' }),
       filename: 'go-home.wasm',
-      comment: COMMENT,
+      comment: GO_HOME_COMMENT,
       accessToken,
       signal: abort.signal,
       onEvent: ({ event, data }) => {

@@ -1,7 +1,8 @@
 <script lang="ts">
   import { getLabFeed } from "$lib/live/labFeed.svelte";
   import type { CarPose } from "$lib/components/Map.svelte";
-  import { currentAccessToken, getAuth } from "$lib/auth.svelte";
+  import { currentAccessToken, getAuth, hasRole } from "$lib/auth.svelte";
+  import { getAutoDeploy } from "$lib/live/autoDeploy.svelte";
   import { sendHome, type GoHomeStep } from "./goHome";
 
   let {
@@ -52,6 +53,13 @@
       };
     }
   }
+
+  // AUTO DEPLOY, for lab workers.
+  const auto = getAutoDeploy();
+  const isLabWorker = $derived(hasRole(auth.current, "lab_worker"));
+  const autoHere = $derived(plate !== null && auto.plate === plate);
+  const autoError = $derived(auto.error?.plate === plate ? auto.error.message : null);
+  const runNo = (n: number) => `#${String(n).padStart(3, "0")}`;
 
   // The run driving this vehicle right now, if any.
   const run = $derived.by(() => {
@@ -149,6 +157,43 @@
         <p class="home-note">Sign in to send it home.</p>
       {/if}
     </div>
+
+    {#if isLabWorker}
+      <div class="home">
+        <button
+          type="button"
+          class="go-home auto"
+          class:on={autoHere}
+          aria-pressed={autoHere}
+          title={autoHere
+            ? "Stop deploying queued scripts. A script that is already driving carries on."
+            : `Deploy every queued script to ${plate}, one by one, sending it home before each`}
+          onclick={() => (autoHere ? auto.stop() : auto.start(plate))}
+        >
+          {autoHere ? "STOP AUTO DEPLOY" : "AUTO DEPLOY"}
+        </button>
+        {#if autoHere}
+          <p class="home-note ok">
+            {#if feed.connection !== "live"}
+              SIGNAL LOST
+            {:else if auto.step.kind === "waiting"}
+              {feed.driving.length ? "Waiting for the current run to end." : "Waiting for a script."}
+            {:else if auto.step.kind === "homing"}
+              Going home first.
+            {:else if auto.step.kind === "deploying"}
+              Deploying run {runNo(auto.step.run)}.
+            {:else}
+              Driving run {runNo(auto.step.run)}.
+            {/if}
+          </p>
+          <p class="home-note">Keep this tab open.</p>
+        {:else if autoError}
+          <p class="home-note down" role="alert">Auto deploy stopped: {autoError}</p>
+        {:else if auto.plate}
+          <p class="home-note">On for {auto.plate}. Turning it on here moves it.</p>
+        {/if}
+      </div>
+    {/if}
   {:else}
     <h2 class="head muted">VEHICLE</h2>
     <p class="hint">
@@ -290,6 +335,14 @@
     background: #2a2e36;
     color: var(--dim);
     cursor: not-allowed;
+  }
+
+  /* Lit green and pushed in while it is on. */
+  .auto.on {
+    background: var(--paint-wear), #3ddc6a;
+    color: #000;
+    transform: translate(4px, 4px);
+    box-shadow: none;
   }
 
   .home-note {

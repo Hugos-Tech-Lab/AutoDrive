@@ -1,10 +1,10 @@
 import {
   ENQUEUE_URL,
   CANCEL_URL,
-  AUTH_TOKEN,
   BUILTIN_CODE,
   HOST_FUNCTIONS,
 } from "./api.js";
+import { accessToken, SIGN_IN_URL } from "./auth.js";
 
 class EditorConsole {
   constructor(model, editorTabs, editor) {
@@ -109,9 +109,17 @@ class EditorConsole {
     formData.append("args", "");
 
     try {
+      const token = await accessToken();
+      if (!token) {
+        this.print(
+          `<span style='color:red'>error: </span>Sign in on <a href='${SIGN_IN_URL}' target='_blank' rel='noopener noreferrer'>AutoDrive</a> before running a script.\n`
+        );
+        return;
+      }
+
       const response = await fetch(ENQUEUE_URL, {
         method: "POST",
-        headers: { Authorization: `Bearer ${AUTH_TOKEN}` },
+        headers: { Authorization: `Bearer ${token}` },
         body: formData,
         signal: controller.signal,
       });
@@ -291,11 +299,16 @@ class EditorConsole {
 
   async cancelRun(runUuid) {
     try {
+      const token = await accessToken();
+      if (!token) {
+        return;
+      }
+
       const response = await fetch(CANCEL_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${AUTH_TOKEN}`,
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ run_uuid: runUuid }),
       });
@@ -368,7 +381,7 @@ class EditorConsole {
 
     this.running = false;
 
-    this.consoleButtonText.innerText = "Run";
+    this.consoleButtonText.innerText = "Upload";
     this.consoleButtonStopIcon.style.display = "none";
     this.consoleButtonStartIcon.style.display = "";
 
@@ -388,7 +401,7 @@ class EditorConsole {
     this.executionTime = (performance.now() - this.executionStartTime) / 1000;
 
     this.setStatus(
-      `Press "Run" to start a program. <br><span>(Program ran for ${this.executionTime.toFixed(
+      `Click 'Upload' to compile and upload your program. <br><span>(Program ran for ${this.executionTime.toFixed(
         3
       )} seconds.)</span>`
     );
@@ -437,7 +450,7 @@ class EditorConsole {
   }
 
   onStart() {
-    this.setStatus(`Program is running...`);
+    this.setStatus(`Uploaded — streaming logs...`);
   }
 
   setStatus(status) {
@@ -473,7 +486,7 @@ class EditorTabs {
       this.tabIndex = 0;
       this.tabs.push({
         name: "levels",
-        text: `int[] levels = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]\n\nfor int level in levels\n  print("Setting left motor PWM to: " + level)\n\n  setLeftMotorPWM(level)\n  delay(1000)`,
+        text: `int[] levels = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]\n\nfor int level in levels\n  print("Setting left motor PWM to: " + level)\n\n  setLeftMotorPwm(level)\n  delay(1000)`,
       });
     } else {
       this.tabs = json.tabs;
@@ -614,7 +627,8 @@ class EditorLanguageService {
     cls: /^class\s+([a-zA-Z_]\w*)(?:\s*<([^>\n]+)>)?\s*$/,
     alias: new RegExp(`^alias\\s+([a-zA-Z_]\\w*)\\s*=\\s*(${EditorLanguageService.T})\\s*$`),
     any: /^any\s+([a-zA-Z_]\w*)\s*=/,
-    forVar: new RegExp(`^for\\s*\\(?\\s*(${EditorLanguageService.T})\\s+([a-zA-Z_]\\w*)(?:\\s+in\\b|\\s*=|\\s*;)`),
+    forHead: /^for(?:\s+|\s*\()/,
+    forIn: new RegExp(`^for\\s*\\(?\\s*(${EditorLanguageService.T})\\s+([a-zA-Z_]\\w*)\\s+in\\b`),
     caseVar: new RegExp(`^case\\s+(${EditorLanguageService.T})(?:\\s+([a-zA-Z_]\\w*))?\\s*$`),
     block: /^(?:for|if|else(?:\s+if)?|while|match|case|default)\b/,
   };
@@ -641,7 +655,8 @@ class EditorLanguageService {
     this.hostFuncs = hostFunctions
       .map((fn) => this.parseFunc(fn.signature))
       .filter(Boolean);
-    this.builtinFuncs = this.parseDoc(builtinCode.split("\n"), 2).globalFuncs;
+    this.builtinDoc = this.parseDoc(builtinCode.split("\n"), 2);
+    this.builtinFuncs = this.builtinDoc.globalFuncs;
     this.builtins = Object.fromEntries(
       Object.entries(EditorLanguageService.BUILTINS).map(([type, list]) => [
         type,
@@ -698,9 +713,9 @@ class EditorLanguageService {
     let start = 0;
     for (let i = 0; i <= str.length; i++) {
       const c = str[i];
-      if (c === "<" || c === "(") {
+      if (c === "<" || c === "(" || c === "[") {
         depth++;
-      } else if (c === ">" || c === ")") {
+      } else if (c === ">" || c === ")" || c === "]") {
         depth--;
       } else if (i === str.length || (c === "," && depth === 0)) {
         const part = str.slice(start, i).trim();
@@ -750,10 +765,33 @@ class EditorLanguageService {
       .map((m) => [m[2], { name: m[2], type: m[1] }]);
   }
 
-  blockVars(line) {
-    const { forVar, caseVar } = EditorLanguageService.RE;
-    const m = line.match(forVar) || line.match(caseVar);
-    if (m && m[2] && !this.isKw(m[2])) {
+  blockVars(line, partial = false) {
+    const { forHead, forIn, caseVar } = EditorLanguageService.RE;
+    let m;
+    if ((m = line.match(forIn))) {
+      return !this.isKw(m[2]) ? [[m[2], { name: m[2], type: m[1] }]] : [];
+    }
+    if (forHead.test(line)) {
+      const rest = line.replace(/^for\s*\(?\s*/, "");
+      const semi = rest.indexOf(";");
+      const init = semi >= 0 ? rest.slice(0, semi) : partial ? rest : "";
+      if (!init) {
+        return [];
+      }
+      const parts = this.splitTop(init);
+      if (semi < 0 && partial && !/,\s*$/.test(init)) {
+        parts.pop();
+      }
+      const vars = [];
+      for (const part of parts) {
+        const v = this.parseVar(part);
+        if (v) {
+          vars.push([v.name, v]);
+        }
+      }
+      return vars;
+    }
+    if ((m = line.match(caseVar)) && m[2] && !this.isKw(m[2])) {
       return [[m[2], { name: m[2], type: m[1] }]];
     }
     return [];
@@ -891,12 +929,13 @@ class EditorLanguageService {
     while (scopes.length && scopes[scopes.length - 1].indent >= cursorIndent) {
       scopes.pop();
     }
-    if (EditorLanguageService.RE.forVar.test(lineBefore.trim())) {
+    const lineVars = this.blockVars(lineBefore.trim(), true);
+    if (lineVars.length) {
       scopes.push({
         indent: cursorIndent,
         isFunc: false,
         className: null,
-        vars: new Map(this.blockVars(lineBefore.trim())),
+        vars: new Map(lineVars),
         funcs: [],
       });
     }
@@ -918,7 +957,12 @@ class EditorLanguageService {
       }
     }
 
-    return { ...doc, localVars, localFuncs, enclosingClass };
+    const classes = new Map([...this.builtinDoc.classes, ...doc.classes]);
+    const aliases = new Map([...this.builtinDoc.aliases, ...doc.aliases]);
+    const typeNames = new Set([...this.builtinDoc.typeNames, ...doc.typeNames]);
+    const globalVars = new Map([...this.builtinDoc.globalVars, ...doc.globalVars]);
+
+    return { ...doc, classes, aliases, typeNames, globalVars, localVars, localFuncs, enclosingClass };
   }
 
   skipBack(src, i, open, close) {

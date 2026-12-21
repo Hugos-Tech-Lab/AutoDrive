@@ -13,7 +13,7 @@ import type { LabFeed } from './labFeed.svelte';
 
 /**
  * Lab workers' auto deploy: works through the queue on one vehicle, oldest
- * run first, sending the vehicle home before every script.
+ * run first, sending the vehicle home after every script.
  *
  * It runs entirely in this tab, so it ends when the tab closes or reloads.
  * It never retries a failure by itself: it switches off and says why, so a
@@ -171,11 +171,7 @@ export function createAutoDeploy(feed: LabFeed) {
       step = { kind: 'waiting' };
       await waitFor(() => (idle() && nextQueued() ? true : undefined), signal);
 
-      step = { kind: 'homing' };
-      if (!(await home(target, signal))) continue;
-
-      // Look again: the queue may have changed on the way home, or someone
-      // may have started a run by hand (then the car has to go home again).
+      // Look again: things may have changed since the wait resolved.
       signal.throwIfAborted();
       const next = nextQueued();
       if (!next || !idle()) continue;
@@ -191,6 +187,13 @@ export function createAutoDeploy(feed: LabFeed) {
       if ((await ending(next.run_uuid, signal)) === 'reverted') {
         throw new Error(`Run ${next.run_number} could not be sent to ${target}`);
       }
+
+      // Home again, even if the queue is empty. If another run gets in first,
+      // let it end and then try again.
+      step = { kind: 'homing' };
+      do {
+        await waitFor(() => (idle() ? true : undefined), signal);
+      } while (!(await home(target, signal)));
     }
   }
 

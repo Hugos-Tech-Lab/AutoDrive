@@ -167,7 +167,7 @@
           aria-pressed={autoHere}
           title={autoHere
             ? "Stop deploying queued scripts. A script that is already driving carries on."
-            : `Deploy every queued script to ${plate}, one by one, sending it home before each`}
+            : `Deploy every queued script to ${plate}, one by one, sending it home after each`}
           onclick={() => (autoHere ? auto.stop() : auto.start(plate))}
         >
           {autoHere ? "STOP AUTO DEPLOY" : "AUTO DEPLOY"}
@@ -179,7 +179,7 @@
             {:else if auto.step.kind === "waiting"}
               {feed.driving.length ? "Waiting for the current run to end." : "Waiting for a script."}
             {:else if auto.step.kind === "homing"}
-              Going home first.
+              Going home.
             {:else if auto.step.kind === "deploying"}
               Deploying run {runNo(auto.step.run)}.
             {:else}

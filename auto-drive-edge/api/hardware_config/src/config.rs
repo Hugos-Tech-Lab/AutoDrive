@@ -1,12 +1,14 @@
 use crate::{HardwareConfig, TheBeginnerCarMetadataConfig};
 
+pub const HARDWARE_CONFIG_FILE: &str = file!();
+
 pub const HARDWARE_CONFIG: HardwareConfig = HardwareConfig {
     the_beginner_cars: &[
         TheBeginnerCarMetadataConfig {
             number_plate: "TBC 001",
             aruco_marker_id: 0,
-            core_mcu_ip: "192.168.0.164",
-            core_mcu_mac_address: "9C-CC-01-43-C7-74",
+            core_mcu_ip: "192.168.0.198",
+            core_mcu_mac_address: "20-6E-F1-17-26-AC",
             runner_mcu_mac_address: "00-00-00-00-00-00",
         },
         // TheBeginnerCarMetadataConfig {
@@ -91,7 +93,7 @@ const _: () = {
     let mut i = 0;
 
     while i < cars.len() {
-        // 1. Validate format of IP and both MAC addresses
+        // Validate format of IP and both MAC addresses
         assert!(
             is_valid_ipv4(cars[i].core_mcu_ip),
             "Invalid core_mcu_ip format"
@@ -105,15 +107,13 @@ const _: () = {
             "Invalid runner_mcu_mac_address format"
         );
 
-        // 2. Ensure core and runner MAC on the same car aren't identical (unless unassigned placeholder)
-        if !const_str_eq(cars[i].core_mcu_mac_address, placeholder_mac) {
-            assert!(
-                !const_str_eq(cars[i].core_mcu_mac_address, cars[i].runner_mcu_mac_address),
-                "core_mcu_mac_address and runner_mcu_mac_address are identical on the same car"
-            );
-        }
+        // Ensure core and runner MAC on the same car aren't identical
+        assert!(
+            !const_str_eq(cars[i].core_mcu_mac_address, cars[i].runner_mcu_mac_address),
+            "core_mcu_mac_address and runner_mcu_mac_address are identical on the same car"
+        );
 
-        // 3. Compare against every subsequent car for duplicates
+        // Compare against every subsequent car for duplicates
         let mut j = i + 1;
         while j < cars.len() {
             assert!(

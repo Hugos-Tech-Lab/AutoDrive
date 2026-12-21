@@ -1,5 +1,6 @@
 use anyhow::bail;
 use esp_idf_hal::sys;
+use hardware_config::config::HARDWARE_CONFIG_FILE;
 use hardware_config::{TheBeginnerCarMetadataConfig, config::HARDWARE_CONFIG};
 
 pub fn verify_device_is_registered() -> anyhow::Result<TheBeginnerCarMetadataConfig> {
@@ -24,7 +25,7 @@ pub fn verify_device_is_registered() -> anyhow::Result<TheBeginnerCarMetadataCon
 
     let Some(the_beginner_car_metadata) = config else {
         bail!(
-            "Device ({mac_address}) is not registered in {:?}",
+            "Device ({mac_address}) is not registered in {HARDWARE_CONFIG_FILE}: {:?}",
             HARDWARE_CONFIG.the_beginner_cars
         );
     };

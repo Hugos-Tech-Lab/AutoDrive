@@ -1,5 +1,6 @@
 <script lang="ts">
   import { getLabFeed } from "$lib/live/labFeed.svelte";
+  import { getVehicleHealth } from "$lib/live/vehicleHealth.svelte";
   import type { CarPose } from "$lib/components/Map.svelte";
   import { currentAccessToken, getAuth, hasRole } from "$lib/auth.svelte";
   import { getAutoDeploy } from "$lib/live/autoDeploy.svelte";
@@ -21,6 +22,10 @@
   const feed = getLabFeed();
 
   const pose = $derived(plate ? poses[plate] : undefined);
+
+  const healthFeed = getVehicleHealth();
+  const health = $derived(plate ? healthFeed.of(plate) : null);
+  const healthInfo = $derived(health?.state === "connected" ? health.info : null);
 
   const auth = getAuth();
 
@@ -87,6 +92,13 @@
     );
   const clock = (s: number) =>
     `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  /** Time since an MCU started: "3d 04:05:06", without the days on day one. */
+  const uptime = (s: number | undefined) => {
+    if (s === undefined) return "---";
+    const days = Math.floor(s / 86400);
+    const hours = String(Math.floor((s % 86400) / 3600)).padStart(2, "0");
+    return `${days ? `${days}d ` : ""}${hours}:${clock(s % 3600)}`;
+  };
 </script>
 
 <section class="readout" aria-label="Selected vehicle" aria-live="polite">
@@ -101,7 +113,9 @@
     <dl>
       <dt>STATUS</dt>
       <dd>
-        {#if run}
+        {#if health?.state === "disconnected"}
+          <span class="down">DISCONNECTED</span>
+        {:else if run}
           <span class="ok">DRIVING</span>
         {:else}
           <span class="idle">IDLE</span>
@@ -116,6 +130,11 @@
       {:else}
         <dd class="down">OFF MAP</dd>
       {/if}
+
+      <dt>CORE MCU UPTIME</dt>
+      <dd class="num">{uptime(healthInfo?.core_mcu_uptime_seconds)}</dd>
+      <dt>RUNNER MCU UPTIME</dt>
+      <dd class="num">{uptime(healthInfo?.runner_mcu_uptime_seconds)}</dd>
 
       {#if run}
         <dt>RUN</dt>

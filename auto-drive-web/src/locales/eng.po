@@ -215,10 +215,8 @@ msgstr "Vehicles · AutoDrive"
 msgid "VEHICLES"
 msgstr "VEHICLES"
 
-#. 0: n
-#: src/routes/[locale]/+layout.svelte
-msgid "{0} registered"
-msgstr "{0} registered"
+#~ msgid "{0} registered"
+#~ msgstr "{0} registered"
 
 #: src/routes/[locale]/+layout.svelte
 msgid "Runs started in the lab"
@@ -1121,3 +1119,15 @@ msgstr "Deploy every queued script to {0}, one by one, sending it home after eac
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "Going home."
 msgstr "Going home."
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "DISCONNECTED"
+msgstr "DISCONNECTED"
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "CORE MCU UPTIME"
+msgstr "CORE MCU UPTIME"
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "RUNNER MCU UPTIME"
+msgstr "RUNNER MCU UPTIME"

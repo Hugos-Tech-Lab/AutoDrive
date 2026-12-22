@@ -38,8 +38,6 @@ pub struct IrSensorArrayData {
     pub front_right: AtomicU16,
     pub front_far_right: AtomicU16,
     // back
-    pub back_center: AtomicU16,
-    pub back_left: AtomicU16,
 }
 
 pub struct IrSensorArray {}

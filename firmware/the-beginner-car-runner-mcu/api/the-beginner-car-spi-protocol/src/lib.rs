@@ -10,15 +10,11 @@ pub struct Position {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct IrSensorArray {
-    // front
     pub front_far_left: u32,
     pub front_left: u32,
     pub front_center: u32,
     pub front_right: u32,
     pub front_far_right: u32,
-    // back
-    pub back_center: u32,
-    pub back_left: u32,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -34,6 +30,7 @@ pub enum AutoScriptRunnerState {
     Exited,
 }
 
+// TODO: rename to request to runner
 #[derive(Debug, Serialize, Deserialize)]
 pub enum RequestToHardware {
     LightOn,

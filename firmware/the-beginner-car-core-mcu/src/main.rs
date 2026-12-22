@@ -21,6 +21,7 @@ use crate::{
     connect_to_wifi::connect_to_wifi,
     edge_connection::tcp_server::{EDGE_IP, TcpServer},
     health_monitor::HealthMonitor,
+    ir_sensor_array::{IrSensorArray, IrSensorArrayHardware},
     log_manager::LogManager,
     logger::init_logging,
     official_position::OfficialPosition,
@@ -33,6 +34,7 @@ pub mod auto_script_driver;
 pub mod connect_to_wifi;
 pub mod edge_connection;
 pub mod health_monitor;
+pub mod ir_sensor_array;
 pub mod log_manager;
 pub mod logger;
 pub mod official_position;
@@ -278,6 +280,17 @@ pub fn main() -> anyhow::Result<()> {
     //     .spawn(move || {})?;
 
     info!("init done");
+
+    let hardware = IrSensorArrayHardware {
+        adc: peripherals.adc1,
+        front_far_left: peripherals.pins.gpio0,
+        front_left: peripherals.pins.gpio5,
+        front_center: peripherals.pins.gpio6,
+        front_right: peripherals.pins.gpio3,
+        front_far_right: peripherals.pins.gpio4,
+    };
+
+    IrSensorArray::new(hardware, runtime_mcu_connection);
 
     loop {
         edge_connection

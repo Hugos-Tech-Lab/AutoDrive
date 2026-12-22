@@ -1,13 +1,18 @@
 use std::{error::Error, time::Duration};
 
 use log::{info, warn};
-use tokio::time::sleep;
+use tokio::{sync::watch, time::sleep};
 use tonic::transport::Channel;
 
 use crate::edge_client::{auto_scripts::AutoScripts, vehicle::Vehicle};
-use auto_drive_edge_protocol::auto_drive_edge_service::v1::{
-    GetVehiclesRequest, auto_drive_edge_service_client::AutoDriveEdgeServiceClient,
+use auto_drive_edge_protocol::{
+    auto_drive_edge_service::v1::{
+        GetVehiclesRequest, WatchVehicleHealthRequest,
+        auto_drive_edge_service_client::AutoDriveEdgeServiceClient,
+    },
+    vehicle_health::VehicleHealth,
 };
+
 pub mod auto_script;
 pub mod auto_scripts;
 pub mod grpc_connect;
@@ -18,6 +23,7 @@ pub mod vehicle;
 pub struct EdgeClient {
     pub handle: AutoDriveEdgeServiceClient<Channel>,
     pub vehicles: Vec<Vehicle>,
+    pub vehicle_healths_rx: watch::Receiver<Vec<VehicleHealth>>,
     pub scripts: AutoScripts,
 }
 
@@ -52,10 +58,62 @@ impl EdgeClient {
 
         let scripts = AutoScripts::new(client.clone());
 
+        let (vehicle_healths_tx, vehicle_healths_rx) = watch::channel::<Vec<VehicleHealth>>(vec![]);
+
+        let _watch_vehicle_position_task = tokio::spawn(Self::watch_vehicle_health(
+            client.clone(),
+            vehicle_healths_tx,
+        ));
+
         Ok(EdgeClient {
             handle: client,
             vehicles,
             scripts,
+            vehicle_healths_rx,
         })
+    }
+
+    pub async fn watch_vehicle_health(
+        client: AutoDriveEdgeServiceClient<Channel>,
+        vehicle_healths_tx: watch::Sender<Vec<VehicleHealth>>,
+    ) {
+        let mut stream = grpc_connect::grpc_connect(
+            client.clone(),
+            WatchVehicleHealthRequest {},
+            AutoDriveEdgeServiceClient::watch_vehicle_health,
+        )
+        .await;
+
+        loop {
+            let response = stream.message().await;
+            let response = match response {
+                Ok(Some(response)) => response,
+                Err(err) => {
+                    warn!("error from the edge: {}", err);
+                    continue;
+                }
+                Ok(None) => break,
+            };
+
+            let incoming_vehicle_healths = response.hardware;
+
+            vehicle_healths_tx.send_modify(|vehicle_healths| {
+                for incoming in incoming_vehicle_healths {
+                    match vehicle_healths
+                        .iter_mut()
+                        .find(|v| v.number_plate == incoming.number_plate)
+                    {
+                        Some(existing) => {
+                            *existing = incoming.into();
+                        }
+                        None => {
+                            vehicle_healths.push(incoming.into());
+                        }
+                    }
+                }
+            });
+        }
+
+        info!("no longer watching vehicle healths");
     }
 }

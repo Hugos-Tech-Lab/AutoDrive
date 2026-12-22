@@ -10,7 +10,7 @@ use crate::{
             run::auto_script_run,
         },
         stream_token::stream_token,
-        vehicle::{overview::vehicle_overview, position::vehicle_position},
+        vehicle::{health::vehicle_health, overview::vehicle_overview, position::vehicle_position},
     },
     stream_token::StreamSigner,
     supabase::Supabase,
@@ -35,6 +35,7 @@ pub async fn http_server(
 
         let vehicle_overview = vehicle_overview(edge.clone());
         let vehicle_position = vehicle_position(edge.clone());
+        let vehicle_health = vehicle_health(edge.clone());
 
         let stream_token = stream_token(supabase.clone(), stream_signer);
 
@@ -60,6 +61,7 @@ pub async fn http_server(
             .or(auto_script_run)
             .or(vehicle_overview)
             .or(vehicle_position)
+            .or(vehicle_health)
             .or(auto_script_clone)
             .or(auto_script_inspect)
             .or(stream_token)

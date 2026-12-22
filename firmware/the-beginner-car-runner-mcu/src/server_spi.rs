@@ -159,9 +159,16 @@ impl ServerSpi {
             RequestToHardware::NotifyOfficialPosition { position } => {
                 the_beginner_car.set_official_position(position);
             }
+            RequestToHardware::Health => {
+                return (
+                    ResponseFromHardware::Health {
+                        uptime_seconds: uptime_in_ms() / 1000,
+                    },
+                    None,
+                );
+            }
         }
 
-        // pin.set_color(3, 20, 3);
         (ResponseFromHardware::Ok, None)
     }
 }

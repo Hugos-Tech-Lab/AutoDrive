@@ -35,11 +35,14 @@ impl Clone for TheBeginnerCarConnectionHandle {
 }
 
 impl TheBeginnerCarConnectionHandle {
-    pub fn new(metadata: TheBeginnerCarMetadata) -> Self {
+    pub fn new(
+        vehicle_health_tx: watch::Sender<VehicleHealth>,
+        metadata: TheBeginnerCarMetadata,
+    ) -> Self {
         let (outgoing_tx, internal_receiver) = mpsc::channel::<TheBeginnerCarIncomingMessages>(100);
         let (incoming_tx, incoming_rx) = broadcast::channel::<TheBeginnerCarOutgoingMessages>(100);
-        let (vehicle_health_tx, vehicle_health_rx) =
-            watch::channel(VehicleHealth::new(metadata.number_plate.to_string(), false));
+
+        let vehicle_health_rx = vehicle_health_tx.subscribe();
 
         let connection_handle = tokio::spawn(Self::tcp_connection(
             metadata,

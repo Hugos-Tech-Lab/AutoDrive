@@ -12,3 +12,4 @@ pub mod log_level;
 pub mod log_message;
 pub mod position;
 pub mod the_beginner_car_metadata;
+pub mod vehicle_health;

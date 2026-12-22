@@ -44,7 +44,7 @@ pub enum RequestToHardware {
     RunAutoScript { run_uuid: String, data: Vec<u8> },
     EmergencyStop { heading_decidegrees: u16 },
     StopAutoScript,
-    Uptime,
+    Health,
     GetWheelEncoderCounts,
 }
 
@@ -83,5 +83,8 @@ pub enum ResponseFromHardware {
     WheelEncoderCounts {
         left_wheel: i32,
         right_wheel: i32,
+    },
+    Health {
+        uptime_seconds: u32,
     },
 }

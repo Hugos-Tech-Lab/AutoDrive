@@ -62,6 +62,11 @@ pub enum TheBeginnerCarIncomingMessages {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct McuHealth {
+    pub uptime_seconds: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum TheBeginnerCarOutgoingMessages {
     Log {
         log: LogMessage,
@@ -111,9 +116,10 @@ pub enum TheBeginnerCarOutgoingMessages {
     OfficialPosition {
         position: Option<Position>,
     },
-    // CoreMcuChipHealth {
-    //     //
-    // },
+    VehicleHealth {
+        core_mcu: McuHealth,
+        runner_mcu: Option<McuHealth>,
+    },
 }
 
 /// Serializes a message with a 4-byte big-endian length prefix.

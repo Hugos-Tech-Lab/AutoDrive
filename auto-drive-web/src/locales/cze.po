@@ -215,10 +215,8 @@ msgstr ""
 msgid "VEHICLES"
 msgstr ""
 
-#. 0: n
-#: src/routes/[locale]/+layout.svelte
-msgid "{0} registered"
-msgstr ""
+#~ msgid "{0} registered"
+#~ msgstr ""
 
 #: src/routes/[locale]/+layout.svelte
 msgid "Runs started in the lab"
@@ -1120,4 +1118,16 @@ msgstr ""
 
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "Going home."
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "DISCONNECTED"
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "CORE MCU UPTIME"
+msgstr ""
+
+#: src/lib/components/Game/Vehicles/VehicleReadout.svelte
+msgid "RUNNER MCU UPTIME"
 msgstr ""

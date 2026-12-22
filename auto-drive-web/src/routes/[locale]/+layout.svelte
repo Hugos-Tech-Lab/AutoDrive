@@ -7,6 +7,10 @@
     createVehicleList,
     provideVehicleList,
   } from "$lib/live/vehicles.svelte";
+  import {
+    createVehicleHealthFeed,
+    provideVehicleHealth,
+  } from "$lib/live/vehicleHealth.svelte";
   import { createLabFeed, provideLabFeed } from "$lib/live/labFeed.svelte";
   import { createAutoDeploy, provideAutoDeploy } from "$lib/live/autoDeploy.svelte";
   import StatusLeds, {
@@ -93,12 +97,17 @@
   const series = createSeriesState();
   provideSeries(series);
 
-  // One list of vehicles from the cloud, shared with the pages and the CARS
-  // light, holding only the chosen series' cars. Always watched, since the
-  // light is on every page.
+  // One list of vehicles from the cloud, shared with the pages and the number
+  // plate lights, holding only the chosen series' cars. Always watched, since
+  // the lights are on every page.
   const vehicles = createVehicleList(series);
   provideVehicleList(vehicles);
   onMount(() => vehicles.watch());
+
+  // Each vehicle's connection and health, for its light and the pages.
+  const health = createVehicleHealthFeed();
+  provideVehicleHealth(health);
+  onMount(() => health.start());
 
   // The button being pressed (by href) stays pressed in, keeping its normal
   // colour, from pointer-down until the new page has loaded; the current
@@ -122,6 +131,20 @@
     if (!isLabWorker) autoDeploy.stop();
   });
 
+  // One light per vehicle, labelled with its number plate.
+  function plateLed(plate: string): StatusLed {
+    switch (health.of(plate).state) {
+      case "connected":
+        return { label: plate, state: "ok", detail: "connected" };
+      case "disconnected":
+        return { label: plate, state: "down", detail: "disconnected" };
+      case "pending":
+        return { label: plate, state: "pending", detail: "waiting for data" };
+      default:
+        return { label: plate, state: "unknown", detail: "unknown, health feed lost" };
+    }
+  }
+
   // Status lights on the top panel.
   const statusLeds = $derived.by((): StatusLed[] => {
     const cloud: StatusLed =
@@ -139,14 +162,6 @@
           ? { label: "EDGE", state: "ok", detail: "reporting" }
           : { label: "EDGE", state: "pending", detail: "waiting for data" };
 
-    const n = vehicles.status === "ready" ? vehicles.plates.length : null;
-    const cars: StatusLed =
-      n === null
-        ? { label: "CARS", state: "unknown", detail: "unknown" }
-        : n > 0
-          ? { label: "CARS", state: "ok", detail: `${n} registered` }
-          : { label: "CARS", state: "down", detail: "none registered" };
-
     // No camera status is published yet; these stay unlit until it is.
     const cam = (label: string): StatusLed => ({
       label,
@@ -154,7 +169,7 @@
       detail: "no status available yet",
     });
 
-    const leds = [cloud, edge, cars, cam("CAM 1"), cam("CAM 2")];
+    const leds = [cloud, edge, ...vehicles.plates.map(plateLed), cam("CAM 1"), cam("CAM 2")];
     // Only lit while it matters: cars are being driven from this tab.
     if (autoDeploy.plate) {
       leds.push({ label: "AUTO", state: "ok", detail: `deploying to ${autoDeploy.plate}` });

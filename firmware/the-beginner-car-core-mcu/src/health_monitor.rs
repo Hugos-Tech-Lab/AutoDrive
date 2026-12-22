@@ -2,7 +2,10 @@ use std::{thread, time::Duration};
 
 use esp_idf_hal::sys;
 use log::warn;
-use the_beginner_car_tcp_protocol::TheBeginnerCarIncomingMessages;
+use the_beginner_car_spi_protocol::RequestToHardware;
+use the_beginner_car_tcp_protocol::{
+    McuHealth, TheBeginnerCarIncomingMessages, TheBeginnerCarOutgoingMessages,
+};
 
 use crate::{
     edge_connection::tcp_server::TcpServer, health::Health,
@@ -22,53 +25,31 @@ impl HealthMonitor {
             let edge_connection = edge_connection.clone();
             move || {
                 loop {
-                    let health = Health::analyze();
-                    println!("{health}");
+                    let runner_mcu: Option<McuHealth>;
 
-                    // let uptime_seconds = unsafe { sys::esp_timer_get_time() / 1_000_000 };
-                    // let Ok(receive) =
-                    //     runtime_mcu_connection.send(RequestToHardware::GetAutoScriptState)
-                    // else {
-                    //     warn!("could not get runtime mcu connection");
-                    //     thread::sleep(Duration::from_millis(500));
-                    //     continue;
-                    // };
-                    // match receive {
-                    //     ResponseFromHardware::AutoScriptRunnerState { run_uuid, state } => {
-                    //         let mut current_auto_script_lock =
-                    //             current_auto_script.lock().unwrap();
-                    //         let Some(current_auto_script) = current_auto_script_lock.as_mut()
-                    //         else {
-                    //             continue;
-                    //         };
-                    //         dbg!(&current_auto_script.runner_state);
+                    let response = runtime_mcu_connection.send(RequestToHardware::Health);
+                    if let Ok(response) = response {
+                        match response {
+                            the_beginner_car_spi_protocol::ResponseFromHardware::Health {
+                                uptime_seconds,
+                            } => runner_mcu = Some(McuHealth { uptime_seconds }),
+                            _ => {
+                                warn!("unexpected response");
+                                runner_mcu = None;
+                            }
+                        };
+                    } else {
+                        warn!("health not ok");
+                        runner_mcu = None;
+                    }
 
-                    //         if current_auto_script.auto_script.run_uuid != run_uuid {
-                    //             continue;
-                    //         }
+                    // edge_connection.send(TheBeginnerCarOutgoingMessages {});
 
-                    //         current_auto_script.runner_state = state;
-                    //         if matches!(
-                    //             current_auto_script.runner_state,
-                    //             AutoScriptRunnerState::Exited
-                    //         ) {
-                    //             let run_uuid = current_auto_script.auto_script.run_uuid.clone();
-                    //             *current_auto_script_lock = None;
-                    //             edge_connection.send(
-                    //                 TheBeginnerCarOutgoingMessages::AutoScriptStopped {
-                    //                     run_uuid,
-                    //                     script_stop_time_utc_ms: 0,
-                    //                     time_trials_dnf: false,
-                    //                 },
-                    //             );
-                    //         }
-                    //     }
-                    //     _ => {
-                    //         warn!("unexpected response");
-                    //     }
-                    // }
-
-                    //
+                    let uptime_seconds = unsafe { sys::esp_timer_get_time() / 1_000_000 } as u32;
+                    edge_connection.send(TheBeginnerCarOutgoingMessages::VehicleHealth {
+                        core_mcu: McuHealth { uptime_seconds },
+                        runner_mcu,
+                    });
 
                     thread::sleep(Duration::from_millis(10_000));
                 }

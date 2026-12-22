@@ -3,6 +3,7 @@ use std::sync::Arc;
 use auto_drive_edge_protocol::{
     auto_script_lifecycle::{ActiveStage, AutoScriptLifecycle, StopReason},
     the_beginner_car_metadata::TheBeginnerCarMetadata,
+    vehicle_health::{VehicleHealth, VehicleHealthInfo},
 };
 use log::{info, warn};
 use the_beginner_car_tcp_protocol::{
@@ -27,13 +28,16 @@ pub struct TheBeginnerCar {
     handle_messages_from_vehicle_task_handle: Arc<JoinHandle<()>>,
     logs: Logs,
     vehicle_lifecycle: watch::Sender<AutoScriptLifecycle>,
-    handle_vehicle_connection_handle: Arc<JoinHandle<()>>,
     official_position: watch::Sender<Option<Position>>,
 }
 
 impl TheBeginnerCar {
     pub fn new(metadata: TheBeginnerCarMetadata) -> Self {
-        let connection = TheBeginnerCarConnectionHandle::new(metadata.clone());
+        let (vehicle_health_tx, vehicle_health_rx) =
+            watch::channel(VehicleHealth::new(metadata.number_plate.to_string(), false));
+
+        let connection =
+            TheBeginnerCarConnectionHandle::new(vehicle_health_tx.clone(), metadata.clone());
 
         let vehicle_lifecycle =
             watch::Sender::<AutoScriptLifecycle>::new(AutoScriptLifecycle::NeverStarted);
@@ -48,10 +52,8 @@ impl TheBeginnerCar {
                 metadata.number_plate.to_string(),
                 logs.clone(),
                 official_position.clone(),
+                vehicle_health_tx,
             ));
-
-        let handle_vehicle_connection_handle =
-            tokio::spawn(handle_vehicle_connection(connection.clone()));
 
         Self {
             metadata,
@@ -61,7 +63,6 @@ impl TheBeginnerCar {
             ),
             logs,
             vehicle_lifecycle,
-            handle_vehicle_connection_handle: Arc::new(handle_vehicle_connection_handle),
             official_position,
         }
     }
@@ -70,8 +71,8 @@ impl TheBeginnerCar {
         self.connection.clone().incoming_rx
     }
 
-    pub fn connection(&self) -> watch::Receiver<bool> {
-        self.connection.connected_rx.clone()
+    pub fn vehicle_health(&self) -> watch::Receiver<VehicleHealth> {
+        self.connection.vehicle_health_rx.clone()
     }
 
     pub fn aruco_marker_id(&self) -> u32 {
@@ -99,33 +100,24 @@ impl TheBeginnerCar {
     }
 }
 
-pub async fn handle_vehicle_connection(mut connection: TheBeginnerCarConnectionHandle) {
-    while connection.connected_rx.changed().await.is_ok() {
-        let _is_connected = *connection.connected_rx.borrow();
-        // if !is_connected {
-        //     scripts.notify_vehicle_disconnected();
-        // }
-    }
-
-    info!("Stopped handling vehicle connection");
-}
-
 pub async fn handle_messages_from_vehicle_task(
     mut connection: TheBeginnerCarConnectionHandle,
     vehicle_lifecycle: watch::Sender<AutoScriptLifecycle>,
     number_plate: String,
     logs: Logs,
     official_position: watch::Sender<Option<Position>>,
+    vehicle_health: watch::Sender<VehicleHealth>,
 ) {
     loop {
         match connection.incoming_rx.recv().await {
             Ok(message) => {
                 handle_message_from_vehicle(
                     message,
-                    vehicle_lifecycle.clone(),
-                    number_plate.clone(),
-                    logs.clone(),
-                    official_position.clone(),
+                    &vehicle_lifecycle,
+                    &number_plate.clone(),
+                    &logs,
+                    &official_position,
+                    &vehicle_health,
                 )
                 .await;
             }
@@ -142,10 +134,11 @@ pub async fn handle_messages_from_vehicle_task(
 
 pub async fn handle_message_from_vehicle(
     message: TheBeginnerCarOutgoingMessages,
-    vehicle_lifecycle: watch::Sender<AutoScriptLifecycle>,
-    _number_plate: String,
-    vehicle_logs: Logs,
-    official_position: watch::Sender<Option<Position>>,
+    vehicle_lifecycle: &watch::Sender<AutoScriptLifecycle>,
+    _number_plate: &str,
+    vehicle_logs: &Logs,
+    official_position: &watch::Sender<Option<Position>>,
+    vehicle_health: &watch::Sender<VehicleHealth>,
 ) {
     match message {
         TheBeginnerCarOutgoingMessages::Log { log } => {
@@ -246,6 +239,26 @@ pub async fn handle_message_from_vehicle(
             //         return;
             //     };
             // });
+        }
+        TheBeginnerCarOutgoingMessages::VehicleHealth {
+            core_mcu,
+            runner_mcu,
+        } => {
+            vehicle_health.send_modify(|vehicle_health| match &mut vehicle_health.health_status {
+                auto_drive_edge_protocol::vehicle_health::HealthStatus::Disconnected => {
+                    warn!("vehicle apparently disconnected but received health info");
+                }
+                auto_drive_edge_protocol::vehicle_health::HealthStatus::HealthInfo {
+                    health_info,
+                } => {
+                    *health_info = Some(VehicleHealthInfo {
+                        core_mcu_uptime_seconds: core_mcu.uptime_seconds,
+                        runner_mcu_uptime_seconds: runner_mcu
+                            .map(|runner_mcu| runner_mcu.uptime_seconds)
+                            .unwrap_or_default(),
+                    })
+                }
+            });
         }
     }
 }

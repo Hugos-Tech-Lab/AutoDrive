@@ -3,7 +3,8 @@ use std::pin::Pin;
 use futures_util::{Stream, StreamExt};
 use log::warn;
 use the_beginner_car_tcp_protocol::{Position, TheBeginnerCarIncomingMessages};
-use tokio_stream::wrappers::ReceiverStream;
+use tokio::sync::watch;
+use tokio_stream::wrappers::{ReceiverStream, WatchStream};
 use tonic::{Request, Response, Status};
 
 use auto_drive_edge_protocol::{
@@ -15,11 +16,12 @@ use auto_drive_edge_protocol::{
         NotifyVehiclePositionFromCameraRequest, NotifyVehiclePositionFromCameraResponse,
         StartAutoScriptRequest, StartAutoScriptResponse, WatchAutoScriptLogsRequest,
         WatchAutoScriptLogsResponse, WatchAutoScriptsRequest, WatchAutoScriptsResponse,
-        WatchHardwareStatusRequest, WatchHardwareStatusResponse, WatchVehicleLogsRequest,
+        WatchVehicleHealthRequest, WatchVehicleHealthResponse, WatchVehicleLogsRequest,
         WatchVehicleLogsResponse, WatchVehiclePositionRequest, WatchVehiclePositionResponse,
         auto_drive_edge_service_server::AutoDriveEdgeService,
     },
     auto_script_permission_level::AutoScriptPermissionLevel,
+    vehicle_health::VehicleHealth,
 };
 
 use crate::{auto_script_director::AutoScriptDirector, vehicle::the_beginner_car::TheBeginnerCar};
@@ -106,7 +108,10 @@ impl AutoDriveEdgeService for GrpcService {
         request: Request<CloneAutoScriptRequest>,
     ) -> Result<Response<CloneAutoScriptResponse>, Status> {
         let existing_run_uuid = &request.get_ref().existing_run_uuid;
-        match self.auto_script_director.clone_auto_script(existing_run_uuid) {
+        match self
+            .auto_script_director
+            .clone_auto_script(existing_run_uuid)
+        {
             Some(run_uuid) => Ok(Response::new(CloneAutoScriptResponse { run_uuid })),
             None => Err(Status::not_found(format!(
                 "no auto script with run uuid {existing_run_uuid}"
@@ -203,13 +208,38 @@ impl AutoDriveEdgeService for GrpcService {
         return Err(Status::not_found("NOT IMPLEMENTED".to_string()));
     }
 
-    type WatchHardwareStatusStream = ReceiverStream<Result<WatchHardwareStatusResponse, Status>>;
+    type WatchVehicleHealthStream =
+        Pin<Box<dyn Stream<Item = Result<WatchVehicleHealthResponse, Status>> + Send + 'static>>;
 
-    async fn watch_hardware_status(
+    async fn watch_vehicle_health(
         &self,
-        _request: Request<WatchHardwareStatusRequest>,
-    ) -> Result<Response<Self::WatchHardwareStatusStream>, Status> {
-        return Err(Status::not_found("NOT IMPLEMENTED".to_string()));
+        _request: Request<WatchVehicleHealthRequest>,
+    ) -> Result<Response<Self::WatchVehicleHealthStream>, Status> {
+        let receivers: Vec<_> = self
+            .the_beginner_cars
+            .iter()
+            .map(|vehicle| vehicle.vehicle_health())
+            .collect();
+
+        fn snapshot(
+            receivers: &[watch::Receiver<VehicleHealth>],
+        ) -> Result<WatchVehicleHealthResponse, Status> {
+            let hardware = receivers
+                .iter()
+                .map(|rx| rx.borrow().clone().into())
+                .collect();
+
+            Ok(WatchVehicleHealthResponse { hardware })
+        }
+
+        let initial = snapshot(&receivers);
+        let changes = futures_util::stream::select_all(
+            receivers.iter().cloned().map(WatchStream::from_changes),
+        );
+        let stream = futures_util::stream::once(async move { initial })
+            .chain(changes.map(move |_| snapshot(&receivers)));
+
+        Ok(Response::new(Box::pin(stream)))
     }
 
     type WatchVehiclePositionStream =
@@ -227,7 +257,7 @@ impl AutoDriveEdgeService for GrpcService {
             .find(|vehicle| vehicle.number_plate() == number_plate);
 
         let Some(vehicle) = vehicle else {
-            return Err(Status::not_found("NOT IMPLEMENTED".to_string()));
+            return Err(Status::not_found("NOT FOUND".to_string()));
         };
 
         let rx = vehicle.position();

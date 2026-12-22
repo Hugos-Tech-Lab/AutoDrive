@@ -60,7 +60,7 @@ impl AutoScriptDirector {
 
         for car in vehicles.clone() {
             let mut rx = car.subscribe();
-            let mut connection = car.connection();
+            let mut vehicle_health = car.vehicle_health();
             let vehicle_number_plate = car.number_plate();
 
             vehicle_tasks.spawn({
@@ -86,8 +86,8 @@ impl AutoScriptDirector {
             vehicle_tasks.spawn({
                 let scripts = scripts.clone();
                 async move {
-                    while connection.changed().await.is_ok() {
-                        let is_connected = *connection.borrow();
+                    while vehicle_health.changed().await.is_ok() {
+                        let is_connected = vehicle_health.borrow().is_connected();
                         if !is_connected {
                             scripts.send_modify(|auto_scripts| {
                                 for auto_script in auto_scripts.iter_mut().filter(|auto_script| {

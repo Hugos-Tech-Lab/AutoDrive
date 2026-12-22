@@ -14,7 +14,7 @@ use crate::{
     server_spi::ServerSpi,
     the_beginner_car_hardware::{
         TheBeginnerCarHardware,
-        ir_sensor_array::IrSensorArray,
+        ir_sensor_array::{IrSensorArray, IrSensorArrayData},
         wheel::{Wheel, motor::Motor, tachometer::Tachometer},
     },
 };
@@ -96,13 +96,13 @@ pub fn main() -> anyhow::Result<()> {
         FreeRtos::delay_ms(1000);
     }
 
-    let ir_sensor_array = Arc::new(IrSensorArray {}); // TODO construct with new 
+    // let ir_sensor_array = Arc::new(IrSensorArray {}); // TODO construct with new
 
     let the_beginner_car = Arc::new(TheBeginnerCarHardware::new(
         wheel_left,
         wheel_right,
         // led_right,
-        ir_sensor_array.clone(),
+        Arc::new(IrSensorArrayData::default()),
         // kalman_filter.clone(),
         hardware_config,
     ));

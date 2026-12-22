@@ -208,6 +208,57 @@ impl WasmExports for TheBeginnerCarExports {
     unsafe extern "C" fn get_map(exec_env: *mut core::ffi::c_void, out: *mut (u16, u16, u16)) {
         todo!()
     }
+
+    unsafe extern "C" fn get_ir_sensor_readings(
+        exec_env: *mut core::ffi::c_void,
+        out: *mut (u32, u32, u32, u32, u32),
+    ) {
+        let wasm_data = wasm_hardware_lock!(exec_env);
+        let exec_env = exec_env.cast::<WASMExecEnv>();
+
+        #[repr(C)]
+        struct IrReadingsOut {
+            front_far_left: u32,
+            front_left: u32,
+            front_center: u32,
+            front_right: u32,
+            front_far_right: u32,
+        }
+
+        let app_offset = out as u32;
+        let len = core::mem::size_of::<IrReadingsOut>() as u64;
+
+        let front_far_left = wasm_data.hardware.get_ir_front_far_left_value() as u32;
+        let front_left = wasm_data.hardware.get_ir_front_left_value() as u32;
+        let front_center = wasm_data.hardware.get_ir_front_center_value() as u32;
+        let front_right = wasm_data.hardware.get_ir_front_right_value() as u32;
+        let front_far_right = wasm_data.hardware.get_ir_front_far_right_value() as u32;
+
+        unsafe {
+            let module_inst = wasm_runtime_get_module_inst(exec_env);
+            if module_inst.is_null() {
+                return;
+            }
+
+            if !wasm_runtime_validate_app_addr(module_inst, app_offset as u64, len) {
+                log::error!("get_ir_sensor_readings: invalid app address {app_offset:#x}");
+                return;
+            }
+
+            let native_ptr = wasm_runtime_addr_app_to_native(module_inst, app_offset as u64)
+                as *mut IrReadingsOut;
+
+            if !native_ptr.is_null() {
+                native_ptr.write_unaligned(IrReadingsOut {
+                    front_far_left,
+                    front_left,
+                    front_center,
+                    front_right,
+                    front_far_right,
+                });
+            }
+        }
+    }
 }
 
 unsafe fn terminate(exec_env: *mut WASMExecEnv) {

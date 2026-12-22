@@ -13,6 +13,7 @@ export const HOST_FUNCTIONS = [
   { signature: "int getRightWheelEncoderTotalPulses()", importName: "get_right_wheel_encoder_total_pulses" },
   { signature: "void setRightMotorPwm(int duty_cycle)", importName: "set_right_motor_pwm" },
   { signature: "void getOfficialPosition(int out_ptr)", importName: "get_official_position" },
+  { signature: "void getIrSensorReadings(int out_ptr)", importName: "get_ir_sensor_readings" },
   { signature: "int getI32(int key, int user)", importName: "get_i32" },
   { signature: "void setI32(int key, int value)", importName: "set_i32" },
   { signature: "void getMap(int out_ptr)", importName: "get_map" },

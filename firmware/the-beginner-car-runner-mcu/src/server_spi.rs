@@ -96,8 +96,8 @@ impl ServerSpi {
             RequestToHardware::NotifyBatteryReadings { voltage } => {
                 the_beginner_car.notify_battery_reading(voltage);
             }
-            RequestToHardware::NotifyIrSensorReadings { readings: _ } => {
-                //
+            RequestToHardware::NotifyIrSensorReadings { readings } => {
+                the_beginner_car.notify_ir_sensor_readings(readings);
             }
             RequestToHardware::RunAutoScript { run_uuid, data } => {
                 *current_run_uuid = run_uuid.to_string();

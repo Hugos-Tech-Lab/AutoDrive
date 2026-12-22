@@ -125,6 +125,17 @@ typedef struct {
 __attribute__((import_module("host"), import_name("get_official_position")))
 extern void get_official_position(get_official_position_ret_t *out);
 
+typedef struct {
+    uint32_t field_0;
+    uint32_t field_1;
+    uint32_t field_2;
+    uint32_t field_3;
+    uint32_t field_4;
+} get_ir_sensor_readings_ret_t;
+
+__attribute__((import_module("host"), import_name("get_ir_sensor_readings")))
+extern void get_ir_sensor_readings(get_ir_sensor_readings_ret_t *out);
+
 __attribute__((import_module("host"), import_name("get_i32")))
 extern int32_t get_i32(uint32_t key, uint32_t user);
 

@@ -9,7 +9,9 @@ use crate::{
     auto_script::cancellation_token::CancellationToken,
     hardware_config::HardwareConfig,
     the_beginner_car_hardware::{
-        ir_sensor_array::IrSensorArray, official_position::OfficialPosition, wheel::Wheel,
+        ir_sensor_array::{IrSensorArray, IrSensorArrayData},
+        official_position::OfficialPosition,
+        wheel::Wheel,
     },
     user_storage::UserStorage,
 };
@@ -33,7 +35,8 @@ pub struct EmergencyStop {
 }
 
 pub struct TheBeginnerCarHardware {
-    ir_sensor_array: Arc<IrSensorArray>,
+    // ir_sensor_array: Arc<IrSensorArray>,
+    ir_sensor_array_data: Arc<IrSensorArrayData>,
     wheel_left: Wheel,
     wheel_right: Wheel,
     // kalman_filter: KalmanFilter,
@@ -52,7 +55,7 @@ impl TheBeginnerCarHardware {
         wheel_right: Wheel,
         // led_left: Led,
         // led_right: Led,
-        ir_sensor_array: Arc<IrSensorArray>,
+        ir_sensor_array_data: Arc<IrSensorArrayData>,
         // kalman_filter: KalmanFilter,
         hardware_config: HardwareConfig,
     ) -> Self {
@@ -62,7 +65,7 @@ impl TheBeginnerCarHardware {
             // led_left,
             // led_right,
             battery_voltage: AtomicU32::new(0),
-            ir_sensor_array,
+            ir_sensor_array_data,
             // kalman_filter,
             emergency_stop: EmergencyStop {},
             hardware_config,
@@ -146,6 +149,33 @@ impl TheBeginnerCarHardware {
         // });
     }
 
+    pub fn notify_ir_sensor_readings(
+        &self,
+        ir_sensor_array_data: the_beginner_car_spi_protocol::IrSensorArray,
+    ) {
+        self.ir_sensor_array_data.front_far_left.store(
+            ir_sensor_array_data.front_far_left as u16,
+            Ordering::Relaxed,
+        );
+
+        self.ir_sensor_array_data
+            .front_left
+            .store(ir_sensor_array_data.front_left as u16, Ordering::Relaxed);
+
+        self.ir_sensor_array_data
+            .front_center
+            .store(ir_sensor_array_data.front_center as u16, Ordering::Relaxed);
+
+        self.ir_sensor_array_data
+            .front_right
+            .store(ir_sensor_array_data.front_right as u16, Ordering::Relaxed);
+
+        self.ir_sensor_array_data.front_far_right.store(
+            ir_sensor_array_data.front_far_right as u16,
+            Ordering::Relaxed,
+        );
+    }
+
     pub fn notify_battery_reading(&self, battery_voltage: f32) {
         let battery_voltage: u32 = (battery_voltage * 100.0).round() as u32;
 
@@ -154,40 +184,31 @@ impl TheBeginnerCarHardware {
     }
 
     pub fn get_ir_front_far_left_value(&self) -> u16 {
-        // self.ir_front_far_left_latest_reading
-        //     .load(Ordering::Relaxed)
-        0
+        self.ir_sensor_array_data
+            .front_far_left
+            .load(Ordering::Relaxed)
     }
 
     pub fn get_ir_front_left_value(&self) -> u16 {
-        // self.ir_front_left_latest_reading.load(Ordering::Relaxed)
-        0
+        self.ir_sensor_array_data.front_left.load(Ordering::Relaxed)
     }
 
     pub fn get_ir_front_center_value(&self) -> u16 {
-        // self.ir_front_center_latest_reading.load(Ordering::Relaxed)
-        0
+        self.ir_sensor_array_data
+            .front_center
+            .load(Ordering::Relaxed)
     }
 
     pub fn get_ir_front_right_value(&self) -> u16 {
-        // self.ir_front_right_latest_reading.load(Ordering::Relaxed)
-        0
+        self.ir_sensor_array_data
+            .front_right
+            .load(Ordering::Relaxed)
     }
 
     pub fn get_ir_front_far_right_value(&self) -> u16 {
-        // self.ir_front_far_right_latest_reading
-        //     .load(Ordering::Relaxed)
-        0
-    }
-
-    pub fn get_ir_back_center_value(&self) -> u16 {
-        // self.ir_back_center_latest_reading.load(Ordering::Relaxed)
-        0
-    }
-
-    pub fn get_ir_back_left_value(&self) -> u16 {
-        // self.ir_back_left_latest_reading.load(Ordering::Relaxed)
-        0
+        self.ir_sensor_array_data
+            .front_far_right
+            .load(Ordering::Relaxed)
     }
 
     // pub fn get_official_position(&self) -> Option<Position> {

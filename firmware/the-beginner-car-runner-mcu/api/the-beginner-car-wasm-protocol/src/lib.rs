@@ -121,6 +121,8 @@ define_wasm_api! {
     /// Returns (x_mm, y_mm, direction_degrees)
     fn get_official_position() -> (u16, u16, u16);
 
+    fn get_ir_sensor_readings() -> (u32, u32, u32, u32, u32);
+
     // ==================
     // ===== CONFIG =====
     // ==================

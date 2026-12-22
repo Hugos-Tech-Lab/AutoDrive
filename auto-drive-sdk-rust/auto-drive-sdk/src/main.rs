@@ -4,10 +4,8 @@
 extern crate alloc;
 
 use alloc::format;
-use auto_drive_sdk::functions::utils::{delay, print};
-use the_beginner_car_wasm_protocol::guest::{
-    get_ir_sensor_readings, set_left_motor_pwm, set_right_motor_pwm,
-};
+use auto_drive_sdk::functions::utils::print;
+use the_beginner_car_wasm_protocol::guest::get_ir_sensor_readings;
 
 #[auto_drive_sdk::main]
 fn main() {

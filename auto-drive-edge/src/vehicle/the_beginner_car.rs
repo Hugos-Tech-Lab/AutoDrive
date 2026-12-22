@@ -3,6 +3,7 @@ use std::sync::Arc;
 use auto_drive_edge_protocol::{
     auto_script_lifecycle::{ActiveStage, AutoScriptLifecycle, StopReason},
     the_beginner_car_metadata::TheBeginnerCarMetadata,
+    vehicle_health::VehicleHealth,
 };
 use log::{info, warn};
 use the_beginner_car_tcp_protocol::{
@@ -27,7 +28,6 @@ pub struct TheBeginnerCar {
     handle_messages_from_vehicle_task_handle: Arc<JoinHandle<()>>,
     logs: Logs,
     vehicle_lifecycle: watch::Sender<AutoScriptLifecycle>,
-    handle_vehicle_connection_handle: Arc<JoinHandle<()>>,
     official_position: watch::Sender<Option<Position>>,
 }
 
@@ -50,9 +50,6 @@ impl TheBeginnerCar {
                 official_position.clone(),
             ));
 
-        let handle_vehicle_connection_handle =
-            tokio::spawn(handle_vehicle_connection(connection.clone()));
-
         Self {
             metadata,
             connection,
@@ -61,7 +58,6 @@ impl TheBeginnerCar {
             ),
             logs,
             vehicle_lifecycle,
-            handle_vehicle_connection_handle: Arc::new(handle_vehicle_connection_handle),
             official_position,
         }
     }
@@ -70,8 +66,8 @@ impl TheBeginnerCar {
         self.connection.clone().incoming_rx
     }
 
-    pub fn connection(&self) -> watch::Receiver<bool> {
-        self.connection.connected_rx.clone()
+    pub fn vehicle_health(&self) -> watch::Receiver<VehicleHealth> {
+        self.connection.vehicle_health_rx.clone()
     }
 
     pub fn aruco_marker_id(&self) -> u32 {
@@ -97,17 +93,6 @@ impl TheBeginnerCar {
     pub async fn send(&self, message: TheBeginnerCarIncomingMessages) -> bool {
         self.connection.send(message).await
     }
-}
-
-pub async fn handle_vehicle_connection(mut connection: TheBeginnerCarConnectionHandle) {
-    while connection.connected_rx.changed().await.is_ok() {
-        let _is_connected = *connection.connected_rx.borrow();
-        // if !is_connected {
-        //     scripts.notify_vehicle_disconnected();
-        // }
-    }
-
-    info!("Stopped handling vehicle connection");
 }
 
 pub async fn handle_messages_from_vehicle_task(
@@ -247,5 +232,9 @@ pub async fn handle_message_from_vehicle(
             //     };
             // });
         }
+        TheBeginnerCarOutgoingMessages::VehicleHealth {
+            core_mcu,
+            runner_mcu,
+        } => todo!(),
     }
 }

@@ -15,7 +15,7 @@ use auto_drive_edge_protocol::{
         NotifyVehiclePositionFromCameraRequest, NotifyVehiclePositionFromCameraResponse,
         StartAutoScriptRequest, StartAutoScriptResponse, WatchAutoScriptLogsRequest,
         WatchAutoScriptLogsResponse, WatchAutoScriptsRequest, WatchAutoScriptsResponse,
-        WatchHardwareStatusRequest, WatchHardwareStatusResponse, WatchVehicleLogsRequest,
+        WatchVehicleHealthRequest, WatchVehicleHealthResponse, WatchVehicleLogsRequest,
         WatchVehicleLogsResponse, WatchVehiclePositionRequest, WatchVehiclePositionResponse,
         auto_drive_edge_service_server::AutoDriveEdgeService,
     },
@@ -106,7 +106,10 @@ impl AutoDriveEdgeService for GrpcService {
         request: Request<CloneAutoScriptRequest>,
     ) -> Result<Response<CloneAutoScriptResponse>, Status> {
         let existing_run_uuid = &request.get_ref().existing_run_uuid;
-        match self.auto_script_director.clone_auto_script(existing_run_uuid) {
+        match self
+            .auto_script_director
+            .clone_auto_script(existing_run_uuid)
+        {
             Some(run_uuid) => Ok(Response::new(CloneAutoScriptResponse { run_uuid })),
             None => Err(Status::not_found(format!(
                 "no auto script with run uuid {existing_run_uuid}"
@@ -203,12 +206,12 @@ impl AutoDriveEdgeService for GrpcService {
         return Err(Status::not_found("NOT IMPLEMENTED".to_string()));
     }
 
-    type WatchHardwareStatusStream = ReceiverStream<Result<WatchHardwareStatusResponse, Status>>;
+    type WatchVehicleHealthStream = ReceiverStream<Result<WatchVehicleHealthResponse, Status>>;
 
-    async fn watch_hardware_status(
+    async fn watch_vehicle_health(
         &self,
-        _request: Request<WatchHardwareStatusRequest>,
-    ) -> Result<Response<Self::WatchHardwareStatusStream>, Status> {
+        _request: Request<WatchVehicleHealthRequest>,
+    ) -> Result<Response<Self::WatchVehicleHealthStream>, Status> {
         return Err(Status::not_found("NOT IMPLEMENTED".to_string()));
     }
 
@@ -227,7 +230,7 @@ impl AutoDriveEdgeService for GrpcService {
             .find(|vehicle| vehicle.number_plate() == number_plate);
 
         let Some(vehicle) = vehicle else {
-            return Err(Status::not_found("NOT IMPLEMENTED".to_string()));
+            return Err(Status::not_found("NOT FOUND".to_string()));
         };
 
         let rx = vehicle.position();

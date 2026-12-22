@@ -20,7 +20,7 @@ service AutoDriveEdgeService {
 
   // Vehicle Specific
   rpc WatchVehicleLogs(WatchVehicleLogsRequest) returns (stream WatchVehicleLogsResponse);
-  rpc WatchHardwareStatus(WatchHardwareStatusRequest) returns (stream WatchHardwareStatusResponse);
+  rpc WatchVehicleHealth(WatchVehicleHealthRequest) returns (stream WatchVehicleHealthResponse);
   rpc WatchVehiclePosition(WatchVehiclePositionRequest) returns (stream WatchVehiclePositionResponse);
 
   // ==============================
@@ -98,16 +98,25 @@ message NotifyVehiclePositionFromCameraRequest {
 
 message NotifyVehiclePositionFromCameraResponse {}
 
-message WatchHardwareStatusRequest {}
+message WatchVehicleHealthRequest {}
 
-message WatchHardwareStatusResponse {
-  repeated Hardware hardware = 1;
+message WatchVehicleHealthResponse {
+  repeated VehicleHealth hardware = 1;
 }
 
-message Hardware {
+message VehicleHealthDisconnected {}
+
+message VehicleHealthInfo {
+  uint32 core_mcu_uptime_seconds = 1;
+  uint32 runner_mcu_uptime_seconds = 2;
+}
+
+message VehicleHealth {
   string number_plate = 1;
-  string category = 2;
-  bool is_connected = 3;
+  oneof health {
+    VehicleHealthDisconnected disconnected = 2;
+    VehicleHealthInfo health_info = 3;
+  }
 }
 
 message AutoScriptMetadata {

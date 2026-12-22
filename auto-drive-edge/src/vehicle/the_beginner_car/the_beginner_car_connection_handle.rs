@@ -1,6 +1,8 @@
 use std::{sync::Arc, time::Duration};
 
-use auto_drive_edge_protocol::the_beginner_car_metadata::TheBeginnerCarMetadata;
+use auto_drive_edge_protocol::{
+    the_beginner_car_metadata::TheBeginnerCarMetadata, vehicle_health::VehicleHealth,
+};
 use log::{info, warn};
 use the_beginner_car_tcp_protocol::{
     MessageCodec, TheBeginnerCarIncomingMessages, TheBeginnerCarOutgoingMessages,
@@ -15,7 +17,7 @@ use tokio::{
 
 #[derive(Debug)]
 pub struct TheBeginnerCarConnectionHandle {
-    pub connected_rx: watch::Receiver<bool>,
+    pub vehicle_health_rx: watch::Receiver<VehicleHealth>,
     outgoing_tx: mpsc::Sender<TheBeginnerCarIncomingMessages>,
     pub incoming_rx: broadcast::Receiver<TheBeginnerCarOutgoingMessages>,
     pub connection_handle: Arc<JoinHandle<()>>,
@@ -24,7 +26,7 @@ pub struct TheBeginnerCarConnectionHandle {
 impl Clone for TheBeginnerCarConnectionHandle {
     fn clone(&self) -> Self {
         Self {
-            connected_rx: self.connected_rx.clone(),
+            vehicle_health_rx: self.vehicle_health_rx.clone(),
             outgoing_tx: self.outgoing_tx.clone(),
             incoming_rx: self.incoming_rx.resubscribe(),
             connection_handle: self.connection_handle.clone(),
@@ -36,17 +38,18 @@ impl TheBeginnerCarConnectionHandle {
     pub fn new(metadata: TheBeginnerCarMetadata) -> Self {
         let (outgoing_tx, internal_receiver) = mpsc::channel::<TheBeginnerCarIncomingMessages>(100);
         let (incoming_tx, incoming_rx) = broadcast::channel::<TheBeginnerCarOutgoingMessages>(100);
-        let (connected_tx, connected_rx) = watch::channel(false);
+        let (vehicle_health_tx, vehicle_health_rx) =
+            watch::channel(VehicleHealth::new(metadata.number_plate.to_string(), false));
 
         let connection_handle = tokio::spawn(Self::tcp_connection(
             metadata,
             internal_receiver,
             incoming_tx,
-            connected_tx,
+            vehicle_health_tx,
         ));
 
         Self {
-            connected_rx,
+            vehicle_health_rx,
             outgoing_tx,
             incoming_rx,
             connection_handle: Arc::new(connection_handle),
@@ -54,7 +57,7 @@ impl TheBeginnerCarConnectionHandle {
     }
 
     pub fn is_connected(&self) -> bool {
-        *self.connected_rx.borrow()
+        self.vehicle_health_rx.borrow().health_status.is_connected()
     }
 
     pub async fn send(&self, message: TheBeginnerCarIncomingMessages) -> bool {
@@ -69,14 +72,14 @@ impl TheBeginnerCarConnectionHandle {
         metadata: TheBeginnerCarMetadata,
         mut internal_receiver: mpsc::Receiver<TheBeginnerCarIncomingMessages>,
         broadcast_sender: broadcast::Sender<TheBeginnerCarOutgoingMessages>,
-        connected_tx: watch::Sender<bool>,
+        vehicle_health_tx: watch::Sender<VehicleHealth>,
     ) {
         const MAX_FRAME_LEN: usize = 16 * 1024;
 
         let addr = format!("{}:8080", metadata.core_mcu_ip);
 
         loop {
-            if connected_tx.is_closed() {
+            if vehicle_health_tx.is_closed() {
                 info!(
                     "All handles dropped for {}; stopping TCP task.",
                     metadata.number_plate
@@ -87,12 +90,20 @@ impl TheBeginnerCarConnectionHandle {
             let stream = match timeout(Duration::from_secs(5), TcpStream::connect(&addr)).await {
                 Ok(Ok(stream)) => {
                     let _ = stream.set_nodelay(true);
-                    let _ = connected_tx.send(true);
+                    let _ = vehicle_health_tx.send_if_modified(|vehicle_health| {
+                        if !vehicle_health.is_connected() {
+                            *vehicle_health =
+                                VehicleHealth::new(metadata.number_plate.to_string(), true);
+                            return true;
+                        }
+                        false
+                    });
                     info!("Connected to {} at {addr}.", metadata.number_plate);
                     stream
                 }
                 Err(_) | Ok(Err(_)) => {
-                    let _ = connected_tx.send(false);
+                    let _ = vehicle_health_tx
+                        .send(VehicleHealth::new(metadata.number_plate.to_string(), false));
                     warn!(
                         "Failed to connect to {} at {addr}. Trying again in {} seconds",
                         metadata.number_plate,
@@ -198,7 +209,8 @@ impl TheBeginnerCarConnectionHandle {
                 }
             }
 
-            let _ = connected_tx.send(false);
+            let _ = vehicle_health_tx
+                .send(VehicleHealth::new(metadata.number_plate.to_string(), false));
             let _ = shutdown_tx.send(true);
 
             match writer_task.await {

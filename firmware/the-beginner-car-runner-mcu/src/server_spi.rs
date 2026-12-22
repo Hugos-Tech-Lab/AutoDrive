@@ -128,10 +128,6 @@ impl ServerSpi {
                     the_beginner_car.wheel_right().motor().set_pwm(0);
                 }
             }
-
-            RequestToHardware::Uptime => {
-                return (ResponseFromHardware::Uptime { ms: uptime_in_ms() }, None);
-            }
             RequestToHardware::GetAutoScriptState => {
                 return (
                     ResponseFromHardware::AutoScriptRunnerState {

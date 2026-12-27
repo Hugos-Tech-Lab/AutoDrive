@@ -1,5 +1,4 @@
 <script lang="ts" module>
-  export type MapSignal = "connecting" | "live" | "lost";
   /** A car's place on the floor: x, y in cm from the room origin, rotation in radians. */
   export type CarPose = {
     number_plate: string;
@@ -60,19 +59,15 @@
   }
 
   // `plates` are the vehicles to follow: one position stream each.
-  // The live state is bindable, so a page can show it next to the map.
+  // `poses` is bindable, so a page can show the live positions next to the map.
   // Clicking a car sets `selected` to its plate; clicking the floor clears it.
   let {
     plates = [],
-    signal = $bindable<MapSignal>("connecting"),
-    carsOnMap = $bindable(0),
     poses = $bindable<Record<string, CarPose>>({}),
     selected = $bindable<string | null>(null),
     cursor = $bindable<FloorPoint | null>(null),
   }: {
     plates?: string[];
-    signal?: MapSignal;
-    carsOnMap?: number;
     poses?: Record<string, CarPose>;
     selected?: string | null;
     /** The floor under the pointer, shared with the video; null when none. */
@@ -88,8 +83,6 @@
 
   // Set once Pixi is ready, so the feeds only open when cars can be drawn.
   let ready = $state(false);
-  // How each vehicle's stream is doing; together they make `signal`.
-  let feedSignals = $state<Record<string, MapSignal>>({});
 
   // Red square around the selected car, in cm (the car is about 21 x 14 cm).
   function createRing() {
@@ -105,16 +98,6 @@
     // effect would otherwise never depend on `selected`.
     const current = selected;
     for (const [plate, car] of cars) car.ring.visible = plate === current;
-  });
-
-  // Live if any vehicle's stream is live; lost only if every one gave up.
-  $effect(() => {
-    const states = Object.values(feedSignals);
-    signal = states.some((s) => s === "live")
-      ? "live"
-      : states.length > 0 && states.every((s) => s === "lost")
-        ? "lost"
-        : "connecting";
   });
 
   function addCar(plate: string): CarSprite {
@@ -147,7 +130,6 @@
     // y-up). The car is drawn facing +y, so turn it back a quarter.
     body.rotation = pose.rotation - Math.PI / 2;
     poses = { ...poses, [pose.number_plate]: pose };
-    carsOnMap = cars.size;
   }
 
   function removeCar(plate: string) {
@@ -161,7 +143,6 @@
       const { [plate]: _gone, ...rest } = poses;
       poses = rest;
     }
-    carsOnMap = cars.size;
   }
 
   function openFeed(plate: string) {
@@ -169,17 +150,7 @@
       `${endpointRoot()}/vehicle/position?number_plate=${encodeURIComponent(plate)}`,
     );
     feeds.set(plate, source);
-    feedSignals[plate] = "connecting";
-
-    source.onopen = () => (feedSignals[plate] = "live");
-    source.onerror = () => {
-      // EventSource retries on its own unless the server refused outright
-      // (e.g. 404: the cloud no longer knows this plate).
-      feedSignals[plate] =
-        source.readyState === EventSource.CLOSED ? "lost" : "connecting";
-    };
     source.addEventListener("position", (event) => {
-      feedSignals[plate] = "live";
       try {
         const position = JSON.parse((event as MessageEvent<string>).data) as Position | null;
         if (position) placeCar(toPose({ ...position, number_plate: plate }));
@@ -193,7 +164,6 @@
   function closeFeed(plate: string) {
     feeds.get(plate)?.close();
     feeds.delete(plate);
-    delete feedSignals[plate];
     removeCar(plate);
   }
 

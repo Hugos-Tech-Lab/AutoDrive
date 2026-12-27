@@ -212,9 +212,8 @@ msgstr "{0} · AutoDrive"
 msgid "Vehicles · AutoDrive"
 msgstr "Vehicles · AutoDrive"
 
-#: src/routes/[locale]/lab-floor/+page.svelte
-msgid "VEHICLES"
-msgstr "VEHICLES"
+#~ msgid "VEHICLES"
+#~ msgstr "VEHICLES"
 
 #~ msgid "{0} registered"
 #~ msgstr "{0} registered"
@@ -282,9 +281,8 @@ msgstr "Create an account and explore examples in the Web Editor."
 msgid "Lab floor"
 msgstr "Lab floor"
 
-#: src/routes/[locale]/lab-floor/+page.svelte
-msgid "LAB FLOOR"
-msgstr "LAB FLOOR"
+#~ msgid "LAB FLOOR"
+#~ msgstr "LAB FLOOR"
 
 #: src/lib/components/Map.svelte
 msgid "Live map of the lab floor with the cars on it"
@@ -365,9 +363,8 @@ msgstr "{0} is already driving"
 #~ msgid "Deploy run {0} to {1}"
 #~ msgstr "Deploy run {0} to {1}"
 
-#: src/routes/[locale]/lab-floor/+page.svelte
-msgid "Vehicles on the map"
-msgstr "Vehicles on the map"
+#~ msgid "Vehicles on the map"
+#~ msgstr "Vehicles on the map"
 
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "Selected vehicle"

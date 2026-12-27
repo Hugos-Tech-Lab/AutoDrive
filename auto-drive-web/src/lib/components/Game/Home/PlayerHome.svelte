@@ -52,17 +52,17 @@
   // Other ways into scripting, under the big button.
   const tools = $derived([
     {
-      href: `${base}/script`,
+      href: `${base}/the-sdk`,
       label: "HOW TO SCRIPT",
       hint: "A short guide to your first script.",
     },
     {
-      href: `${base}/script/deploy`,
+      href: `${base}/the-sdk/deploy`,
       label: "WEB DEPLOY",
       hint: "Send a script to the lab queue.",
     },
     {
-      href: `${base}/script/api-key`,
+      href: `${base}/the-sdk/api-key`,
       label: "API KEY",
       hint: "Upload from your own tools.",
     },
@@ -78,7 +78,7 @@
     <h1>THE HARDWARE IS <em>WAITING.</em></h1>
     <p class="lead">Write some code, send to the lab, and watch things move.</p>
     <div class="start">
-      <HomeButton primary big href={`${base}/script/editor`}>
+      <HomeButton primary big href={`${base}/the-sdk/editor`}>
         START SCRIPTING
       </HomeButton>
     </div>
@@ -108,7 +108,7 @@
       {:else if myRuns.length === 0}
         <p class="empty">
           No runs yet. Your first one starts in the
-          <a href={`${base}/script/editor`}>editor</a>.
+          <a href={`${base}/the-sdk/editor`}>editor</a>.
         </p>
       {:else}
         <ol class="runs">

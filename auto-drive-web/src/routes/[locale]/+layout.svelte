@@ -31,7 +31,7 @@
     { slug: "lab-floor", label: "LAB FLOOR" },
     { slug: "vehicles", label: "VEHICLES" },
     { slug: "leaderboards", label: "LEADERBOARDS" },
-    { slug: "script", label: "SCRIPT" },
+    { slug: "the-sdk", label: "THE SDK" },
   ];
 
   // These tabs expand into their pages while you're in them.
@@ -40,10 +40,10 @@
       { slug: "leaderboards/line-follower", label: "LINE FOLLOWER" },
       { slug: "leaderboards/checkpoint", label: "CHECKPOINT" },
     ],
-    script: [
-      { slug: "script/api-key", label: "API KEY" },
-      { slug: "script/editor", label: "WEB EDITOR" },
-      { slug: "script/deploy", label: "WEB DEPLOY" },
+    "the-sdk": [
+      { slug: "the-sdk/api-key", label: "API KEY" },
+      { slug: "the-sdk/editor", label: "WEB EDITOR" },
+      { slug: "the-sdk/deploy", label: "WEB DEPLOY" },
     ],
   };
 

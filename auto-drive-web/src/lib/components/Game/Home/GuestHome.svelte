@@ -63,7 +63,7 @@
     <p>Create an account and explore examples in the Web Editor.</p>
     <div class="buttons">
       <HomeButton primary href={`${base}/create-account`}>CREATE ACCOUNT</HomeButton>
-      <HomeButton href={`${base}/script/editor`}>WEB EDITOR</HomeButton>
+      <HomeButton href={`${base}/the-sdk/editor`}>WEB EDITOR</HomeButton>
     </div>
   </div>
 </div>

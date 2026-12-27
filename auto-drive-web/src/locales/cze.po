@@ -445,7 +445,7 @@ msgstr ""
 msgid "WEB EDITOR"
 msgstr ""
 
-#: src/routes/[locale]/script/editor/+page.svelte
+#: src/routes/[locale]/the-sdk/editor/+page.svelte
 msgid "AutoDrive editor"
 msgstr ""
 
@@ -559,26 +559,26 @@ msgstr ""
 #~ msgid "Give the key a name, so you know where it's used."
 #~ msgstr ""
 
-#: src/routes/[locale]/script/api-key/+page.svelte
+#: src/routes/[locale]/the-sdk/api-key/+page.svelte
 msgid "Couldn't copy. Select the key and copy it by hand."
 msgstr ""
 
-#: src/routes/[locale]/script/api-key/+page.svelte
+#: src/routes/[locale]/the-sdk/api-key/+page.svelte
 msgid "API key · AutoDrive"
 msgstr ""
 
 #~ msgid "An API key lets your own tools upload scripts to AutoDrive for you."
 #~ msgstr ""
 
-#: src/routes/[locale]/script/api-key/+page.svelte
+#: src/routes/[locale]/the-sdk/api-key/+page.svelte
 msgid "SIGN IN TO GET A KEY"
 msgstr ""
 
-#: src/routes/[locale]/script/api-key/+page.svelte
+#: src/routes/[locale]/the-sdk/api-key/+page.svelte
 msgid "DONE"
 msgstr ""
 
-#: src/routes/[locale]/script/api-key/+page.svelte
+#: src/routes/[locale]/the-sdk/api-key/+page.svelte
 msgid "Key created. Copy it now: it won't be shown again."
 msgstr ""
 
@@ -591,7 +591,7 @@ msgstr ""
 #~ msgid "KEY NAME <0/> <1><0/></1>"
 #~ msgstr ""
 
-#: src/routes/[locale]/script/api-key/+page.svelte
+#: src/routes/[locale]/the-sdk/api-key/+page.svelte
 msgid "GENERATE KEY"
 msgstr ""
 
@@ -599,7 +599,7 @@ msgstr ""
 #~ msgstr ""
 
 #. 0: formatDate(key.created_at, locale); 1: key.last_used_at ? formatDate(key.last_used_at, locale) \\: "NEVER"
-#: src/routes/[locale]/script/api-key/+page.svelte
+#: src/routes/[locale]/the-sdk/api-key/+page.svelte
 msgid "MADE {0} · USED {1}"
 msgstr ""
 
@@ -609,114 +609,113 @@ msgstr ""
 #~ msgid "YOUR KEYS"
 #~ msgstr ""
 
-#: src/routes/[locale]/script/api-key/+page.svelte
+#: src/routes/[locale]/the-sdk/api-key/+page.svelte
 msgid "YOUR KEY"
 msgstr ""
 
-#: src/routes/[locale]/script/api-key/+page.svelte
+#: src/routes/[locale]/the-sdk/api-key/+page.svelte
 msgid "Lost it? Revoke it and generate a new one."
 msgstr ""
 
-#: src/routes/[locale]/script/+page.svelte
-msgid "Script · AutoDrive"
-msgstr ""
+#~ msgid "Script · AutoDrive"
+#~ msgstr ""
 
-#: src/routes/[locale]/script/+page.svelte
+#: src/routes/[locale]/the-sdk/+page.svelte
 msgid "HOW TO SCRIPT"
 msgstr ""
 
-#: src/routes/[locale]/script/+page.svelte
+#: src/routes/[locale]/the-sdk/+page.svelte
 msgid "A short guide to writing your first driving script."
 msgstr ""
 
-#: src/routes/[locale]/script/+page.svelte
+#: src/routes/[locale]/the-sdk/+page.svelte
 msgid "Write in the editor"
 msgstr ""
 
-#: src/routes/[locale]/script/+page.svelte
+#: src/routes/[locale]/the-sdk/+page.svelte
 msgid "Open the <0>editor</0> to write and run a script in your browser."
 msgstr ""
 
-#: src/routes/[locale]/script/+page.svelte
+#: src/routes/[locale]/the-sdk/+page.svelte
 msgid "Upload from your own tools"
 msgstr ""
 
-#: src/routes/[locale]/script/+page.svelte
+#: src/routes/[locale]/the-sdk/+page.svelte
 msgid "Generate an <0>API key</0> to upload scripts without the editor."
 msgstr ""
 
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/routes/[locale]/the-sdk/deploy/+page.svelte
 msgid "Pick a compiled script (.wasm) to send."
 msgstr ""
 
 #. 0: Math.ceil(file.size / 1024); 1: MAX_SCRIPT_BYTES / 1024
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/routes/[locale]/the-sdk/deploy/+page.svelte
 msgid "That file is {0} KB. Scripts can be at most {1} KB."
 msgstr ""
 
 #. 0: MAX_COMMENT - 1
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/routes/[locale]/the-sdk/deploy/+page.svelte
 msgid "Comment: at most {0} characters."
 msgstr ""
 
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/routes/[locale]/the-sdk/deploy/+page.svelte
 msgid "Stopped listening. The run carries on in the lab."
 msgstr ""
 
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/routes/[locale]/the-sdk/deploy/+page.svelte
 msgid "Web deploy · AutoDrive"
 msgstr ""
 
 #~ msgid "Send a compiled script straight to the lab's queue."
 #~ msgstr ""
 
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/routes/[locale]/the-sdk/deploy/+page.svelte
 msgid "SIGN IN TO DEPLOY"
 msgstr ""
 
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/routes/[locale]/the-sdk/deploy/+page.svelte
 msgid "STOP LISTENING"
 msgstr ""
 
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/routes/[locale]/the-sdk/deploy/+page.svelte
 msgid "QUEUE SCRIPT"
 msgstr ""
 
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/routes/[locale]/the-sdk/deploy/+page.svelte
 msgid "SCRIPT FILE <0/>"
 msgstr ""
 
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/routes/[locale]/the-sdk/deploy/+page.svelte
 msgid "COMMENT <0/>"
 msgstr ""
 
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/routes/[locale]/the-sdk/deploy/+page.svelte
 msgid "LOG"
 msgstr ""
 
 #. 0: runUuid ?? "…"
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/routes/[locale]/the-sdk/deploy/+page.svelte
 msgid "RUN {0}"
 msgstr ""
 
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/routes/[locale]/the-sdk/deploy/+page.svelte
 msgid "Sending…"
 msgstr ""
 
 #. 0: MAX_SCRIPT_BYTES / 1024
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/routes/[locale]/the-sdk/deploy/+page.svelte
 msgid "Send a compiled script (.wasm, up to {0} KB) straight to the lab's queue, and watch its log here."
 msgstr ""
 
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/routes/[locale]/the-sdk/deploy/+page.svelte
 msgid "Upload a Wasm script to the lab's queue."
 msgstr ""
 
-#: src/routes/[locale]/script/api-key/+page.svelte
+#: src/routes/[locale]/the-sdk/api-key/+page.svelte
 msgid "An API key allows you to upload scripts to vehicles."
 msgstr ""
 
-#: src/routes/[locale]/script/api-key/+page.svelte
+#: src/routes/[locale]/the-sdk/api-key/+page.svelte
 msgid "An API key allows you to upload scripts to vehicles. Anyone with the key can upload as you, so keep it secret."
 msgstr ""
 
@@ -1217,4 +1216,11 @@ msgstr ""
 
 #: src/routes/[locale]/lab-floor/+page.svelte
 msgid "Lab floor · AutoDrive"
+msgstr ""
+
+#~ msgid "Script SDK · AutoDrive"
+#~ msgstr ""
+
+#: src/routes/[locale]/the-sdk/+page.svelte
+msgid "The SDK · AutoDrive"
 msgstr ""

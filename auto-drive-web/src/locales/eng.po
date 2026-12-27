@@ -617,9 +617,8 @@ msgstr "Lost it? Revoke it and generate a new one."
 #~ msgid "Script · AutoDrive"
 #~ msgstr "Script · AutoDrive"
 
-#: src/routes/[locale]/the-sdk/+page.svelte
-msgid "HOW TO SCRIPT"
-msgstr "HOW TO SCRIPT"
+#~ msgid "HOW TO SCRIPT"
+#~ msgstr "HOW TO SCRIPT"
 
 #: src/routes/[locale]/the-sdk/+page.svelte
 msgid "A short guide to writing your first driving script."
@@ -1221,3 +1220,7 @@ msgstr "Lab floor · AutoDrive"
 #: src/routes/[locale]/the-sdk/+page.svelte
 msgid "The SDK · AutoDrive"
 msgstr "The SDK · AutoDrive"
+
+#: src/routes/[locale]/the-sdk/+page.svelte
+msgid "WRITE AND CONTROL A VEHICLE"
+msgstr "WRITE AND CONTROL A VEHICLE"

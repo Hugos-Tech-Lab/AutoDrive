@@ -617,9 +617,8 @@ msgstr ""
 #~ msgid "Script · AutoDrive"
 #~ msgstr ""
 
-#: src/routes/[locale]/the-sdk/+page.svelte
-msgid "HOW TO SCRIPT"
-msgstr ""
+#~ msgid "HOW TO SCRIPT"
+#~ msgstr ""
 
 #: src/routes/[locale]/the-sdk/+page.svelte
 msgid "A short guide to writing your first driving script."
@@ -1220,4 +1219,8 @@ msgstr ""
 
 #: src/routes/[locale]/the-sdk/+page.svelte
 msgid "The SDK · AutoDrive"
+msgstr ""
+
+#: src/routes/[locale]/the-sdk/+page.svelte
+msgid "WRITE AND CONTROL A VEHICLE"
 msgstr ""

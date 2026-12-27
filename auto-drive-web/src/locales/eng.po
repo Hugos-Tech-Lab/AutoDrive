@@ -1224,3 +1224,11 @@ msgstr "The SDK · AutoDrive"
 #: src/routes/[locale]/the-sdk/+page.svelte
 msgid "WRITE AND CONTROL A VEHICLE"
 msgstr "WRITE AND CONTROL A VEHICLE"
+
+#: src/routes/[locale]/the-sdk/c-cpp/+page.svelte
+msgid "C / C++ · AutoDrive"
+msgstr "C / C++ · AutoDrive"
+
+#: src/routes/[locale]/the-sdk/rust/+page.svelte
+msgid "Rust · AutoDrive"
+msgstr "Rust · AutoDrive"

@@ -28,6 +28,7 @@
 
   const items = [
     { slug: "", label: "HOME" },
+    { slug: "lab-floor", label: "LAB FLOOR" },
     { slug: "vehicles", label: "VEHICLES" },
     { slug: "mini-games", label: "MINI GAMES" },
     { slug: "script", label: "SCRIPT" },
@@ -127,7 +128,7 @@
   provideLabFeed(feed);
   onMount(() => feed.start());
 
-  // Lab workers' auto deploy (switched on in the vehicles panel). It lives
+  // Lab workers' auto deploy (switched on in the vehicle panel on LAB FLOOR). It lives
   // here so it carries on while they look at other pages.
   const autoDeploy = createAutoDeploy(feed);
   provideAutoDeploy(autoDeploy);

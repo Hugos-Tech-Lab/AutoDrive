@@ -1,6 +1,6 @@
 // Everything the map needs from Pixi, in one module that Map.svelte loads
 // with a dynamic import: Pixi is large, and importing it statically made
-// the router wait for it before it could even show the vehicles page.
+// the router wait for it before it could even show the lab floor page.
 import * as PIXI from "pixi.js";
 import { Compass } from "./compass";
 import { createPermanentRoom } from "./permanentRoom";

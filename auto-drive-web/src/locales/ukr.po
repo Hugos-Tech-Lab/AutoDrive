@@ -212,7 +212,7 @@ msgstr ""
 msgid "Vehicles · AutoDrive"
 msgstr ""
 
-#: src/routes/[locale]/vehicles/+page.svelte
+#: src/routes/[locale]/lab-floor/+page.svelte
 msgid "VEHICLES"
 msgstr ""
 
@@ -278,11 +278,11 @@ msgstr "Натискання DEPLOY, а потім авто виконує ск�
 msgid "Create an account and explore examples in the Web Editor."
 msgstr "Створи акаунт і переглянь приклади у веб-редакторі."
 
-#: src/routes/[locale]/vehicles/+page.svelte
+#: src/routes/[locale]/lab-floor/+page.svelte
 msgid "Lab floor"
 msgstr ""
 
-#: src/routes/[locale]/vehicles/+page.svelte
+#: src/routes/[locale]/lab-floor/+page.svelte
 msgid "LAB FLOOR"
 msgstr ""
 
@@ -365,7 +365,7 @@ msgstr ""
 #~ msgid "Deploy run {0} to {1}"
 #~ msgstr ""
 
-#: src/routes/[locale]/vehicles/+page.svelte
+#: src/routes/[locale]/lab-floor/+page.svelte
 msgid "Vehicles on the map"
 msgstr ""
 
@@ -1209,4 +1209,12 @@ msgstr ""
 
 #: src/routes/[locale]/mini-games/line-follower/+page.svelte
 msgid "Code a reusable algorithm that will survive arena updates. Times here are algorithms tested on previous line layouts. "
+msgstr ""
+
+#: src/routes/[locale]/vehicles/+page.svelte
+msgid "Pick a vehicle from the menu."
+msgstr ""
+
+#: src/routes/[locale]/lab-floor/+page.svelte
+msgid "Lab floor · AutoDrive"
 msgstr ""

@@ -212,7 +212,7 @@ msgstr "{0} · AutoDrive"
 msgid "Vehicles · AutoDrive"
 msgstr "Vehicles · AutoDrive"
 
-#: src/routes/[locale]/vehicles/+page.svelte
+#: src/routes/[locale]/lab-floor/+page.svelte
 msgid "VEHICLES"
 msgstr "VEHICLES"
 
@@ -278,11 +278,11 @@ msgstr "Pressing DEPLOY, then the car driving the script in the lab."
 msgid "Create an account and explore examples in the Web Editor."
 msgstr "Create an account and explore examples in the Web Editor."
 
-#: src/routes/[locale]/vehicles/+page.svelte
+#: src/routes/[locale]/lab-floor/+page.svelte
 msgid "Lab floor"
 msgstr "Lab floor"
 
-#: src/routes/[locale]/vehicles/+page.svelte
+#: src/routes/[locale]/lab-floor/+page.svelte
 msgid "LAB FLOOR"
 msgstr "LAB FLOOR"
 
@@ -365,7 +365,7 @@ msgstr "{0} is already driving"
 #~ msgid "Deploy run {0} to {1}"
 #~ msgstr "Deploy run {0} to {1}"
 
-#: src/routes/[locale]/vehicles/+page.svelte
+#: src/routes/[locale]/lab-floor/+page.svelte
 msgid "Vehicles on the map"
 msgstr "Vehicles on the map"
 
@@ -1210,3 +1210,11 @@ msgstr "Code a disposable script to accelarate the car to checkpoint(s) to get t
 #: src/routes/[locale]/mini-games/line-follower/+page.svelte
 msgid "Code a reusable algorithm that will survive arena updates. Times here are algorithms tested on previous line layouts. "
 msgstr "Code a reusable algorithm that will survive arena updates. Times here are algorithms tested on previous line layouts. "
+
+#: src/routes/[locale]/vehicles/+page.svelte
+msgid "Pick a vehicle from the menu."
+msgstr "Pick a vehicle from the menu."
+
+#: src/routes/[locale]/lab-floor/+page.svelte
+msgid "Lab floor · AutoDrive"
+msgstr "Lab floor · AutoDrive"

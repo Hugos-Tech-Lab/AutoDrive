@@ -107,7 +107,7 @@
     </h1>
     <p class="lead">Check the vehicles, and how the last run ended.</p>
     <div class="buttons">
-      <HomeButton primary big href={`${base}/vehicles`}>
+      <HomeButton primary big href={`${base}/lab-floor`}>
         CHECK VEHICLES
       </HomeButton>
       <HomeButton href={`${base}/script/editor`}>START SCRIPTING</HomeButton>

@@ -3,7 +3,11 @@
   import { getAuth } from "$lib/auth.svelte";
   import { getLabFeed } from "$lib/live/labFeed.svelte";
   import { getVehicleList } from "$lib/live/vehicles.svelte";
-  import { runStatus, formatSeconds, type RunStatus } from "$lib/live/runStatus";
+  import {
+    runStatus,
+    formatSeconds,
+    type RunStatus,
+  } from "$lib/live/runStatus";
   import StatusLeds, { type StatusLed } from "../Panel/StatusLeds.svelte";
   import HomeButton from "./HomeButton.svelte";
   import HomePanel from "./HomePanel.svelte";
@@ -47,12 +51,16 @@
         .sort((a, b) => (b.run_number ?? 0) - (a.run_number ?? 0))[0];
       const lastStop = last ? runStatus(last) : null;
       const reason =
-        last && typeof last.lifecycle === "object" && "Stopped" in last.lifecycle
+        last &&
+        typeof last.lifecycle === "object" &&
+        "Stopped" in last.lifecycle
           ? last.lifecycle.Stopped
           : null;
       return {
         plate,
-        driving: run ? { owner: run.owner, elapsedSeconds: run.elapsedSeconds } : null,
+        driving: run
+          ? { owner: run.owner, elapsedSeconds: run.elapsedSeconds }
+          : null,
         lastStop,
         attention: reason === "SafetyWatcher" || reason === "Disconnect",
       };
@@ -70,7 +78,11 @@
         ? { label: "CLOUD", state: "down", detail: "unreachable" }
         : { label: "CLOUD", state: "pending", detail: "connecting" },
     feed.connection === "offline"
-      ? { label: "EDGE", state: "unknown", detail: "unknown, cloud unreachable" }
+      ? {
+          label: "EDGE",
+          state: "unknown",
+          detail: "unknown, cloud unreachable",
+        }
       : feed.edgeReporting
         ? { label: "EDGE", state: "ok", detail: "reporting" }
         : { label: "EDGE", state: "pending", detail: "waiting for data" },
@@ -87,14 +99,17 @@
     <p class="kicker">LAB WORKER · {(username || "LAB").toUpperCase()}</p>
     <h1>
       {#if needAttention > 0}
-        <em>{needAttention}</em> {needAttention === 1 ? "CAR NEEDS" : "CARS NEED"} A LOOK.
+        <em>{needAttention}</em>
+        {needAttention === 1 ? "CAR NEEDS" : "CARS NEED"} A LOOK.
       {:else}
-        CHECK THE <em>CARS.</em>
+        HELLO FROM THE <em>LAB.</em>
       {/if}
     </h1>
-    <p class="lead">See every car in the lab, what it's doing, and how its last run ended.</p>
+    <p class="lead">Check the vehicles, and how the last run ended.</p>
     <div class="buttons">
-      <HomeButton primary big href={`${base}/vehicles`}>CHECK VEHICLES</HomeButton>
+      <HomeButton primary big href={`${base}/vehicles`}>
+        CHECK VEHICLES
+      </HomeButton>
       <HomeButton href={`${base}/script/editor`}>START SCRIPTING</HomeButton>
     </div>
   </header>
@@ -114,7 +129,11 @@
     <ul class="cars">
       {#each cars as car (car.plate)}
         <li>
-          <a class="car" class:attention={car.attention} href={vehicleHref(car.plate)}>
+          <a
+            class="car"
+            class:attention={car.attention}
+            href={vehicleHref(car.plate)}
+          >
             <HomePanel title={car.plate}>
               {#snippet aside()}
                 {#if car.attention}CHECK{:else if car.driving}DRIVING{/if}
@@ -150,18 +169,22 @@
 
   <p class="queue">
     <span class="engraved">IN QUEUE</span>
-    <span class="digits">{feed.queued === null ? "--" : String(feed.queued).padStart(2, "0")}</span>
+    <span class="digits">
+      {feed.queued === null ? "--" : String(feed.queued).padStart(2, "0")}
+    </span>
   </p>
 </div>
 
 <style>
   .home {
     max-width: 72rem;
+    margin: 0 auto;
     padding-bottom: 3rem;
   }
 
   .hero {
     padding: 1rem 0 2rem;
+    text-align: center;
   }
 
   .kicker {
@@ -193,13 +216,17 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: 1.5rem;
   }
 
   /* A strip of grey metal, like the top bar, holding the system lights. */
   .systems,
   .queue {
-    display: inline-flex;
+    display: flex;
+    width: fit-content;
+    box-sizing: border-box;
+    max-width: 100%;
     align-items: center;
     gap: 1.25rem;
     padding: 0.6rem 1rem;
@@ -211,11 +238,11 @@
   }
 
   .systems {
-    margin-bottom: 2rem;
+    margin: 0 auto 2rem;
   }
 
   .queue {
-    margin: 2rem 0 0;
+    margin: 2rem auto 0;
   }
 
   .engraved {
@@ -238,6 +265,7 @@
 
   .note {
     color: var(--dim);
+    text-align: center;
     letter-spacing: 0.04em;
   }
 
@@ -246,7 +274,8 @@
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    grid-template-columns: repeat(auto-fit, min(100%, 16rem));
+    justify-content: center;
     gap: 1.75rem;
   }
 
@@ -273,7 +302,9 @@
 
   /* Needs a look: a red frame around the readout. */
   .car.attention > :global(.panel) {
-    box-shadow: 0 0 0 4px #000, 0 0 0 6px var(--neon);
+    box-shadow:
+      0 0 0 4px #000,
+      0 0 0 6px var(--neon);
   }
 
   dl {

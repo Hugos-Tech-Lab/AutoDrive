@@ -71,7 +71,9 @@
 <style>
   .hero {
     max-width: 46rem;
+    margin: 0 auto;
     padding: 1rem 0 3rem;
+    text-align: center;
   }
 
   .hero h1 {
@@ -100,12 +102,14 @@
     /* Fixed-width steps that sit side by side when the screen is wide
        enough, else stack. */
     display: grid;
-    grid-template-columns: repeat(auto-fill, min(100%, 36rem));
+    grid-template-columns: repeat(auto-fit, min(100%, 36rem));
+    justify-content: center;
     gap: 4rem 3rem;
   }
 
   .step h2 {
     margin: 0 0 1rem;
+    text-align: center;
     color: var(--text);
     font-size: clamp(1.4rem, 3vw, 2rem);
   }
@@ -113,6 +117,7 @@
   .cta {
     margin: 4rem 0 0;
     padding-bottom: 3rem;
+    text-align: center;
   }
 
   .cta h2 {
@@ -131,6 +136,7 @@
   .buttons {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 1.25rem;
   }
 </style>

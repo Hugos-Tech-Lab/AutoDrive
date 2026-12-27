@@ -29,16 +29,22 @@
   const items = [
     { slug: "", label: "HOME" },
     { slug: "vehicles", label: "VEHICLES" },
-    { slug: "leaderboard", label: "LEADERBOARD" },
+    { slug: "mini-games", label: "MINI GAMES" },
     { slug: "script", label: "SCRIPT" },
   ];
 
-  // SCRIPT expands into its pages while you're in it.
-  const scriptPages = [
-    { slug: "script/api-key", label: "API KEY" },
-    { slug: "script/editor", label: "WEB EDITOR" },
-    { slug: "script/deploy", label: "WEB DEPLOY" },
-  ];
+  // These tabs expand into their pages while you're in them.
+  const subPages: Record<string, { slug: string; label: string }[]> = {
+    "mini-games": [
+      { slug: "mini-games/line-follower", label: "LINE FOLLOWER" },
+      { slug: "mini-games/checkpoint", label: "CHECKPOINT" },
+    ],
+    script: [
+      { slug: "script/api-key", label: "API KEY" },
+      { slug: "script/editor", label: "WEB EDITOR" },
+      { slug: "script/deploy", label: "WEB DEPLOY" },
+    ],
+  };
 
   const base = $derived(`/${page.params.locale}`);
   const hrefFor = (slug: string) => (slug ? `${base}/${slug}` : base);
@@ -290,9 +296,9 @@
             isCurrent(item.slug),
           )}
 
-          {#if item.slug === "script" && isCurrent("script")}
-            <ul class="submenu" aria-label="Script">
-              {#each scriptPages as sub (sub.slug)}
+          {#if subPages[item.slug] && isCurrent(item.slug)}
+            <ul class="submenu" aria-label={item.label}>
+              {#each subPages[item.slug] as sub (sub.slug)}
                 <li>
                   {@render menuButton(
                     hrefFor(sub.slug),

@@ -161,11 +161,13 @@
 <style>
   .home {
     max-width: 64rem;
+    margin: 0 auto;
     padding-bottom: 3rem;
   }
 
   .hero {
     padding: 1rem 0 2.5rem;
+    text-align: center;
   }
 
   .kicker {
@@ -198,15 +200,16 @@
     margin: 0 0 3rem;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
     gap: 1.5rem;
   }
 
   .tools li {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     gap: 0.75rem;
+    text-align: center;
   }
 
   .tools span {

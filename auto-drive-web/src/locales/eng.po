@@ -212,9 +212,8 @@ msgstr "{0} · AutoDrive"
 msgid "Vehicles · AutoDrive"
 msgstr "Vehicles · AutoDrive"
 
-#: src/routes/[locale]/vehicles/+page.svelte
-msgid "VEHICLES"
-msgstr "VEHICLES"
+#~ msgid "VEHICLES"
+#~ msgstr "VEHICLES"
 
 #~ msgid "{0} registered"
 #~ msgstr "{0} registered"
@@ -278,13 +277,12 @@ msgstr "Pressing DEPLOY, then the car driving the script in the lab."
 msgid "Create an account and explore examples in the Web Editor."
 msgstr "Create an account and explore examples in the Web Editor."
 
-#: src/routes/[locale]/vehicles/+page.svelte
+#: src/routes/[locale]/lab-floor/+page.svelte
 msgid "Lab floor"
 msgstr "Lab floor"
 
-#: src/routes/[locale]/vehicles/+page.svelte
-msgid "LAB FLOOR"
-msgstr "LAB FLOOR"
+#~ msgid "LAB FLOOR"
+#~ msgstr "LAB FLOOR"
 
 #: src/lib/components/Map.svelte
 msgid "Live map of the lab floor with the cars on it"
@@ -365,9 +363,8 @@ msgstr "{0} is already driving"
 #~ msgid "Deploy run {0} to {1}"
 #~ msgstr "Deploy run {0} to {1}"
 
-#: src/routes/[locale]/vehicles/+page.svelte
-msgid "Vehicles on the map"
-msgstr "Vehicles on the map"
+#~ msgid "Vehicles on the map"
+#~ msgstr "Vehicles on the map"
 
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "Selected vehicle"
@@ -445,7 +442,7 @@ msgstr "Get Started"
 msgid "WEB EDITOR"
 msgstr "WEB EDITOR"
 
-#: src/routes/[locale]/script/editor/+page.svelte
+#: src/routes/[locale]/the-sdk/editor/+page.svelte
 msgid "AutoDrive editor"
 msgstr "AutoDrive editor"
 
@@ -559,26 +556,25 @@ msgstr "Back to account"
 #~ msgid "Give the key a name, so you know where it's used."
 #~ msgstr "Give the key a name, so you know where it's used."
 
-#: src/routes/[locale]/script/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "Couldn't copy. Select the key and copy it by hand."
 msgstr "Couldn't copy. Select the key and copy it by hand."
 
-#: src/routes/[locale]/script/api-key/+page.svelte
-msgid "API key · AutoDrive"
-msgstr "API key · AutoDrive"
+#~ msgid "API key · AutoDrive"
+#~ msgstr "API key · AutoDrive"
 
 #~ msgid "An API key lets your own tools upload scripts to AutoDrive for you."
 #~ msgstr "An API key lets your own tools upload scripts to AutoDrive for you."
 
-#: src/routes/[locale]/script/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "SIGN IN TO GET A KEY"
 msgstr "SIGN IN TO GET A KEY"
 
-#: src/routes/[locale]/script/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "DONE"
 msgstr "DONE"
 
-#: src/routes/[locale]/script/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "Key created. Copy it now: it won't be shown again."
 msgstr "Key created. Copy it now: it won't be shown again."
 
@@ -591,7 +587,7 @@ msgstr "Key created. Copy it now: it won't be shown again."
 #~ msgid "KEY NAME <0/> <1><0/></1>"
 #~ msgstr "KEY NAME <0/> <1><0/></1>"
 
-#: src/routes/[locale]/script/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "GENERATE KEY"
 msgstr "GENERATE KEY"
 
@@ -599,7 +595,7 @@ msgstr "GENERATE KEY"
 #~ msgstr "No keys yet."
 
 #. 0: formatDate(key.created_at, locale); 1: key.last_used_at ? formatDate(key.last_used_at, locale) \\: "NEVER"
-#: src/routes/[locale]/script/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "MADE {0} · USED {1}"
 msgstr "MADE {0} · USED {1}"
 
@@ -609,114 +605,111 @@ msgstr "MADE {0} · USED {1}"
 #~ msgid "YOUR KEYS"
 #~ msgstr "YOUR KEYS"
 
-#: src/routes/[locale]/script/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "YOUR KEY"
 msgstr "YOUR KEY"
 
-#: src/routes/[locale]/script/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "Lost it? Revoke it and generate a new one."
 msgstr "Lost it? Revoke it and generate a new one."
 
-#: src/routes/[locale]/script/+page.svelte
-msgid "Script · AutoDrive"
-msgstr "Script · AutoDrive"
+#~ msgid "Script · AutoDrive"
+#~ msgstr "Script · AutoDrive"
 
-#: src/routes/[locale]/script/+page.svelte
-msgid "HOW TO SCRIPT"
-msgstr "HOW TO SCRIPT"
+#~ msgid "HOW TO SCRIPT"
+#~ msgstr "HOW TO SCRIPT"
 
-#: src/routes/[locale]/script/+page.svelte
+#: src/routes/[locale]/the-sdk/+page.svelte
 msgid "A short guide to writing your first driving script."
 msgstr "A short guide to writing your first driving script."
 
-#: src/routes/[locale]/script/+page.svelte
+#: src/routes/[locale]/the-sdk/+page.svelte
 msgid "Write in the editor"
 msgstr "Write in the editor"
 
-#: src/routes/[locale]/script/+page.svelte
+#: src/routes/[locale]/the-sdk/+page.svelte
 msgid "Open the <0>editor</0> to write and run a script in your browser."
 msgstr "Open the <0>editor</0> to write and run a script in your browser."
 
-#: src/routes/[locale]/script/+page.svelte
+#: src/routes/[locale]/the-sdk/+page.svelte
 msgid "Upload from your own tools"
 msgstr "Upload from your own tools"
 
-#: src/routes/[locale]/script/+page.svelte
+#: src/routes/[locale]/the-sdk/+page.svelte
 msgid "Generate an <0>API key</0> to upload scripts without the editor."
 msgstr "Generate an <0>API key</0> to upload scripts without the editor."
 
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "Pick a compiled script (.wasm) to send."
 msgstr "Pick a compiled script (.wasm) to send."
 
 #. 0: Math.ceil(file.size / 1024); 1: MAX_SCRIPT_BYTES / 1024
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "That file is {0} KB. Scripts can be at most {1} KB."
 msgstr "That file is {0} KB. Scripts can be at most {1} KB."
 
 #. 0: MAX_COMMENT - 1
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "Comment: at most {0} characters."
 msgstr "Comment: at most {0} characters."
 
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "Stopped listening. The run carries on in the lab."
 msgstr "Stopped listening. The run carries on in the lab."
 
-#: src/routes/[locale]/script/deploy/+page.svelte
-msgid "Web deploy · AutoDrive"
-msgstr "Web deploy · AutoDrive"
+#~ msgid "Web deploy · AutoDrive"
+#~ msgstr "Web deploy · AutoDrive"
 
 #~ msgid "Send a compiled script straight to the lab's queue."
 #~ msgstr "Send a compiled script straight to the lab's queue."
 
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "SIGN IN TO DEPLOY"
 msgstr "SIGN IN TO DEPLOY"
 
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "STOP LISTENING"
 msgstr "STOP LISTENING"
 
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "QUEUE SCRIPT"
 msgstr "QUEUE SCRIPT"
 
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "SCRIPT FILE <0/>"
 msgstr "SCRIPT FILE <0/>"
 
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "COMMENT <0/>"
 msgstr "COMMENT <0/>"
 
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "LOG"
 msgstr "LOG"
 
 #. 0: runUuid ?? "…"
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "RUN {0}"
 msgstr "RUN {0}"
 
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "Sending…"
 msgstr "Sending…"
 
 #. 0: MAX_SCRIPT_BYTES / 1024
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "Send a compiled script (.wasm, up to {0} KB) straight to the lab's queue, and watch its log here."
 msgstr "Send a compiled script (.wasm, up to {0} KB) straight to the lab's queue, and watch its log here."
 
-#: src/routes/[locale]/script/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "Upload a Wasm script to the lab's queue."
 msgstr "Upload a Wasm script to the lab's queue."
 
-#: src/routes/[locale]/script/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "An API key allows you to upload scripts to vehicles."
 msgstr "An API key allows you to upload scripts to vehicles."
 
-#: src/routes/[locale]/script/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "An API key allows you to upload scripts to vehicles. Anyone with the key can upload as you, so keep it secret."
 msgstr "An API key allows you to upload scripts to vehicles. Anyone with the key can upload as you, so keep it secret."
 
@@ -1130,7 +1123,7 @@ msgstr "CORE MCU UPTIME"
 msgid "RUNNER MCU UPTIME"
 msgstr "RUNNER MCU UPTIME"
 
-#: src/routes/[locale]/mini-games/line-follower/+page.svelte
+#: src/routes/[locale]/leaderboards/line-follower/+page.svelte
 msgid "Line Follower · AutoDrive"
 msgstr "Line Follower · AutoDrive"
 
@@ -1155,7 +1148,7 @@ msgstr "BEST TIME"
 msgid "No results yet."
 msgstr "No results yet."
 
-#: src/routes/[locale]/mini-games/checkpoint/+page.svelte
+#: src/routes/[locale]/leaderboards/checkpoint/+page.svelte
 msgid "Checkpoint · AutoDrive"
 msgstr "Checkpoint · AutoDrive"
 
@@ -1197,7 +1190,7 @@ msgstr "HELLO FROM THE <0>LAB.</0>"
 #~ msgid "Disposable scripts to accelarate the car to checkpoint(s) to get the fastest time. Your time might effectively show here immediately."
 #~ msgstr "Disposable scripts to accelarate the car to checkpoint(s) to get the fastest time. Your time might effectively show here immediately."
 
-#: src/routes/[locale]/mini-games/checkpoint/+page.svelte
+#: src/routes/[locale]/leaderboards/checkpoint/+page.svelte
 msgid "Code a disposable script to accelarate the car to checkpoint(s) to get the fastest time. Your time might effectively show here immediately."
 msgstr "Code a disposable script to accelarate the car to checkpoint(s) to get the fastest time. Your time might effectively show here immediately."
 
@@ -1207,6 +1200,41 @@ msgstr "Code a disposable script to accelarate the car to checkpoint(s) to get t
 #~ msgid "Code a reusable algorithm that will survive arena updates. Times here are algorithms   "
 #~ msgstr "Code a reusable algorithm that will survive arena updates. Times here are algorithms   "
 
-#: src/routes/[locale]/mini-games/line-follower/+page.svelte
+#: src/routes/[locale]/leaderboards/line-follower/+page.svelte
 msgid "Code a reusable algorithm that will survive arena updates. Times here are algorithms tested on previous line layouts. "
 msgstr "Code a reusable algorithm that will survive arena updates. Times here are algorithms tested on previous line layouts. "
+
+#: src/routes/[locale]/vehicles/+page.svelte
+msgid "Pick a vehicle from the menu."
+msgstr "Pick a vehicle from the menu."
+
+#: src/routes/[locale]/lab-floor/+page.svelte
+msgid "Lab floor · AutoDrive"
+msgstr "Lab floor · AutoDrive"
+
+#~ msgid "Script SDK · AutoDrive"
+#~ msgstr "Script SDK · AutoDrive"
+
+#: src/routes/[locale]/the-sdk/+page.svelte
+msgid "The SDK · AutoDrive"
+msgstr "The SDK · AutoDrive"
+
+#: src/routes/[locale]/the-sdk/+page.svelte
+msgid "WRITE AND CONTROL A VEHICLE"
+msgstr "WRITE AND CONTROL A VEHICLE"
+
+#: src/routes/[locale]/the-sdk/c-cpp/+page.svelte
+msgid "C / C++ · AutoDrive"
+msgstr "C / C++ · AutoDrive"
+
+#: src/routes/[locale]/the-sdk/rust/+page.svelte
+msgid "Rust · AutoDrive"
+msgstr "Rust · AutoDrive"
+
+#: src/routes/[locale]/the-sdk/other-languages/+page.svelte
+msgid "Other languages · AutoDrive"
+msgstr "Other languages · AutoDrive"
+
+#: src/routes/[locale]/the-sdk/other-languages/+page.svelte
+msgid "OTHER LANGUAGES"
+msgstr "OTHER LANGUAGES"

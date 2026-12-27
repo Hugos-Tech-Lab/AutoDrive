@@ -1,31 +1,36 @@
 <script lang="ts">
   import { page } from "$app/state";
+  import ApiKey from "$lib/components/Game/Sdk/ApiKey.svelte";
 
   const base = $derived(`/${page.params.locale}`);
 </script>
 
 <svelte:head>
-  <title>Script · AutoDrive</title>
+  <title>The SDK · AutoDrive</title>
 </svelte:head>
 
-<!-- How to script: a short guide. Write it in plain HTML below; links to
-     other pages use {base}, e.g. <a href={`${base}/script/editor`}>. -->
+<!-- WRITE AND CONTROL A VEHICLE: a short guide. Write it in plain HTML below; links to
+     other pages use {base}, e.g. <a href={`${base}/the-sdk/editor`}>. -->
 <article class="post">
-  <h1>HOW TO SCRIPT</h1>
+  <h1>WRITE AND CONTROL A VEHICLE</h1>
   <p class="lead">A short guide to writing your first driving script.</p>
 
   <h2>Write in the editor</h2>
   <p>
-    Open the <a href={`${base}/script/editor`}>editor</a> to write and run a
-    script in your browser.
+    Open the <a href={`${base}/the-sdk/editor`}>editor</a> to write and run a script
+    in your browser.
   </p>
 
   <h2>Upload from your own tools</h2>
   <p>
-    Generate an <a href={`${base}/script/api-key`}>API key</a> to upload
-    scripts without the editor.
+    Generate an <a href="#api-key">API key</a> to upload scripts
+    without the editor.
   </p>
 </article>
+
+<section id="api-key">
+  <ApiKey />
+</section>
 
 <style>
   .post {

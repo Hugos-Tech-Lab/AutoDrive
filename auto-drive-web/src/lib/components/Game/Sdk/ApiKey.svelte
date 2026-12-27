@@ -117,10 +117,6 @@
   }
 </script>
 
-<svelte:head>
-  <title>API key · AutoDrive</title>
-</svelte:head>
-
 <AccountPanel title="API KEY">
   {#if auth.current.status === "LOADING"}
     <p class="loading">…</p>

@@ -28,21 +28,23 @@
 
   const items = [
     { slug: "", label: "HOME" },
+    { slug: "lab-floor", label: "LAB FLOOR" },
     { slug: "vehicles", label: "VEHICLES" },
-    { slug: "mini-games", label: "MINI GAMES" },
-    { slug: "script", label: "SCRIPT" },
+    { slug: "leaderboards", label: "LEADERBOARDS" },
+    { slug: "the-sdk", label: "THE SDK" },
   ];
 
   // These tabs expand into their pages while you're in them.
   const subPages: Record<string, { slug: string; label: string }[]> = {
-    "mini-games": [
-      { slug: "mini-games/line-follower", label: "LINE FOLLOWER" },
-      { slug: "mini-games/checkpoint", label: "CHECKPOINT" },
+    leaderboards: [
+      { slug: "leaderboards/line-follower", label: "LINE FOLLOWER" },
+      { slug: "leaderboards/checkpoint", label: "CHECKPOINT" },
     ],
-    script: [
-      { slug: "script/api-key", label: "API KEY" },
-      { slug: "script/editor", label: "WEB EDITOR" },
-      { slug: "script/deploy", label: "WEB DEPLOY" },
+    "the-sdk": [
+      { slug: "the-sdk/editor", label: "WEB EDITOR (CYTH)" },
+      { slug: "the-sdk/rust", label: "RUST" },
+      { slug: "the-sdk/c-cpp", label: "C / C++" },
+      { slug: "the-sdk/other-languages", label: "OTHER LANGUAGES" },
     ],
   };
 
@@ -127,7 +129,7 @@
   provideLabFeed(feed);
   onMount(() => feed.start());
 
-  // Lab workers' auto deploy (switched on in the vehicles panel). It lives
+  // Lab workers' auto deploy (switched on in the vehicle panel on LAB FLOOR). It lives
   // here so it carries on while they look at other pages.
   const autoDeploy = createAutoDeploy(feed);
   provideAutoDeploy(autoDeploy);

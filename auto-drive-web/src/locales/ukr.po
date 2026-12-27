@@ -110,6 +110,7 @@ msgstr "ЕЛ. ПОШТА"
 msgid "LAB WORKER"
 msgstr "ПРАЦІВНИК ЛАБОРАТОРІЇ"
 
+#: src/lib/components/Game/MiniGames/Leaderboard.svelte
 #: src/routes/[locale]/(home)/account/+page.svelte
 msgid "PLAYER"
 msgstr "ГРАВЕЦЬ"
@@ -552,9 +553,8 @@ msgstr ""
 msgid "Back to account"
 msgstr ""
 
-#: src/routes/[locale]/+layout.svelte
-msgid "Script"
-msgstr ""
+#~ msgid "Script"
+#~ msgstr ""
 
 #~ msgid "Give the key a name, so you know where it's used."
 #~ msgstr ""
@@ -808,9 +808,8 @@ msgstr ""
 msgid "<0/> {0} A LOOK."
 msgstr ""
 
-#: src/lib/components/Game/Home/LabWorkerHome.svelte
-msgid "CHECK THE <0>CARS.</0>"
-msgstr ""
+#~ msgid "CHECK THE <0>CARS.</0>"
+#~ msgstr ""
 
 #: src/lib/components/Game/Home/LabWorkerHome.svelte
 msgid "CHECK VEHICLES"
@@ -821,9 +820,8 @@ msgstr ""
 msgid "LAB WORKER · {0}"
 msgstr ""
 
-#: src/lib/components/Game/Home/LabWorkerHome.svelte
-msgid "See every car in the lab, what it's doing, and how its last run ended."
-msgstr ""
+#~ msgid "See every car in the lab, what it's doing, and how its last run ended."
+#~ msgstr ""
 
 #: src/lib/components/Game/Home/LabWorkerHome.svelte
 msgid "SYSTEMS"
@@ -1130,4 +1128,85 @@ msgstr ""
 
 #: src/lib/components/Game/Vehicles/VehicleReadout.svelte
 msgid "RUNNER MCU UPTIME"
+msgstr ""
+
+#: src/routes/[locale]/mini-games/line-follower/+page.svelte
+msgid "Line Follower · AutoDrive"
+msgstr ""
+
+#: src/lib/components/Game/MiniGames/Leaderboard.svelte
+msgid "Week"
+msgstr ""
+
+#: src/lib/components/Game/MiniGames/Leaderboard.svelte
+msgid "CURRENT WEEK"
+msgstr ""
+
+#. 0: w.number
+#: src/lib/components/Game/MiniGames/Leaderboard.svelte
+msgid "WEEK {0}"
+msgstr ""
+
+#: src/lib/components/Game/MiniGames/Leaderboard.svelte
+msgid "BEST TIME"
+msgstr ""
+
+#: src/lib/components/Game/MiniGames/Leaderboard.svelte
+msgid "No results yet."
+msgstr ""
+
+#: src/routes/[locale]/mini-games/checkpoint/+page.svelte
+msgid "Checkpoint · AutoDrive"
+msgstr ""
+
+#~ msgid "HELLO AGAIN AT THE <0>LAB.</0>"
+#~ msgstr ""
+
+#~ msgid "Check the vehicles, and how its last run ended."
+#~ msgstr ""
+
+#: src/lib/components/Game/Home/LabWorkerHome.svelte
+msgid "Check the vehicles, and how the last run ended."
+msgstr ""
+
+#~ msgid "HELLO AGAIN FROM THE <0>LAB.</0>"
+#~ msgstr ""
+
+#: src/lib/components/Game/Home/LabWorkerHome.svelte
+msgid "HELLO FROM THE <0>LAB.</0>"
+msgstr ""
+
+#~ msgid "Write a throw away single use script "
+#~ msgstr ""
+
+#~ msgid "Write a disposable single use script "
+#~ msgstr ""
+
+#~ msgid "Write a disposable single use script to accelarate the car to a "
+#~ msgstr ""
+
+#~ msgid "Write a disposable single use script to accelarate the car to checkpoint(s) and to a finish"
+#~ msgstr ""
+
+#~ msgid "Write a disposable script to accelarate the car to checkpoint(s) getting the fastest time."
+#~ msgstr ""
+
+#~ msgid "Write a disposable script to accelarate the car to checkpoint(s) to get the fastest time. Your time might effectively show here immediately."
+#~ msgstr ""
+
+#~ msgid "Disposable scripts to accelarate the car to checkpoint(s) to get the fastest time. Your time might effectively show here immediately."
+#~ msgstr ""
+
+#: src/routes/[locale]/mini-games/checkpoint/+page.svelte
+msgid "Code a disposable script to accelarate the car to checkpoint(s) to get the fastest time. Your time might effectively show here immediately."
+msgstr ""
+
+#~ msgid "Code a reusable algorithm that will survive arena updates. Times here are old algorithms   "
+#~ msgstr ""
+
+#~ msgid "Code a reusable algorithm that will survive arena updates. Times here are algorithms   "
+#~ msgstr ""
+
+#: src/routes/[locale]/mini-games/line-follower/+page.svelte
+msgid "Code a reusable algorithm that will survive arena updates. Times here are algorithms tested on previous line layouts. "
 msgstr ""

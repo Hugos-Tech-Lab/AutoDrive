@@ -62,7 +62,7 @@
       hint: "Send a script to the lab queue.",
     },
     {
-      href: `${base}/the-sdk/api-key`,
+      href: `${base}/the-sdk#api-key`,
       label: "API KEY",
       hint: "Upload from your own tools.",
     },

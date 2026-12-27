@@ -41,7 +41,6 @@
       { slug: "leaderboards/checkpoint", label: "CHECKPOINT" },
     ],
     "the-sdk": [
-      { slug: "the-sdk/api-key", label: "API KEY" },
       { slug: "the-sdk/editor", label: "WEB EDITOR (CYTH)" },
       { slug: "the-sdk/rust", label: "RUST" },
       { slug: "the-sdk/c-cpp", label: "C / C++" },

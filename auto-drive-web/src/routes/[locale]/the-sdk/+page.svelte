@@ -1,5 +1,6 @@
 <script lang="ts">
   import { page } from "$app/state";
+  import ApiKey from "$lib/components/Game/Sdk/ApiKey.svelte";
 
   const base = $derived(`/${page.params.locale}`);
 </script>
@@ -22,10 +23,14 @@
 
   <h2>Upload from your own tools</h2>
   <p>
-    Generate an <a href={`${base}/the-sdk/api-key`}>API key</a> to upload scripts
+    Generate an <a href="#api-key">API key</a> to upload scripts
     without the editor.
   </p>
 </article>
+
+<section id="api-key">
+  <ApiKey />
+</section>
 
 <style>
   .post {

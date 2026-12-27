@@ -556,26 +556,25 @@ msgstr ""
 #~ msgid "Give the key a name, so you know where it's used."
 #~ msgstr ""
 
-#: src/routes/[locale]/the-sdk/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "Couldn't copy. Select the key and copy it by hand."
 msgstr ""
 
-#: src/routes/[locale]/the-sdk/api-key/+page.svelte
-msgid "API key · AutoDrive"
-msgstr ""
+#~ msgid "API key · AutoDrive"
+#~ msgstr ""
 
 #~ msgid "An API key lets your own tools upload scripts to AutoDrive for you."
 #~ msgstr ""
 
-#: src/routes/[locale]/the-sdk/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "SIGN IN TO GET A KEY"
 msgstr ""
 
-#: src/routes/[locale]/the-sdk/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "DONE"
 msgstr ""
 
-#: src/routes/[locale]/the-sdk/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "Key created. Copy it now: it won't be shown again."
 msgstr ""
 
@@ -588,7 +587,7 @@ msgstr ""
 #~ msgid "KEY NAME <0/> <1><0/></1>"
 #~ msgstr ""
 
-#: src/routes/[locale]/the-sdk/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "GENERATE KEY"
 msgstr ""
 
@@ -596,7 +595,7 @@ msgstr ""
 #~ msgstr ""
 
 #. 0: formatDate(key.created_at, locale); 1: key.last_used_at ? formatDate(key.last_used_at, locale) \\: "NEVER"
-#: src/routes/[locale]/the-sdk/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "MADE {0} · USED {1}"
 msgstr ""
 
@@ -606,11 +605,11 @@ msgstr ""
 #~ msgid "YOUR KEYS"
 #~ msgstr ""
 
-#: src/routes/[locale]/the-sdk/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "YOUR KEY"
 msgstr ""
 
-#: src/routes/[locale]/the-sdk/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "Lost it? Revoke it and generate a new one."
 msgstr ""
 
@@ -706,11 +705,11 @@ msgstr ""
 msgid "Upload a Wasm script to the lab's queue."
 msgstr ""
 
-#: src/routes/[locale]/the-sdk/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "An API key allows you to upload scripts to vehicles."
 msgstr ""
 
-#: src/routes/[locale]/the-sdk/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "An API key allows you to upload scripts to vehicles. Anyone with the key can upload as you, so keep it secret."
 msgstr ""
 

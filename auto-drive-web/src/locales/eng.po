@@ -556,26 +556,25 @@ msgstr "Back to account"
 #~ msgid "Give the key a name, so you know where it's used."
 #~ msgstr "Give the key a name, so you know where it's used."
 
-#: src/routes/[locale]/the-sdk/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "Couldn't copy. Select the key and copy it by hand."
 msgstr "Couldn't copy. Select the key and copy it by hand."
 
-#: src/routes/[locale]/the-sdk/api-key/+page.svelte
-msgid "API key · AutoDrive"
-msgstr "API key · AutoDrive"
+#~ msgid "API key · AutoDrive"
+#~ msgstr "API key · AutoDrive"
 
 #~ msgid "An API key lets your own tools upload scripts to AutoDrive for you."
 #~ msgstr "An API key lets your own tools upload scripts to AutoDrive for you."
 
-#: src/routes/[locale]/the-sdk/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "SIGN IN TO GET A KEY"
 msgstr "SIGN IN TO GET A KEY"
 
-#: src/routes/[locale]/the-sdk/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "DONE"
 msgstr "DONE"
 
-#: src/routes/[locale]/the-sdk/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "Key created. Copy it now: it won't be shown again."
 msgstr "Key created. Copy it now: it won't be shown again."
 
@@ -588,7 +587,7 @@ msgstr "Key created. Copy it now: it won't be shown again."
 #~ msgid "KEY NAME <0/> <1><0/></1>"
 #~ msgstr "KEY NAME <0/> <1><0/></1>"
 
-#: src/routes/[locale]/the-sdk/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "GENERATE KEY"
 msgstr "GENERATE KEY"
 
@@ -596,7 +595,7 @@ msgstr "GENERATE KEY"
 #~ msgstr "No keys yet."
 
 #. 0: formatDate(key.created_at, locale); 1: key.last_used_at ? formatDate(key.last_used_at, locale) \\: "NEVER"
-#: src/routes/[locale]/the-sdk/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "MADE {0} · USED {1}"
 msgstr "MADE {0} · USED {1}"
 
@@ -606,11 +605,11 @@ msgstr "MADE {0} · USED {1}"
 #~ msgid "YOUR KEYS"
 #~ msgstr "YOUR KEYS"
 
-#: src/routes/[locale]/the-sdk/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "YOUR KEY"
 msgstr "YOUR KEY"
 
-#: src/routes/[locale]/the-sdk/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "Lost it? Revoke it and generate a new one."
 msgstr "Lost it? Revoke it and generate a new one."
 
@@ -706,11 +705,11 @@ msgstr "Send a compiled script (.wasm, up to {0} KB) straight to the lab's queue
 msgid "Upload a Wasm script to the lab's queue."
 msgstr "Upload a Wasm script to the lab's queue."
 
-#: src/routes/[locale]/the-sdk/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "An API key allows you to upload scripts to vehicles."
 msgstr "An API key allows you to upload scripts to vehicles."
 
-#: src/routes/[locale]/the-sdk/api-key/+page.svelte
+#: src/lib/components/Game/Sdk/ApiKey.svelte
 msgid "An API key allows you to upload scripts to vehicles. Anyone with the key can upload as you, so keep it secret."
 msgstr "An API key allows you to upload scripts to vehicles. Anyone with the key can upload as you, so keep it secret."
 

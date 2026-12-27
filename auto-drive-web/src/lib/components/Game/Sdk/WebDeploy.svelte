@@ -119,10 +119,6 @@
   }
 </script>
 
-<svelte:head>
-  <title>Web deploy · AutoDrive</title>
-</svelte:head>
-
 <AccountPanel title="WEB DEPLOY" wide>
   {#if auth.current.status === "LOADING"}
     <p class="loading">…</p>

@@ -640,70 +640,69 @@ msgstr ""
 msgid "Generate an <0>API key</0> to upload scripts without the editor."
 msgstr ""
 
-#: src/routes/[locale]/the-sdk/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "Pick a compiled script (.wasm) to send."
 msgstr ""
 
 #. 0: Math.ceil(file.size / 1024); 1: MAX_SCRIPT_BYTES / 1024
-#: src/routes/[locale]/the-sdk/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "That file is {0} KB. Scripts can be at most {1} KB."
 msgstr ""
 
 #. 0: MAX_COMMENT - 1
-#: src/routes/[locale]/the-sdk/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "Comment: at most {0} characters."
 msgstr ""
 
-#: src/routes/[locale]/the-sdk/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "Stopped listening. The run carries on in the lab."
 msgstr ""
 
-#: src/routes/[locale]/the-sdk/deploy/+page.svelte
-msgid "Web deploy · AutoDrive"
-msgstr ""
+#~ msgid "Web deploy · AutoDrive"
+#~ msgstr ""
 
 #~ msgid "Send a compiled script straight to the lab's queue."
 #~ msgstr ""
 
-#: src/routes/[locale]/the-sdk/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "SIGN IN TO DEPLOY"
 msgstr ""
 
-#: src/routes/[locale]/the-sdk/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "STOP LISTENING"
 msgstr ""
 
-#: src/routes/[locale]/the-sdk/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "QUEUE SCRIPT"
 msgstr ""
 
-#: src/routes/[locale]/the-sdk/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "SCRIPT FILE <0/>"
 msgstr ""
 
-#: src/routes/[locale]/the-sdk/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "COMMENT <0/>"
 msgstr ""
 
-#: src/routes/[locale]/the-sdk/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "LOG"
 msgstr ""
 
 #. 0: runUuid ?? "…"
-#: src/routes/[locale]/the-sdk/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "RUN {0}"
 msgstr ""
 
-#: src/routes/[locale]/the-sdk/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "Sending…"
 msgstr ""
 
 #. 0: MAX_SCRIPT_BYTES / 1024
-#: src/routes/[locale]/the-sdk/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "Send a compiled script (.wasm, up to {0} KB) straight to the lab's queue, and watch its log here."
 msgstr ""
 
-#: src/routes/[locale]/the-sdk/deploy/+page.svelte
+#: src/lib/components/Game/Sdk/WebDeploy.svelte
 msgid "Upload a Wasm script to the lab's queue."
 msgstr ""
 
@@ -1231,4 +1230,12 @@ msgstr ""
 
 #: src/routes/[locale]/the-sdk/rust/+page.svelte
 msgid "Rust · AutoDrive"
+msgstr ""
+
+#: src/routes/[locale]/the-sdk/other-languages/+page.svelte
+msgid "Other languages · AutoDrive"
+msgstr ""
+
+#: src/routes/[locale]/the-sdk/other-languages/+page.svelte
+msgid "OTHER LANGUAGES"
 msgstr ""

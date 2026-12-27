@@ -57,7 +57,7 @@
       hint: "A short guide to your first script.",
     },
     {
-      href: `${base}/the-sdk/deploy`,
+      href: `${base}/the-sdk/other-languages#web-deploy`,
       label: "WEB DEPLOY",
       hint: "Send a script to the lab queue.",
     },

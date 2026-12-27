@@ -45,7 +45,7 @@
       { slug: "the-sdk/editor", label: "WEB EDITOR (CYTH)" },
       { slug: "the-sdk/rust", label: "RUST" },
       { slug: "the-sdk/c-cpp", label: "C / C++" },
-      { slug: "the-sdk/deploy", label: "WEB DEPLOY" },
+      { slug: "the-sdk/other-languages", label: "OTHER LANGUAGES" },
     ],
   };
 

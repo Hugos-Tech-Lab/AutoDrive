@@ -1130,7 +1130,7 @@ msgstr "CORE MCU UPTIME"
 msgid "RUNNER MCU UPTIME"
 msgstr "RUNNER MCU UPTIME"
 
-#: src/routes/[locale]/mini-games/line-follower/+page.svelte
+#: src/routes/[locale]/leaderboards/line-follower/+page.svelte
 msgid "Line Follower · AutoDrive"
 msgstr "Line Follower · AutoDrive"
 
@@ -1155,7 +1155,7 @@ msgstr "BEST TIME"
 msgid "No results yet."
 msgstr "No results yet."
 
-#: src/routes/[locale]/mini-games/checkpoint/+page.svelte
+#: src/routes/[locale]/leaderboards/checkpoint/+page.svelte
 msgid "Checkpoint · AutoDrive"
 msgstr "Checkpoint · AutoDrive"
 
@@ -1197,7 +1197,7 @@ msgstr "HELLO FROM THE <0>LAB.</0>"
 #~ msgid "Disposable scripts to accelarate the car to checkpoint(s) to get the fastest time. Your time might effectively show here immediately."
 #~ msgstr "Disposable scripts to accelarate the car to checkpoint(s) to get the fastest time. Your time might effectively show here immediately."
 
-#: src/routes/[locale]/mini-games/checkpoint/+page.svelte
+#: src/routes/[locale]/leaderboards/checkpoint/+page.svelte
 msgid "Code a disposable script to accelarate the car to checkpoint(s) to get the fastest time. Your time might effectively show here immediately."
 msgstr "Code a disposable script to accelarate the car to checkpoint(s) to get the fastest time. Your time might effectively show here immediately."
 
@@ -1207,7 +1207,7 @@ msgstr "Code a disposable script to accelarate the car to checkpoint(s) to get t
 #~ msgid "Code a reusable algorithm that will survive arena updates. Times here are algorithms   "
 #~ msgstr "Code a reusable algorithm that will survive arena updates. Times here are algorithms   "
 
-#: src/routes/[locale]/mini-games/line-follower/+page.svelte
+#: src/routes/[locale]/leaderboards/line-follower/+page.svelte
 msgid "Code a reusable algorithm that will survive arena updates. Times here are algorithms tested on previous line layouts. "
 msgstr "Code a reusable algorithm that will survive arena updates. Times here are algorithms tested on previous line layouts. "
 

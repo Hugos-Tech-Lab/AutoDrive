@@ -1130,7 +1130,7 @@ msgstr ""
 msgid "RUNNER MCU UPTIME"
 msgstr ""
 
-#: src/routes/[locale]/mini-games/line-follower/+page.svelte
+#: src/routes/[locale]/leaderboards/line-follower/+page.svelte
 msgid "Line Follower · AutoDrive"
 msgstr ""
 
@@ -1155,7 +1155,7 @@ msgstr ""
 msgid "No results yet."
 msgstr ""
 
-#: src/routes/[locale]/mini-games/checkpoint/+page.svelte
+#: src/routes/[locale]/leaderboards/checkpoint/+page.svelte
 msgid "Checkpoint · AutoDrive"
 msgstr ""
 
@@ -1197,7 +1197,7 @@ msgstr ""
 #~ msgid "Disposable scripts to accelarate the car to checkpoint(s) to get the fastest time. Your time might effectively show here immediately."
 #~ msgstr ""
 
-#: src/routes/[locale]/mini-games/checkpoint/+page.svelte
+#: src/routes/[locale]/leaderboards/checkpoint/+page.svelte
 msgid "Code a disposable script to accelarate the car to checkpoint(s) to get the fastest time. Your time might effectively show here immediately."
 msgstr ""
 
@@ -1207,7 +1207,7 @@ msgstr ""
 #~ msgid "Code a reusable algorithm that will survive arena updates. Times here are algorithms   "
 #~ msgstr ""
 
-#: src/routes/[locale]/mini-games/line-follower/+page.svelte
+#: src/routes/[locale]/leaderboards/line-follower/+page.svelte
 msgid "Code a reusable algorithm that will survive arena updates. Times here are algorithms tested on previous line layouts. "
 msgstr ""
 

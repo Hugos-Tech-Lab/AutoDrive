@@ -30,15 +30,15 @@
     { slug: "", label: "HOME" },
     { slug: "lab-floor", label: "LAB FLOOR" },
     { slug: "vehicles", label: "VEHICLES" },
-    { slug: "mini-games", label: "MINI GAMES" },
+    { slug: "leaderboards", label: "LEADERBOARDS" },
     { slug: "script", label: "SCRIPT" },
   ];
 
   // These tabs expand into their pages while you're in them.
   const subPages: Record<string, { slug: string; label: string }[]> = {
-    "mini-games": [
-      { slug: "mini-games/line-follower", label: "LINE FOLLOWER" },
-      { slug: "mini-games/checkpoint", label: "CHECKPOINT" },
+    leaderboards: [
+      { slug: "leaderboards/line-follower", label: "LINE FOLLOWER" },
+      { slug: "leaderboards/checkpoint", label: "CHECKPOINT" },
     ],
     script: [
       { slug: "script/api-key", label: "API KEY" },

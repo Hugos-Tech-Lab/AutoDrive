@@ -8,6 +8,9 @@ RUN npm ci && npm install --no-save @rolldown/binding-linux-x64-gnu lightningcss
 
 COPY auto-drive-web/ .
 
+# The generated C header, shown on the site (the $sdk-c alias in svelte.config.js).
+COPY auto-drive-sdk-c/the_beginner_car_wasm_protocol.h /auto-drive-sdk-c/
+
 RUN npm run build
 
 

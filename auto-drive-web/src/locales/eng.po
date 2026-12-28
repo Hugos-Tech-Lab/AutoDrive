@@ -1238,3 +1238,199 @@ msgstr "Other languages · AutoDrive"
 #: src/routes/[locale]/the-sdk/other-languages/+page.svelte
 msgid "OTHER LANGUAGES"
 msgstr "OTHER LANGUAGES"
+
+#: src/lib/components/Game/Sdk/CodeBlock.svelte
+msgid "COPIED"
+msgstr "COPIED"
+
+#: src/lib/components/Game/Sdk/CodeBlock.svelte
+msgid "COPY FAILED"
+msgstr "COPY FAILED"
+
+#: src/lib/components/Game/Sdk/CodeBlock.svelte
+msgid "COPY"
+msgstr "COPY"
+
+#~ msgid "A 32-bit WebAssembly module (wasm32) of at most {0} KB."
+#~ msgstr "A 32-bit WebAssembly module (wasm32) of at most {0} KB."
+
+#~ msgid "It exports a function named <0/> that takes no parameters. The car calls it once, and the run ends when it returns."
+#~ msgstr "It exports a function named <0/> that takes no parameters. The car calls it once, and the run ends when it returns."
+
+#~ msgid "It imports only the functions listed below, from the module named <0/>. Build without WASI or a JavaScript runtime."
+#~ msgstr "It imports only the functions listed below, from the module named <0/>. Build without WASI or a JavaScript runtime."
+
+#~ msgid "Memory on the car is small. Our Rust SDK uses one 64 KB page with a 16 KB stack, which is a good starting point."
+#~ msgstr "Memory on the car is small. Our Rust SDK uses one 64 KB page with a 16 KB stack, which is a good starting point."
+
+#~ msgid "Every integer and pointer in it is an <0/> in WebAssembly."
+#~ msgstr "Every integer and pointer in it is an <0/> in WebAssembly."
+
+#~ msgid "Text is passed to <0/> as an address in your module's memory and a length in bytes, encoded as UTF-8."
+#~ msgstr "Text is passed to <0/> as an address in your module's memory and a length in bytes, encoded as UTF-8."
+
+#~ msgid "Functions with an <0/> parameter write their result to your memory. Pass the address of a free space the size of the struct."
+#~ msgstr "Functions with an <0/> parameter write their result to your memory. Pass the address of a free space the size of the struct."
+
+#~ msgid "Motor power goes from <0/> (full speed backwards) to <1/> (full speed forward), and <2/> stops the motor."
+#~ msgstr "Motor power goes from <0/> (full speed backwards) to <1/> (full speed forward), and <2/> stops the motor."
+
+#~ msgid "<0/> and <1/> don't work yet, so don't call them. Use <2/> to measure time."
+#~ msgstr "<0/> and <1/> don't work yet, so don't call them. Use <2/> to measure time."
+
+#~ msgid "Your language isn't supported yet? If it compiles to WebAssembly, it can still drive the car. Here's a small technical guide."
+#~ msgstr "Your language isn't supported yet? If it compiles to WebAssembly, it can still drive the car. Here's a small technical guide."
+
+#: src/routes/[locale]/the-sdk/other-languages/+page.svelte
+msgid "What the car runs"
+msgstr "What the car runs"
+
+#~ msgid "A minimal script"
+#~ msgstr "A minimal script"
+
+#: src/routes/[locale]/the-sdk/other-languages/+page.svelte
+msgid "This is the shape your compiler's output needs to have, in WebAssembly's text format:"
+msgstr "This is the shape your compiler's output needs to have, in WebAssembly's text format:"
+
+#~ msgid "Your API imports"
+#~ msgstr "Your API imports"
+
+#: src/routes/[locale]/the-sdk/other-languages/+page.svelte
+msgid "This C header is generated from the car's firmware. Declare the functions you need as imports in your language, using the same names."
+msgstr "This C header is generated from the car's firmware. Declare the functions you need as imports in your language, using the same names."
+
+#~ msgid "Reading the header"
+#~ msgstr "Reading the header"
+
+#~ msgid "Keep in touch with the car"
+#~ msgstr "Keep in touch with the car"
+
+#~ msgid "A script that goes 2 seconds without contacting the car is stopped. Call <0/> in every long loop: it counts as contact, and it lets a cancelled run stop. It waits at most 255 ms, so repeat it for longer pauses."
+#~ msgstr "A script that goes 2 seconds without contacting the car is stopped. Call <0/> in every long loop: it counts as contact, and it lets a cancelled run stop. It waits at most 255 ms, so repeat it for longer pauses."
+
+#: src/routes/[locale]/the-sdk/other-languages/+page.svelte
+msgid "Run it"
+msgstr "Run it"
+
+#: src/routes/[locale]/the-sdk/other-languages/+page.svelte
+msgid "Upload your <0/> file below. Whatever you print appears in the log."
+msgstr "Upload your <0/> file below. Whatever you print appears in the log."
+
+#: src/routes/[locale]/the-sdk/rust/+page.svelte
+msgid "RUST"
+msgstr "RUST"
+
+#: src/routes/[locale]/the-sdk/c-cpp/+page.svelte
+#: src/routes/[locale]/the-sdk/rust/+page.svelte
+msgid "TODO"
+msgstr "TODO"
+
+#: src/routes/[locale]/the-sdk/c-cpp/+page.svelte
+msgid "C / C++"
+msgstr "C / C++"
+
+#~ msgid "Your language isn't supported yet? If it compiles to WebAssembly (WASM), it can still drive the car. Here's a small technical guide."
+#~ msgstr "Your language isn't supported yet? If it compiles to WebAssembly (WASM), it can still drive the car. Here's a small technical guide."
+
+#~ msgid "Your language isn't supported yet? If it compiles to WebAssembly (WASM), it can still drive the car. Here's a small quite technical guide."
+#~ msgstr "Your language isn't supported yet? If it compiles to WebAssembly (WASM), it can still drive the car. Here's a small quite technical guide."
+
+#~ msgid "Your language isn't supported yet? If it compiles to WebAssembly (WASM), it can still drive the car. Here's a small, quite technical guide."
+#~ msgstr "Your language isn't supported yet? If it compiles to WebAssembly (WASM), it can still drive the car. Here's a small, quite technical guide."
+
+#~ msgid "Your language isn't supported yet? If it compiles to WebAssembly (WASM), it can still drive the car. Here's a small technical guide for advanced users wishing to learn more about the details."
+#~ msgstr "Your language isn't supported yet? If it compiles to WebAssembly (WASM), it can still drive the car. Here's a small technical guide for advanced users wishing to learn more about the details."
+
+#~ msgid "A 32-bit WebAssembly module (wasm32)."
+#~ msgstr "A 32-bit WebAssembly module (wasm32)."
+
+#~ msgid "It imports only the functions listed below, from the module named <0/>."
+#~ msgstr "It imports only the functions listed below, from the module named <0/>."
+
+#~ msgid "It imports only the functions listed below, from the module named <0/>, therefore build without a JavaScript runtime or without without WASI."
+#~ msgstr "It imports only the functions listed below, from the module named <0/>, therefore build without a JavaScript runtime or without without WASI."
+
+#: src/routes/[locale]/the-sdk/other-languages/+page.svelte
+msgid "The script exports a function named <0/> that takes no parameters. The car calls it once, and the run ends when it returns."
+msgstr "The script exports a function named <0/> that takes no parameters. The car calls it once, and the run ends when it returns."
+
+#: src/routes/[locale]/the-sdk/other-languages/+page.svelte
+msgid "The script imports only the functions listed below, from the module named <0/>, therefore build without a JavaScript runtime or without without WASI."
+msgstr "The script imports only the functions listed below, from the module named <0/>, therefore build without a JavaScript runtime or without without WASI."
+
+#: src/routes/[locale]/the-sdk/other-languages/+page.svelte
+msgid "The API imports"
+msgstr "The API imports"
+
+#~ msgid "A script, which is a 32-bit WebAssembly module (wasm32)."
+#~ msgstr "A script, which is a 32-bit WebAssembly module (wasm32)."
+
+#~ msgid "Your language isn't supported yet? If it compiles to WebAssembly (Wasm), it can still drive the car. Here's a small technical guide for advanced users wishing to learn more about the details."
+#~ msgstr "Your language isn't supported yet? If it compiles to WebAssembly (Wasm), it can still drive the car. Here's a small technical guide for advanced users wishing to learn more about the details."
+
+#: src/routes/[locale]/the-sdk/other-languages/+page.svelte
+msgid "The script, which is a 32-bit WebAssembly module (wasm32)."
+msgstr "The script, which is a 32-bit WebAssembly module (wasm32)."
+
+#: src/routes/[locale]/the-sdk/other-languages/+page.svelte
+msgid "Example script in .wat"
+msgstr "Example script in .wat"
+
+#~ msgid "Your language isn't supported yet? If it compiles to WebAssembly (Wasm), it can still drive the car. Here's a small technical guide."
+#~ msgstr "Your language isn't supported yet? If it compiles to WebAssembly (Wasm), it can still drive the car. Here's a small technical guide."
+
+#~ msgid "for advanced users wishing to learn more about the details."
+#~ msgstr "for advanced users wishing to learn more about the details."
+
+#~ msgid "Note: we provide SDKs in various languages (C / C++ / Rust / maybe more..?) which the for advanced users wishing to learn more about the details."
+#~ msgstr "Note: we provide SDKs in various languages (C / C++ / Rust / maybe more..?) which the for advanced users wishing to learn more about the details."
+
+#~ msgid "Note: we provide SDKs in various languages (C / C++ / Rust) which the for advanced users wishing to learn more about the details."
+#~ msgstr "Note: we provide SDKs in various languages (C / C++ / Rust) which the for advanced users wishing to learn more about the details."
+
+#~ msgid "Note: we provide SDKs in various languages (C / C++ / Rust) which abstracts these details, meaning, if you're consuming the SDK properly and without errors, you can already drive the car without understanding these lower level fundamentals. advanced users wishing to learn more about the details."
+#~ msgstr "Note: we provide SDKs in various languages (C / C++ / Rust) which abstracts these details, meaning, if you're consuming the SDK properly and without errors, you can already drive the car without understanding these lower level fundamentals. advanced users wishing to learn more about the details."
+
+#~ msgid "Note: we provide SDKs in various languages (C / C++ / Rust) which abstracts the following details, meaning, if you're consuming the SDK properly and without errors, you can already drive the car without understanding these lower level fundamentals. advanced users wishing to learn more about the details."
+#~ msgstr "Note: we provide SDKs in various languages (C / C++ / Rust) which abstracts the following details, meaning, if you're consuming the SDK properly and without errors, you can already drive the car without understanding these lower level fundamentals. advanced users wishing to learn more about the details."
+
+#~ msgid "Note: we provide SDKs in various languages (C / C++ / Rust) which abstracts the following details, meaning, if you're consuming an SDK properly and without errors, you can already drive the car without understanding these lower level fundamentals. advanced users wishing to learn more about the details."
+#~ msgstr "Note: we provide SDKs in various languages (C / C++ / Rust) which abstracts the following details, meaning, if you're consuming an SDK properly and without errors, you can already drive the car without understanding these lower level fundamentals. advanced users wishing to learn more about the details."
+
+#~ msgid "Note: we provide SDKs in various languages (C / C++ / Rust) which abstracts the following details, meaning, if you're consuming an SDK properly, more than likely you can already drive the car without understanding these lower level fundamentals. advanced users wishing to learn more about the details."
+#~ msgstr "Note: we provide SDKs in various languages (C / C++ / Rust) which abstracts the following details, meaning, if you're consuming an SDK properly, more than likely you can already drive the car without understanding these lower level fundamentals. advanced users wishing to learn more about the details."
+
+#~ msgid "Note: we provide SDKs in various languages (C / C++ / Rust) which abstracts the following details, meaning, if you're consuming an SDK properly, then more than likely you can already drive the car without understanding these lower level fundamentals. advanced users wishing to learn more about the details."
+#~ msgstr "Note: we provide SDKs in various languages (C / C++ / Rust) which abstracts the following details, meaning, if you're consuming an SDK properly, then more than likely you can already drive the car without understanding these lower level fundamentals. advanced users wishing to learn more about the details."
+
+#~ msgid "Note: we provide SDKs in various languages (C / C++ / Rust) which abstracts the following details, meaning, if you're consuming an SDK properly, then more than likely you can drive the car without understanding these lower level fundamentals. advanced users wishing to learn more about the details."
+#~ msgstr "Note: we provide SDKs in various languages (C / C++ / Rust) which abstracts the following details, meaning, if you're consuming an SDK properly, then more than likely you can drive the car without understanding these lower level fundamentals. advanced users wishing to learn more about the details."
+
+#~ msgid "Note: we provide SDKs in various languages (C / C++ / Rust) which abstracts the following details, meaning, if you're consuming an SDK properly, then more than likely you can drive the car without understanding the following lower level fundamentals. advanced users wishing to learn more about the details."
+#~ msgstr "Note: we provide SDKs in various languages (C / C++ / Rust) which abstracts the following details, meaning, if you're consuming an SDK properly, then more than likely you can drive the car without understanding the following lower level fundamentals. advanced users wishing to learn more about the details."
+
+#~ msgid "Note: we provide SDKs in various languages (C / C++ / Rust) which abstracts the following details, meaning, if you're consuming an SDK properly, then more than likely you can drive the car without understanding the following lower level fundamentals, which are for advanced users wishing to learn more, and perhaps integrate their own, or an unsupported language."
+#~ msgstr "Note: we provide SDKs in various languages (C / C++ / Rust) which abstracts the following details, meaning, if you're consuming an SDK properly, then more than likely you can drive the car without understanding the following lower level fundamentals, which are for advanced users wishing to learn more, and perhaps integrate their own, or an unsupported language."
+
+#~ msgid "Seems like your favourite language isn't supported yet? If it compiles to WebAssembly (Wasm), it can still drive the car. Here's a small technical guide."
+#~ msgstr "Seems like your favourite language isn't supported yet? If it compiles to WebAssembly (Wasm), it can still drive the car. Here's a small technical guide."
+
+#: src/routes/[locale]/the-sdk/other-languages/+page.svelte
+msgid "Seems like your favourite language isn't supported yet? If it compiles to WebAssembly (Wasm), it can still drive the car. Here's a small technical guide to get it on board."
+msgstr "Seems like your favourite language isn't supported yet? If it compiles to WebAssembly (Wasm), it can still drive the car. Here's a small technical guide to get it on board."
+
+#~ msgid "Note: we already provide SDKs in various languages that abstracts the following details, meaning, if you're consuming an SDK properly, then more than likely you can drive the car without understanding the following lower level fundamentals, which are for advanced users wishing to learn more, and perhaps integrate their own, or an unsupported language."
+#~ msgstr "Note: we already provide SDKs in various languages that abstracts the following details, meaning, if you're consuming an SDK properly, then more than likely you can drive the car without understanding the following lower level fundamentals, which are for advanced users wishing to learn more, and perhaps integrate their own, or an unsupported language."
+
+#~ msgid "Note: we already provide SDKs in various languages that abstracts the following details.., meaning, if you're consuming an SDK properly, then more than likely you can drive the car without understanding the following lower level fundamentals, which are for advanced users wishing to learn more, and perhaps integrate their own, or an unsupported language."
+#~ msgstr "Note: we already provide SDKs in various languages that abstracts the following details.., meaning, if you're consuming an SDK properly, then more than likely you can drive the car without understanding the following lower level fundamentals, which are for advanced users wishing to learn more, and perhaps integrate their own, or an unsupported language."
+
+#~ msgid "Note: we already provide SDKs in various languages that abstracts the following details.., meaning, if you're consuming an SDK properly, then more than likely you can drive the car without understanding the following lower level fundamentals. This page is for advanced users wishing to learn more, and perhaps integrate their own language, or an unsupported language."
+#~ msgstr "Note: we already provide SDKs in various languages that abstracts the following details.., meaning, if you're consuming an SDK properly, then more than likely you can drive the car without understanding the following lower level fundamentals. This page is for advanced users wishing to learn more, and perhaps integrate their own language, or an unsupported language."
+
+#~ msgid "Note: we already provide SDKs in various languages that abstracts the following details.., meaning, if you're consuming an SDK properly, then more than likely you can drive the car without understanding the following lower level fundamentals. This page is for advanced users wishing to learn more, and perhaps integrate their own, or an unsupported language."
+#~ msgstr "Note: we already provide SDKs in various languages that abstracts the following details.., meaning, if you're consuming an SDK properly, then more than likely you can drive the car without understanding the following lower level fundamentals. This page is for advanced users wishing to learn more, and perhaps integrate their own, or an unsupported language."
+
+#: src/routes/[locale]/the-sdk/other-languages/+page.svelte
+msgid "Note: we already provide SDKs in various languages that abstracts the following details.., meaning, if you're consuming an SDK properly, then more than likely you can drive the car without understanding the following lower level fundamentals. This page is for advanced users wishing to learn more, and perhaps integrate their own built, or an unsupported language."
+msgstr "Note: we already provide SDKs in various languages that abstracts the following details.., meaning, if you're consuming an SDK properly, then more than likely you can drive the car without understanding the following lower level fundamentals. This page is for advanced users wishing to learn more, and perhaps integrate their own built, or an unsupported language."

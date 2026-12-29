@@ -12,7 +12,10 @@
     provideVehicleHealth,
   } from "$lib/live/vehicleHealth.svelte";
   import { createLabFeed, provideLabFeed } from "$lib/live/labFeed.svelte";
-  import { createAutoDeploy, provideAutoDeploy } from "$lib/live/autoDeploy.svelte";
+  import {
+    createAutoDeploy,
+    provideAutoDeploy,
+  } from "$lib/live/autoDeploy.svelte";
   import StatusLeds, {
     type StatusLed,
   } from "$lib/components/Game/Panel/StatusLeds.svelte";
@@ -57,9 +60,21 @@
   // Pages nested under an account button (by its slug) that only show in the
   // menu while you're on them.
   const hiddenPages = [
-    { parent: "sign-in", slug: "sign-in/forgot-password", label: "FORGOT PASSWORD" },
-    { parent: "sign-in", slug: "sign-in/reset-password", label: "NEW PASSWORD" },
-    { parent: "account", slug: "account/change-password", label: "CHANGE PASSWORD" },
+    {
+      parent: "sign-in",
+      slug: "sign-in/forgot-password",
+      label: "FORGOT PASSWORD",
+    },
+    {
+      parent: "sign-in",
+      slug: "sign-in/reset-password",
+      label: "NEW PASSWORD",
+    },
+    {
+      parent: "account",
+      slug: "account/change-password",
+      label: "CHANGE PASSWORD",
+    },
   ];
   const accountSlugs = [
     "create-account",
@@ -149,7 +164,11 @@
       case "pending":
         return { label: plate, state: "pending", detail: "waiting for data" };
       default:
-        return { label: plate, state: "unknown", detail: "unknown, health feed lost" };
+        return {
+          label: plate,
+          state: "unknown",
+          detail: "unknown, health feed lost",
+        };
     }
   }
 
@@ -165,7 +184,11 @@
     // Script updates only reach the cloud from the edge computer in the lab.
     const edge: StatusLed =
       feed.connection === "offline"
-        ? { label: "EDGE", state: "unknown", detail: "unknown, cloud unreachable" }
+        ? {
+            label: "EDGE",
+            state: "unknown",
+            detail: "unknown, cloud unreachable",
+          }
         : feed.edgeReporting
           ? { label: "EDGE", state: "ok", detail: "reporting" }
           : { label: "EDGE", state: "pending", detail: "waiting for data" };
@@ -177,12 +200,26 @@
       detail: "no status available yet",
     });
 
-    const leds = [cloud, edge, ...vehicles.plates.map(plateLed), cam("CAM 1"), cam("CAM 2")];
+    const leds = [
+      cloud,
+      edge,
+      ...vehicles.plates.map(plateLed),
+      cam("CAM 1"),
+      cam("CAM 2"),
+    ];
     // Only lit while it matters: cars are being driven from this tab.
     if (autoDeploy.plate) {
-      leds.push({ label: "AUTO", state: "ok", detail: `deploying to ${autoDeploy.plate}` });
+      leds.push({
+        label: "AUTO",
+        state: "ok",
+        detail: `deploying to ${autoDeploy.plate}`,
+      });
     } else if (autoDeploy.error) {
-      leds.push({ label: "AUTO", state: "down", detail: "stopped, see the vehicle" });
+      leds.push({
+        label: "AUTO",
+        state: "down",
+        detail: "stopped, see the vehicle",
+      });
     }
     return leds;
   });
@@ -199,47 +236,90 @@
 <div class="shell">
   <header class="topbar">
     <div class="brand">
-      <a class="title" href={hrefFor("")}><span class="paint">AutoDrive</span></a>
+      <a class="title" href={hrefFor("")}>
+        <span class="paint">AutoDrive</span>
+      </a>
       <!-- Spray paint for the title's letters, used by .paint below. The
            letters are roughened at the edges and painted unevenly, over a
            speckled mist of overspray around them. -->
       <svg class="defs" aria-hidden="true">
-        <filter id="spray" x="-15%" y="-40%" width="130%" height="180%" color-interpolation-filters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise"/>
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.2" xChannelSelector="R" yChannelSelector="G" result="rough"/>
-          <feColorMatrix in="noise" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.1 0 0 0 0.5" result="coverage"/>
-          <feComposite in="rough" in2="coverage" operator="in" result="paint"/>
-          <feGaussianBlur in="SourceGraphic" stdDeviation="2.6" result="blur"/>
+        <filter
+          id="spray"
+          x="-15%"
+          y="-40%"
+          width="130%"
+          height="180%"
+          color-interpolation-filters="sRGB"
+        >
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.9"
+            numOctaves="2"
+            seed="7"
+            result="noise"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="noise"
+            scale="1.2"
+            xChannelSelector="R"
+            yChannelSelector="G"
+            result="rough"
+          />
+          <feColorMatrix
+            in="noise"
+            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.1 0 0 0 0.5"
+            result="coverage"
+          />
+          <feComposite in="rough" in2="coverage" operator="in" result="paint" />
+          <feGaussianBlur in="SourceGraphic" stdDeviation="2.6" result="blur" />
           <feComponentTransfer in="blur" result="mist">
-            <feFuncA type="linear" slope="2.2"/>
+            <feFuncA type="linear" slope="2.2" />
           </feComponentTransfer>
-          <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="12" result="fine"/>
-          <feColorMatrix in="fine" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  14 0 0 0 -8" result="dots"/>
-          <feComposite in="mist" in2="dots" operator="in" result="overspray"/>
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="1.6"
+            numOctaves="1"
+            seed="12"
+            result="fine"
+          />
+          <feColorMatrix
+            in="fine"
+            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  14 0 0 0 -8"
+            result="dots"
+          />
+          <feComposite in="mist" in2="dots" operator="in" result="overspray" />
           <!-- Inset, so the letters sit in the plate: shade inside their top
                left edges, a faint light inside the bottom right. Each edge
                is the letter minus itself shifted, softened, then kept
                within the paint. -->
-          <feOffset in="rough" dx="1" dy="1" result="down"/>
-          <feComposite in="rough" in2="down" operator="out" result="topEdge"/>
-          <feGaussianBlur in="topEdge" stdDeviation="0.5"/>
-          <feColorMatrix values="0 0 0 0 0.12  0 0 0 0 0.02  0 0 0 0 0.02  0 0 0 0.75 0"/>
-          <feComposite in2="paint" operator="in" result="shade"/>
-          <feOffset in="rough" dx="-1" dy="-1" result="up"/>
-          <feComposite in="rough" in2="up" operator="out" result="bottomEdge"/>
-          <feGaussianBlur in="bottomEdge" stdDeviation="0.5"/>
-          <feColorMatrix values="0 0 0 0 1  0 0 0 0 0.85  0 0 0 0 0.82  0 0 0 0.35 0"/>
-          <feComposite in2="paint" operator="in" result="light"/>
+          <feOffset in="rough" dx="1" dy="1" result="down" />
+          <feComposite in="rough" in2="down" operator="out" result="topEdge" />
+          <feGaussianBlur in="topEdge" stdDeviation="0.5" />
+          <feColorMatrix
+            values="0 0 0 0 0.12  0 0 0 0 0.02  0 0 0 0 0.02  0 0 0 0.75 0"
+          />
+          <feComposite in2="paint" operator="in" result="shade" />
+          <feOffset in="rough" dx="-1" dy="-1" result="up" />
+          <feComposite in="rough" in2="up" operator="out" result="bottomEdge" />
+          <feGaussianBlur in="bottomEdge" stdDeviation="0.5" />
+          <feColorMatrix
+            values="0 0 0 0 1  0 0 0 0 0.85  0 0 0 0 0.82  0 0 0 0.35 0"
+          />
+          <feComposite in2="paint" operator="in" result="light" />
           <!-- A small dark outline: the letters grown a little, in near
                black, behind the paint. -->
-          <feMorphology in="rough" operator="dilate" radius="0.5"/>
-          <feColorMatrix values="0 0 0 0 0.08  0 0 0 0 0.03  0 0 0 0 0.03  0 0 0 0.5 0" result="outline"/>
+          <feMorphology in="rough" operator="dilate" radius="0.5" />
+          <feColorMatrix
+            values="0 0 0 0 0.08  0 0 0 0 0.03  0 0 0 0 0.03  0 0 0 0.5 0"
+            result="outline"
+          />
           <feMerge>
-            <feMergeNode in="overspray"/>
-            <feMergeNode in="outline"/>
-            <feMergeNode in="paint"/>
-            <feMergeNode in="shade"/>
-            <feMergeNode in="light"/>
+            <feMergeNode in="overspray" />
+            <feMergeNode in="outline" />
+            <feMergeNode in="paint" />
+            <feMergeNode in="shade" />
+            <feMergeNode in="light" />
           </feMerge>
         </filter>
       </svg>
@@ -361,7 +441,9 @@
                      page itself already say so. -->
                 {#if vehicles.status !== "error"}
                   <li class="note">
-                    {vehicles.status === "ready" ? "NO CARS ONLINE" : "SCANNING…"}
+                    {vehicles.status === "ready"
+                      ? "NO CARS ONLINE"
+                      : "SCANNING…"}
                   </li>
                 {/if}
               {/each}
@@ -375,7 +457,9 @@
       <div class="counter" title="Runs started in the lab">
         <span class="engraved">SCRIPTS RAN</span>
         <span class="digits">
-          {feed.scriptsRan === null ? "---" : String(feed.scriptsRan).padStart(3, "0")}
+          {feed.scriptsRan === null
+            ? "---"
+            : String(feed.scriptsRan).padStart(3, "0")}
         </span>
       </div>
     </div>
@@ -412,7 +496,11 @@
     grid-template-areas:
       "top top"
       "menu stage";
-    background: repeating-linear-gradient(0deg, transparent 0 3px, #ffffff05 3px 4px),
+    background: repeating-linear-gradient(
+        0deg,
+        transparent 0 3px,
+        #ffffff05 3px 4px
+      ),
       var(--bg);
     color: var(--text);
     letter-spacing: 0.08em;
@@ -447,11 +535,21 @@
     border: 1px solid #111;
     /* A rivet at each end, then the same brushed, worn metal as the panels
        but a lighter steel. */
-    background:
-      radial-gradient(circle at 0.35em 50%, #c9ced5 0 1.5px, #5d636c 2.5px, #15171b 3.2px 3.8px, #0000 4.2px),
-      radial-gradient(circle at calc(100% - 0.35em) 50%, #c9ced5 0 1.5px, #5d636c 2.5px, #15171b 3.2px 3.8px, #0000 4.2px),
-      var(--metal-texture),
-      #737984;
+    background: radial-gradient(
+        circle at 0.35em 50%,
+        #c9ced5 0 1.5px,
+        #5d636c 2.5px,
+        #15171b 3.2px 3.8px,
+        #0000 4.2px
+      ),
+      radial-gradient(
+        circle at calc(100% - 0.35em) 50%,
+        #c9ced5 0 1.5px,
+        #5d636c 2.5px,
+        #15171b 3.2px 3.8px,
+        #0000 4.2px
+      ),
+      var(--metal-texture), #737984;
     /* Bevelled edges, a hard shadow on the bar and a soft one under it. */
     box-shadow:
       inset 1px 1px 0 #ffffff4d,
@@ -595,8 +693,20 @@
     height: 8px;
     pointer-events: none;
     background:
-      radial-gradient(circle at 4px 4px, #9aa1ab 0 2px, #1c1f24 2.5px 3.5px, transparent 4px) left / 8px 8px no-repeat,
-      radial-gradient(circle at 4px 4px, #9aa1ab 0 2px, #1c1f24 2.5px 3.5px, transparent 4px) right / 8px 8px no-repeat;
+      radial-gradient(
+          circle at 4px 4px,
+          #9aa1ab 0 2px,
+          #1c1f24 2.5px 3.5px,
+          transparent 4px
+        )
+        left / 8px 8px no-repeat,
+      radial-gradient(
+          circle at 4px 4px,
+          #9aa1ab 0 2px,
+          #1c1f24 2.5px 3.5px,
+          transparent 4px
+        )
+        right / 8px 8px no-repeat;
   }
 
   .topbar::before,
@@ -650,11 +760,17 @@
      texture (the last layer of --paint-wear) on every other and every third
      one, so neighbours wear differently. */
   .menu li:nth-child(2n) > a {
-    background-position: 0 0, 0 0, -131px -57px;
+    background-position:
+      0 0,
+      0 0,
+      -131px -57px;
   }
 
   .menu li:nth-child(3n) > a {
-    background-position: 0 0, 0 0, -213px -118px;
+    background-position:
+      0 0,
+      0 0,
+      -213px -118px;
   }
 
   .menu a:focus-visible {

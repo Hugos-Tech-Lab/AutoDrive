@@ -16,6 +16,10 @@ const config = {
     paths: {
       relative: false,
     },
+    alias: {
+      // For the generated C header shown on the OTHER LANGUAGES page.
+      "$sdk-c": "../auto-drive-sdk-c",
+    },
   },
 };
 
